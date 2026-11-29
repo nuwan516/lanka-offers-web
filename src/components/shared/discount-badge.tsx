@@ -7,7 +7,7 @@ import type { Offer } from '@/types'
 
 interface DiscountLabelProps {
   offer: Offer
-  size?: 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg'
   className?: string
   /** Circular yellow badge (cards) vs text-only (detail / nearby). */
   variant?: 'badge' | 'text'

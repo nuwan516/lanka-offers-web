@@ -12,6 +12,7 @@ import {
   decodeHtmlEntities,
   formatDate,
   formatDistance,
+  getAreaOnlyLabel,
   getConciseLocationLabel,
   hasConfirmedBranch,
   getMerchantName,
@@ -34,9 +35,20 @@ export function OfferCard({ offer, className }: OfferCardProps) {
   const expired = isExpired(offer.valid_to)
   const remaining = daysLeft(offer.valid_to)
   const locationLabel = getConciseLocationLabel(offer)
+  const areaOnly = getAreaOnlyLabel(offer)
   // A distance to a town centre is not a distance to a branch.
   const hasDistance =
     offer.distance_km !== undefined && offer.distance_km !== null && hasConfirmedBranch(offer)
+
+  const place = offer.location_scope === 'ONLINE'
+    ? { text: t('location.onlineShort'), online: true }
+    : offer.location_scope === 'NATIONWIDE'
+      ? { text: t('location.nationwideShort'), online: false }
+      : areaOnly
+        ? { text: t('location.areaOnly', { area: areaOnly }), online: false }
+        : locationLabel
+          ? { text: locationLabel.text, online: locationLabel.isOnline }
+          : null
 
   const validity = expired
     ? t('offer.expired')

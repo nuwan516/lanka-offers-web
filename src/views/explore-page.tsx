@@ -5,7 +5,7 @@ import { SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { OfferCard } from '@/features/offers'
 import { OfferGridSkeleton } from '@/components/shared/skeletons'
@@ -20,6 +20,7 @@ import { useOffers } from '@/hooks/use-offers'
 import { PAGE_SIZE, usePagedOffers } from '@/hooks/use-paged-offers'
 import { getBankName } from '@/lib/banks'
 import { filterOffers, isExpired, sortOffers } from '@/lib/offers'
+import { cn } from '@/lib/utils'
 
 const SORTS = ['newest', 'discount', 'endingSoon'] as const
 const CARD_TYPES = ['Credit Card', 'Debit Card']
@@ -31,6 +32,7 @@ export function ExplorePage() {
   const searchParams = useSearchParams()
   const [sheetOpen, setSheetOpen] = useState(false)
   const [visible, setVisible] = useState(PAGE_SIZE)
+  const [searchPending, setSearchPending] = useState(false)
 
   const bank = searchParams?.get('bank') || ''
   const search = searchParams?.get('search') || ''
@@ -72,6 +74,8 @@ export function ExplorePage() {
   const refetch = needsAll ? all.refetch : paged.refetch
   const list = needsAll ? allMatches.slice(0, visible) : pagedLive
   const matchCount = needsAll ? allMatches.length : paged.total
+  const refreshing = (loading || searchPending) && list.length > 0 && !error
+  const busy = loading || searchPending
 
   const updateParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams ? searchParams.toString() : '')
@@ -126,7 +130,13 @@ export function ExplorePage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button variant="outline" className="gap-2 lg:hidden" onClick={() => setSheetOpen(true)}>
+          <Button
+            variant="outline"
+            className="gap-2 rounded-xl lg:hidden"
+            onClick={() => setSheetOpen(true)}
+            aria-expanded={sheetOpen}
+            aria-haspopup="dialog"
+          >
             <SlidersHorizontal className="size-4" aria-hidden="true" />
             {t('filters.title')}
             {chips.length > 0 && (
@@ -150,8 +160,8 @@ export function ExplorePage() {
         </div>
       </div>
 
-      <div className="mb-4 max-w-xl">
-        <SearchInput value={search} onChange={(v) => updateParam('search', v)} />
+      <div className="mb-4 max-w-xl" role="search">
+        <SearchInput value={search} onChange={(v) => updateParam('search', v)} onPendingChange={setSearchPending} />
       </div>
 
       <div className="mb-5 space-y-2">
@@ -162,22 +172,21 @@ export function ExplorePage() {
       {chips.length > 0 && (
         <ul className="mb-6 flex flex-wrap gap-2" aria-label={t('filters.active')}>
           {chips.map((c) => (
-            <li key={c.key}>
+            <li key={c.key} className="motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95">
               <button
                 type="button"
                 onClick={() => updateParam(c.key, '')}
                 className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary-soft px-3 py-1 text-sm text-primary transition-colors hover:border-primary/40"
               >
-                {c.label}
-                <X className="size-3.5" aria-hidden="true" />
-                <span className="sr-only">{t('filters.clear')}</span>
+                <span className="truncate">{c.label}</span>
+                <X className="size-3.5 shrink-0" aria-hidden="true" />
               </button>
             </li>
           ))}
         </ul>
       )}
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[16rem_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="hidden lg:block">
           <div className="sticky top-20 space-y-5 rounded-xl border border-border/80 bg-card p-5 shadow-card">
             <h2 className="text-sm font-semibold">{t('filters.title')}</h2>
@@ -185,9 +194,9 @@ export function ExplorePage() {
           </div>
         </aside>
 
-        <div>
-          {loading ? (
-            <OfferGridSkeleton count={9} />
+        <div aria-busy={busy} className={cn(refreshing && 'opacity-70 transition-opacity')}>
+          {loading && list.length === 0 ? (
+            <OfferGridSkeleton count={9} className="xl:grid-cols-3" />
           ) : error ? (
             <ErrorState onRetry={refetch} />
           ) : list.length === 0 ? (
@@ -204,23 +213,24 @@ export function ExplorePage() {
                   <OfferCard key={offer.id} offer={offer} />
                 ))}
               </div>
-              {needsAll ? (
-                <LoadMore
-                  shown={list.length}
-                  total={allMatches.length}
-                  hasMore={visible < allMatches.length}
-                  onLoadMore={() => setVisible((v) => v + PAGE_SIZE)}
-                />
-              ) : (
-                <LoadMore
-                  shown={paged.offers.length}
-                  total={paged.total}
-                  hasMore={paged.hasMore}
-                  loading={paged.loadingMore}
-                  error={!!paged.moreError}
-                  onLoadMore={paged.loadMore}
-                />
-              )}
+              {!refreshing &&
+                (needsAll ? (
+                  <LoadMore
+                    shown={list.length}
+                    total={allMatches.length}
+                    hasMore={visible < allMatches.length}
+                    onLoadMore={() => setVisible((v) => v + PAGE_SIZE)}
+                  />
+                ) : (
+                  <LoadMore
+                    shown={paged.offers.length}
+                    total={paged.total}
+                    hasMore={paged.hasMore}
+                    loading={paged.loadingMore}
+                    error={!!paged.moreError}
+                    onLoadMore={paged.loadMore}
+                  />
+                ))}
             </>
           )}
         </div>
@@ -230,6 +240,7 @@ export function ExplorePage() {
         <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-2xl">
           <SheetHeader>
             <SheetTitle>{t('filters.title')}</SheetTitle>
+            <SheetDescription>{t('filters.sheetHint')}</SheetDescription>
           </SheetHeader>
           <div className="space-y-5 px-4 pt-2 pb-6">
             <div className="space-y-2">
@@ -257,7 +268,7 @@ function FilterSelect({ label, allLabel, value, onChange, options }: FilterSelec
     <div className="space-y-1.5">
       <span className="text-sm font-medium">{label}</span>
       <Select value={value || 'all'} onValueChange={(v) => onChange(v === 'all' ? '' : v)}>
-        <SelectTrigger className="w-full" aria-label={label}>
+        <SelectTrigger className="w-full rounded-xl" aria-label={label}>
           <SelectValue placeholder={allLabel} />
         </SelectTrigger>
         <SelectContent>

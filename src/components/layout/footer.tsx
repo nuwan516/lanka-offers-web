@@ -7,19 +7,20 @@ export function Footer() {
   const { t } = useI18n()
 
   return (
-    <footer className="border-t bg-muted/30">
-      <div className="mx-auto max-w-6xl px-4 py-8">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <footer className="mt-8 border-t bg-surface/60">
+      <div className="mx-auto max-w-6xl px-4 py-10">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-2">
             <p className="text-lg font-extrabold tracking-tight">
               <span className="text-primary">Lanka</span>{' '}
               <span className="text-accent">Offers</span>
             </p>
             <p className="text-sm text-muted-foreground">{t('footer.about')}</p>
+            <p className="text-sm text-muted-foreground">{t('footer.privacy')}</p>
           </div>
 
           <nav className="flex flex-col gap-2 text-sm">
-            <Link href="/explore" className="text-muted-foreground hover:text-foreground">
+            <Link href="/explore" className="text-muted-foreground transition-colors hover:text-foreground">
               {t('nav.explore')}
             </Link>
             <Link href="/merchants" className="text-muted-foreground hover:text-foreground">

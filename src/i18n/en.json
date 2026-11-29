@@ -148,6 +148,7 @@
   "filters.active": "Applied filters",
   "nav.menu": "Menu",
   "nav.skip": "Skip to content",
+  "nav.breadcrumb": "Breadcrumb",
   "theme.toggle": "Change theme",
   "nearby.subtitle": "Active offers with confirmed branch locations, nearest first, around {place}",
   "nearby.gps": "Use my location",

@@ -30,51 +30,51 @@ export function MerchantsPage() {
     )
   }, [merchants, search])
 
-  if (loading) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="mb-6 text-xl font-bold tracking-tight">{t('merchants.title')}</h1>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Card key={i} className="h-28 animate-pulse bg-muted/50" />
-          ))}
-        </div>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="mb-6 text-xl font-bold tracking-tight">{t('merchants.title')}</h1>
-        <ErrorState onRetry={() => window.location.reload()} />
-      </div>
-    )
-  }
-
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
-      <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">{t('merchants.title')}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t('merchants.subtitle', { count: merchants.length })}
-          </p>
-        </div>
+    <div className="mx-auto max-w-6xl px-4 py-6 motion-safe:animate-in motion-safe:fade-in lg:py-8">
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('merchants.title')}</h1>
+        <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
+          {loading
+            ? t('common.loading')
+            : search
+              ? t('merchants.filtered', { count: filtered.length, total: merchants.length })
+              : t('merchants.subtitle', { count: merchants.length })}
+        </p>
       </div>
 
-      <div className="relative mb-6 max-w-md">
-        <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="relative mb-6 max-w-md" role="search">
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <Input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('merchants.searchPlaceholder')}
-          className="pl-9"
+          aria-label={t('merchants.searchPlaceholder')}
+          className="h-11 rounded-xl bg-card pr-10 pl-9"
         />
+        {search && (
+          <button
+            type="button"
+            onClick={() => setSearch('')}
+            className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+            aria-label={t('search.clear')}
+          >
+            <X className="size-4" />
+          </button>
+        )}
       </div>
 
-      {filtered.length === 0 ? (
+      {loading ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <Card key={i} className="h-28 animate-pulse bg-muted/40" />
+          ))}
+        </div>
+      ) : error ? (
+        <ErrorState onRetry={() => window.location.reload()} />
+      ) : filtered.length === 0 ? (
+
         <EmptyState title={t('merchants.noResults')} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

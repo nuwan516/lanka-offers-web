@@ -160,7 +160,7 @@ export function HomePage() {
           {(['upTo', 'cards', 'dates'] as const).map((k) => (
             <div key={k} className="space-y-1">
               <dt className="text-sm font-semibold">{t(`home.guide.${k}.title`)}</dt>
-              <dd className="text-sm leading-6 text-muted-foreground">{t(`home.guide.${k}.body`)}</dd>
+              <dd className="text-sm leading-6 text-pretty text-muted-foreground">{t(`home.guide.${k}.body`)}</dd>
             </div>
           ))}
         </dl>
@@ -194,7 +194,7 @@ function OfferSection({
 }: OfferSectionProps) {
   return (
     <section aria-label={title} className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
         <Button variant="ghost" size="sm" asChild className="text-primary hover:bg-primary-soft hover:text-primary">
           <Link href={href}>
@@ -203,8 +203,8 @@ function OfferSection({
           </Link>
         </Button>
       </div>
-      {loading ? (
-        <OfferGridSkeleton count={8} />
+      {loading && offers.length === 0 ? (
+        <OfferGridSkeleton count={8} className="lg:grid-cols-4" />
       ) : error ? (
         <ErrorState onRetry={onRetry} />
       ) : offers.length === 0 ? (
