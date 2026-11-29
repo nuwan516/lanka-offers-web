@@ -176,6 +176,22 @@ function handleApi(route: Route, url: URL, state: ApiState) {
 
   if (path === '/api/banks') return fulfillJson(route, state.banks)
   if (path === '/api/merchants') return fulfillJson(route, state.merchants)
+  // Stage 1 engagement defaults: no banners, prompt hidden.
+  if (path === '/api/public/banners' || path === '/api/banners/active') {
+    return fulfillJson(route, { items: [], total: 0 })
+  }
+  if (path === '/api/notifications') return fulfillJson(route, { items: [], total: 0 })
+  if (path === '/api/devices/register') return fulfillJson(route, { id: 'dev', platform: 'web', topics: ['audience_all'], locale: 'en', lastSeenAt: new Date().toISOString() })
+  if (path === '/api/public/submit-offer-prompt') {
+    return fulfillJson(route, {
+      show: false,
+      title: '',
+      body: '',
+      ctaText: '',
+      ctaUrl: '',
+      cooldownDays: null,
+    })
+  }
   if (/^\/api\/images\/[a-f0-9]{64}\.(?:jpg|png|gif|webp)$/.test(path)) {
     return route.fulfill({
       status: 200,

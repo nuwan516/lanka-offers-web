@@ -3,6 +3,7 @@ import type { CardPreference } from '@/types'
 const SAVED_OFFERS_KEY = 'lanka_offers_saved'
 const LANGUAGE_KEY = 'lanka_offers_lang'
 const CARD_PREFS_KEY = 'lanka_offers_card_prefs'
+const SUBMIT_PROMPT_DISMISS_KEY = 'lanka_offers_submit_prompt_dismissed_at'
 
 const isBrowser = typeof window !== 'undefined'
 
@@ -66,4 +67,32 @@ export function setCardPreferences(prefs: CardPreference): void {
   try {
     localStorage.setItem(CARD_PREFS_KEY, JSON.stringify(prefs))
   } catch {}
+}
+
+/** Privacy-first dismiss cooldown for the submit-offer sheet (local only). */
+export function getSubmitPromptDismissedAt(): number | null {
+  if (!isBrowser) return null
+  try {
+    const raw = localStorage.getItem(SUBMIT_PROMPT_DISMISS_KEY)
+    if (!raw) return null
+    const n = Number(raw)
+    return Number.isFinite(n) ? n : null
+  } catch {
+    return null
+  }
+}
+
+export function setSubmitPromptDismissedAt(at = Date.now()): void {
+  if (!isBrowser) return
+  try {
+    localStorage.setItem(SUBMIT_PROMPT_DISMISS_KEY, String(at))
+  } catch {}
+}
+
+export function isSubmitPromptInCooldown(cooldownDays: number | null | undefined): boolean {
+  if (!cooldownDays || cooldownDays <= 0) return false
+  const dismissedAt = getSubmitPromptDismissedAt()
+  if (!dismissedAt) return false
+  const ms = cooldownDays * 86_400_000
+  return Date.now() - dismissedAt < ms
 }

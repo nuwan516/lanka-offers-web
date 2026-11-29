@@ -11,8 +11,9 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-2">
-            <p className="text-lg font-bold tracking-tight">
-              {t('app.name')}
+            <p className="text-lg font-extrabold tracking-tight">
+              <span className="text-primary">Lanka</span>{' '}
+              <span className="text-accent">Offers</span>
             </p>
             <p className="text-sm text-muted-foreground">{t('footer.about')}</p>
           </div>

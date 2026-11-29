@@ -65,7 +65,6 @@ export interface Offer {
 export interface OfferDetail extends Offer {
   terms?: string
   description?: string
-  original_offer?: Record<string, unknown>
   images?: string[]
   physical_locations?: GeoLocation[]
 }
@@ -109,4 +108,50 @@ export interface PaginatedResponse<T> {
   limit?: number
   offset?: number
   has_more?: boolean
+}
+
+/** Banner placements mirrored from admin consumer-engagement. */
+export type BannerPlacement =
+  | 'homepage-hero'
+  | 'top-bar'
+  | 'mobile-drawer'
+  | 'offers-list'
+  | 'offer-detail'
+
+/**
+ * Public banner payload. Date windows (`activeFrom` / `activeTo`) are enforced
+ * server-side today; clients may receive them optionally for display once the
+ * public API includes them.
+ */
+export interface PublicBanner {
+  id: string
+  title: string
+  subtitle?: string | null
+  imageUrl?: string | null
+  ctaText?: string | null
+  ctaUrl?: string | null
+  placement: BannerPlacement | string
+  priority?: number
+  targetAudience?: string | null
+  /**
+   * Optional short copy for the yellow circular badge (e.g. "Up to 50% OFF").
+   * Not yet on the public API — clients fall back to localised default.
+   */
+  badgeText?: string | null
+  /** Optional: seasonal window start (ISO). Currently filtered server-side. */
+  activeFrom?: string | null
+  /** Optional: seasonal window end (ISO). Currently filtered server-side. */
+  activeTo?: string | null
+}
+
+export interface PublicSubmitOfferPrompt {
+  show: boolean
+  title: string
+  body: string
+  ctaText: string
+  ctaUrl: string
+  cooldownDays: number | null
+  thresholdMetric?: string
+  threshold?: number
+  currentValue?: number
 }

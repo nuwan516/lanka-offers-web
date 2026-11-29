@@ -163,7 +163,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
 
         {discount && (
           <div className="space-y-1">
-            <DiscountLabel offer={offer} size="lg" />
+            <DiscountLabel offer={offer} size="lg" variant="text" />
             <p className="text-xs text-muted-foreground">{t('offer.discountNote')}</p>
           </div>
         )}

@@ -19,8 +19,8 @@ export function MobileNav() {
   ]
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t bg-background md:hidden">
-      <div className="grid grid-cols-4">
+    <nav className="fixed right-0 bottom-0 left-0 z-40 border-t border-border/80 bg-background/95 backdrop-blur md:hidden supports-[backdrop-filter]:bg-background/90">
+      <div className="grid grid-cols-4 pb-[env(safe-area-inset-bottom)]">
         {items.map((item) => {
           const currentPath = pathname || ''
           const isActive =
@@ -33,10 +33,10 @@ export function MobileNav() {
               href={item.href}
               className={cn(
                 'flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium transition-colors',
-                isActive ? 'text-foreground' : 'text-muted-foreground'
+                isActive ? 'text-primary' : 'text-muted-foreground'
               )}
             >
-              <item.icon className="size-5" />
+              <item.icon className={cn('size-5', isActive && 'stroke-[2.25]')} />
               {item.label}
             </Link>
           )

@@ -7,8 +7,10 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { BrandLogo } from '@/components/shared/brand-logo'
 import { LanguageSelector } from '@/components/shared/language-selector'
 import { ModeToggle } from '@/components/mode-toggle'
+import { NotificationCenter } from '@/components/engagement/notification-center'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
@@ -23,7 +25,6 @@ export function Header() {
     { href: '/explore', label: t('nav.explore') },
     { href: '/nearby', label: t('nav.nearby') },
     { href: '/merchants', label: t('nav.merchants') },
-    { href: '/saved', label: t('nav.saved') },
   ]
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
@@ -37,10 +38,10 @@ export function Header() {
   }
 
   const searchForm = (
-    <form onSubmit={handleSearch} role="search">
+    <form onSubmit={handleSearch} role="search" className="w-full">
       <div className="relative">
         <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <Input
@@ -48,7 +49,7 @@ export function Header() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('search.placeholder')}
-          className="h-9 bg-surface pl-9"
+          className="h-10 rounded-full border-border/80 bg-card pl-10 shadow-sm"
           aria-label={t('search.placeholder')}
         />
       </div>
@@ -56,35 +57,39 @@ export function Header() {
   )
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
       >
         {t('nav.skip')}
       </a>
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={t('app.name')}>
-          <span
-            aria-hidden="true"
-            className="inline-flex size-7 items-center justify-center rounded-md bg-primary text-sm font-bold text-primary-foreground"
-          >
-            L
+          <BrandLogo size={32} />
+          <span className="relative text-lg font-extrabold tracking-tight">
+            <span className="text-primary">Lanka</span>{' '}
+            <span className="text-accent">Offers</span>
+            <span
+              aria-hidden="true"
+              className="absolute -top-1 right-0 text-[10px] leading-none text-accent"
+            >
+              ★
+            </span>
           </span>
-          <span className="text-base font-semibold tracking-tight">{t('app.name')}</span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
               className={cn(
-                'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
+                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
                 isActive(item.href)
-                  ? 'bg-primary-soft text-primary'
-                  : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-foreground/80 hover:bg-primary-soft hover:text-primary'
               )}
             >
               {item.label}
@@ -92,9 +97,16 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="ml-auto hidden w-full max-w-xs md:block">{searchForm}</div>
+        <div className="mx-auto hidden w-full max-w-md flex-1 md:block">{searchForm}</div>
 
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
+        <div className="ml-auto flex items-center gap-1">
+          <Button variant="ghost" size="sm" asChild className="hidden text-primary hover:bg-primary-soft hover:text-primary sm:inline-flex">
+            <Link href="/saved">
+              <Heart className="size-4" aria-hidden="true" />
+              {t('nav.saved')}
+            </Link>
+          </Button>
+          <NotificationCenter />
           <LanguageSelector />
           <ModeToggle />
           <Button
@@ -115,15 +127,15 @@ export function Header() {
           <div className="mx-auto max-w-6xl space-y-3 px-4 py-3">
             {searchForm}
             <nav className="flex flex-col gap-1" aria-label="Mobile">
-              {navItems.map((item) => (
+              {[...navItems, { href: '/saved', label: t('nav.saved') }].map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={isActive(item.href) ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium',
-                    isActive(item.href) ? 'bg-primary-soft text-primary' : 'text-muted-foreground'
+                    'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium',
+                    isActive(item.href) ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
                   )}
                 >
                   {item.href === '/saved' && <Heart className="size-4" aria-hidden="true" />}

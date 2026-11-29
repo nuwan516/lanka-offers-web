@@ -276,7 +276,7 @@ function NearbyOfferRow({ offer }: { offer: Offer }) {
             </span>
           </p>
         )}
-        <DiscountLabel offer={offer} className="pt-1 text-base" />
+        <DiscountLabel offer={offer} variant="text" className="pt-1 text-base" />
       </div>
 
       <div className="flex flex-col items-end gap-2">

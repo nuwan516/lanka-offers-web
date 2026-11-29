@@ -1,4 +1,4 @@
-import { MerchantDetailPage } from '@/views/merchants-page'
+import { MerchantDetailPage } from '@/views/merchant-detail-page'
 
 export default async function Page({
   params,

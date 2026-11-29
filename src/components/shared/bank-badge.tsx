@@ -15,7 +15,7 @@ export function BankBadge({ bankName, className }: BankBadgeProps) {
     <span className={cn('inline-flex min-w-0 items-center gap-2 text-xs text-muted-foreground', className)}>
       <span
         aria-hidden="true"
-        className="inline-flex h-5 min-w-8 shrink-0 items-center justify-center rounded-sm bg-primary-soft px-1 text-[10px] font-semibold tracking-wide text-primary"
+        className="inline-flex h-5 min-w-8 shrink-0 items-center justify-center rounded-md bg-primary-soft px-1 text-[10px] font-semibold tracking-wide text-primary"
       >
         {mark}
       </span>
