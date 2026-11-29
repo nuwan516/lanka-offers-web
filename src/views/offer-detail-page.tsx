@@ -150,11 +150,12 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
         <div className="min-w-0 space-y-4">
           <OfferImage imageUrl={offer.image_url} alt={`${merchant} promotion`} priority className="rounded-2xl" />
 
-        {discount && (
-          <div className="space-y-1">
-            <DiscountLabel offer={offer} size="lg" variant="text" />
-            <p className="text-xs text-muted-foreground">{t('offer.discountNote')}</p>
-          </div>
+          {discount && (
+            <div className="space-y-1">
+              <DiscountLabel offer={offer} size="lg" variant="text" />
+              <p className="text-xs text-muted-foreground">{t('offer.discountNote')}</p>
+            </div>
+          )}
 
           {isExpired(offer.valid_to) && (
             <p role="status" className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">

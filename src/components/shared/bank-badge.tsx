@@ -33,6 +33,7 @@ export function BankMonogram({
 export function BankBadge({ bankName, className }: BankBadgeProps) {
   const info = getBankInfo(bankName)
   const name = info?.name ?? bankName
+  const mark = info?.short ?? name.slice(0, 3).toUpperCase()
 
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-2 text-xs text-muted-foreground', className)}>
