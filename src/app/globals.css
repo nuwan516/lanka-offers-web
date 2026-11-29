@@ -5,7 +5,9 @@
 
 /*
   Lanka Offers design tokens
-  - Neutral warm-grey surfaces, one deep-teal brand colour.
+  - Primary red (#E53E3E / #DC2626) for brand chrome and selected states.
+  - Accent yellow (#FBBF24) for discount badges and seasonal highlights.
+  - Warm cream background (#FAF8F5).
   - `warning` is reserved for expiry; `success` for verified facts.
   - Bank brand colours are never used for chrome, only for identification chips.
 */
@@ -26,12 +28,14 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-strong: var(--primary-strong);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-warning: var(--warning);
@@ -41,63 +45,70 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --shadow-card: var(--shadow-card);
 }
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.985 0.003 95);
-  --surface: oklch(0.965 0.005 95);
-  --foreground: oklch(0.21 0.015 200);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.015 200);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.015 200);
-  --primary: oklch(0.42 0.085 190);
-  --primary-foreground: oklch(0.99 0.003 95);
-  --primary-soft: oklch(0.95 0.025 190);
-  --secondary: oklch(0.955 0.006 95);
-  --secondary-foreground: oklch(0.28 0.02 200);
-  --muted: oklch(0.955 0.006 95);
-  --muted-foreground: oklch(0.47 0.015 200);
-  --accent: oklch(0.945 0.012 190);
-  --accent-foreground: oklch(0.28 0.04 190);
-  --destructive: oklch(0.52 0.19 27);
-  --destructive-foreground: oklch(0.99 0 0);
-  --warning: oklch(0.5 0.12 65);
-  --warning-soft: oklch(0.96 0.04 85);
-  --success: oklch(0.45 0.1 155);
-  --success-soft: oklch(0.955 0.035 155);
-  --border: oklch(0.9 0.008 95);
-  --input: oklch(0.86 0.01 95);
-  --ring: oklch(0.55 0.1 190);
+  --background: #faf8f5;
+  --surface: #f3efe8;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+  --primary: #dc2626;
+  --primary-strong: #b91c1c;
+  --primary-foreground: #ffffff;
+  --primary-soft: #fee2e2;
+  --secondary: #f5f0e8;
+  --secondary-foreground: #292524;
+  --muted: #f3efe8;
+  --muted-foreground: #78716c;
+  --accent: #fbbf24;
+  --accent-foreground: #7f1d1d;
+  --accent-soft: #fef3c7;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --border: #e7e0d5;
+  --input: #d6cfc3;
+  --ring: #dc2626;
+  --shadow-card: 0 2px 4px rgb(185 28 28 / 4%), 0 8px 24px rgb(28 25 23 / 8%);
 }
 
 .dark {
-  --background: oklch(0.17 0.01 200);
-  --surface: oklch(0.2 0.012 200);
-  --foreground: oklch(0.95 0.005 95);
-  --card: oklch(0.22 0.012 200);
-  --card-foreground: oklch(0.95 0.005 95);
-  --popover: oklch(0.24 0.012 200);
-  --popover-foreground: oklch(0.95 0.005 95);
-  --primary: oklch(0.74 0.1 185);
-  --primary-foreground: oklch(0.18 0.02 200);
-  --primary-soft: oklch(0.28 0.04 190);
-  --secondary: oklch(0.27 0.012 200);
-  --secondary-foreground: oklch(0.95 0.005 95);
-  --muted: oklch(0.27 0.012 200);
-  --muted-foreground: oklch(0.72 0.012 200);
-  --accent: oklch(0.3 0.025 190);
-  --accent-foreground: oklch(0.95 0.005 95);
-  --destructive: oklch(0.7 0.17 22);
-  --destructive-foreground: oklch(0.15 0 0);
-  --warning: oklch(0.82 0.12 85);
-  --warning-soft: oklch(0.3 0.05 75);
-  --success: oklch(0.78 0.12 155);
-  --success-soft: oklch(0.28 0.05 155);
-  --border: oklch(1 0 0 / 11%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.65 0.1 185);
+  --background: #1c1412;
+  --surface: #261c19;
+  --foreground: #faf8f5;
+  --card: #2a1f1c;
+  --card-foreground: #faf8f5;
+  --popover: #322622;
+  --popover-foreground: #faf8f5;
+  --primary: #f87171;
+  --primary-strong: #ef4444;
+  --primary-foreground: #1c1412;
+  --primary-soft: #3f1d1d;
+  --secondary: #322622;
+  --secondary-foreground: #faf8f5;
+  --muted: #322622;
+  --muted-foreground: #a8a29e;
+  --accent: #fbbf24;
+  --accent-foreground: #1c1412;
+  --accent-soft: #422006;
+  --destructive: #f87171;
+  --destructive-foreground: #1c1412;
+  --warning: #fbbf24;
+  --warning-soft: #422006;
+  --success: #4ade80;
+  --success-soft: #14532d;
+  --border: rgb(250 248 245 / 12%);
+  --input: rgb(250 248 245 / 18%);
+  --ring: #f87171;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 35%);
 }
 
 @layer base {
@@ -210,23 +221,11 @@
   }
 }
 
-/* Identification tints for bank monograms. These are not official brand colours. */
-.bank-tone-0 { background: oklch(0.93 0.035 190); color: oklch(0.34 0.07 190); }
-.bank-tone-1 { background: oklch(0.93 0.03 250); color: oklch(0.34 0.07 250); }
-.bank-tone-2 { background: oklch(0.94 0.03 85); color: oklch(0.38 0.07 70); }
-.bank-tone-3 { background: oklch(0.93 0.03 145); color: oklch(0.34 0.06 150); }
-.bank-tone-4 { background: oklch(0.93 0.03 25); color: oklch(0.38 0.08 25); }
-.bank-tone-5 { background: oklch(0.93 0.03 310); color: oklch(0.36 0.07 310); }
-.bank-tone-6 { background: oklch(0.94 0.025 210); color: oklch(0.34 0.05 220); }
-.bank-tone-7 { background: oklch(0.94 0.03 55); color: oklch(0.38 0.07 55); }
-.dark .bank-tone-0 { background: oklch(0.32 0.04 190); color: oklch(0.9 0.04 190); }
-.dark .bank-tone-1 { background: oklch(0.32 0.04 250); color: oklch(0.9 0.04 250); }
-.dark .bank-tone-2 { background: oklch(0.33 0.04 85); color: oklch(0.92 0.04 90); }
-.dark .bank-tone-3 { background: oklch(0.32 0.04 150); color: oklch(0.9 0.04 150); }
-.dark .bank-tone-4 { background: oklch(0.33 0.05 25); color: oklch(0.92 0.04 25); }
-.dark .bank-tone-5 { background: oklch(0.32 0.04 310); color: oklch(0.92 0.04 310); }
-.dark .bank-tone-6 { background: oklch(0.32 0.03 220); color: oklch(0.9 0.03 220); }
-.dark .bank-tone-7 { background: oklch(0.33 0.04 55); color: oklch(0.92 0.04 70); }
+@layer utilities {
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

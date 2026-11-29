@@ -61,33 +61,40 @@ export function OfferCard({ offer, className }: OfferCardProps) {
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col rounded-xl border bg-card shadow-sm transition duration-200',
-        'motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-md',
-        'focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2',
-        expired && 'opacity-75',
+        'group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-card transition-[transform,box-shadow,border-color]',
+        'hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md focus-within:border-primary/40',
+        expired && 'opacity-70',
         className
       )}
     >
       <div className="relative">
-        <OfferImage imageUrl={offer.image_url} alt={`${merchant} promotion`} className="aspect-[16/10] rounded-none rounded-t-xl" />
-        <DiscountLabel
-          offer={offer}
-          size="sm"
-          className="absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-full bg-card/95 px-2.5 py-1 shadow-sm ring-1 ring-foreground/10"
+        <OfferImage
+          imageUrl={offer.image_url}
+          alt={`${merchant} promotion`}
+          className="rounded-none rounded-t-2xl"
         />
+        <div className="absolute top-2 right-2 z-10">
+          <DiscountLabel offer={offer} />
+        </div>
+        {offer.category && (
+          <span className="absolute bottom-3 left-3 z-10 max-w-[70%] truncate rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-medium text-foreground shadow-sm backdrop-blur-sm">
+            {offer.category}
+          </span>
+        )}
         <button
           type="button"
           onClick={() => toggleSave(offer.id)}
           aria-pressed={saved}
           aria-label={saved ? t('offer.remove') : t('offer.save')}
-          className="absolute top-2 right-2 z-10 inline-flex size-10 items-center justify-center rounded-full bg-card/95 text-muted-foreground shadow-sm ring-1 ring-foreground/10 transition-colors hover:text-foreground"
+          className="absolute top-2.5 left-2.5 z-10 inline-flex size-9 items-center justify-center rounded-full bg-card/90 text-muted-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-card hover:text-primary"
         >
-          <Heart className={cn('size-4 transition-transform', saved && 'scale-110 fill-current text-destructive')} />
+          <Heart className={cn('size-4', saved && 'fill-current text-primary')} />
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-3 p-4">
         {offer.bank ? <BankBadge bankName={offer.bank} /> : null}
+
         <div className="min-w-0 space-y-1">
           <h3 className="truncate text-base font-semibold text-foreground">
             <Link
@@ -102,24 +109,24 @@ export function OfferCard({ offer, className }: OfferCardProps) {
           </p>
         </div>
 
-        <div className="mt-auto space-y-1.5 border-t pt-3">
+        <div className="mt-auto space-y-2 border-t border-border/70 pt-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             {hasDistance ? (
               <span className="inline-flex items-center gap-1 font-medium text-foreground">
                 <MapPin className="size-3.5 text-primary" aria-hidden="true" />
                 {formatDistance(offer.distance_km as number)}
               </span>
-            ) : place ? (
+            ) : locationLabel ? (
               <span className="inline-flex min-w-0 items-center gap-1">
-                {place.online ? (
+                {locationLabel.isOnline ? (
                   <Globe className="size-3.5 shrink-0" aria-hidden="true" />
                 ) : (
                   <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
                 )}
-                <span className="truncate">{place.text}</span>
+                <span className="truncate">{locationLabel.text}</span>
               </span>
             ) : null}
-            {offer.card_type && <span className="truncate">{offer.card_type}</span>}
+            {offer.card_type && <span>{offer.card_type}</span>}
           </div>
           {validity && (
             <p

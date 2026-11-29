@@ -150,20 +150,10 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
         <div className="min-w-0 space-y-4">
           <OfferImage imageUrl={offer.image_url} alt={`${merchant} promotion`} priority className="rounded-2xl" />
 
-          <div className="space-y-3">
-            <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{merchant}</h1>
-            {offer.bank && <BankBadge bankName={offer.bank} />}
-            <p className="text-sm text-pretty text-muted-foreground">{title}</p>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              {offer.category && <Badge variant="secondary">{offer.category}</Badge>}
-              {offer.location_scope && <LocationScopeBadge scope={offer.location_scope} />}
-              {offer.valid_to && (
-                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                  <Calendar className="size-3" aria-hidden="true" />
-                  {t('offer.validUntil')} {formatDate(offer.valid_to, lang)}
-                </span>
-              )}
-            </div>
+        {discount && (
+          <div className="space-y-1">
+            <DiscountLabel offer={offer} size="lg" variant="text" />
+            <p className="text-xs text-muted-foreground">{t('offer.discountNote')}</p>
           </div>
 
           {isExpired(offer.valid_to) && (

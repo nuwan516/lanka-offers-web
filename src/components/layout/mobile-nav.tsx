@@ -19,11 +19,8 @@ export function MobileNav() {
   ]
 
   return (
-    <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
-      aria-label={t('nav.menu')}
-    >
-      <div className="grid grid-cols-4">
+    <nav className="fixed right-0 bottom-0 left-0 z-40 border-t border-border/80 bg-background/95 backdrop-blur md:hidden supports-[backdrop-filter]:bg-background/90">
+      <div className="grid grid-cols-4 pb-[env(safe-area-inset-bottom)]">
         {items.map((item) => {
           const currentPath = pathname || ''
           const isActive =
@@ -36,19 +33,12 @@ export function MobileNav() {
               href={item.href}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'relative flex min-w-0 flex-col items-center gap-0.5 px-1 py-2 text-[11px] font-medium transition-colors',
+                'flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium transition-colors',
                 isActive ? 'text-primary' : 'text-muted-foreground'
               )}
             >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'absolute inset-x-3 top-0 h-0.5 rounded-full',
-                  isActive ? 'bg-primary' : 'bg-transparent'
-                )}
-              />
-              <item.icon className="size-5" aria-hidden="true" />
-              <span className="max-w-full truncate">{item.label}</span>
+              <item.icon className={cn('size-5', isActive && 'stroke-[2.25]')} />
+              {item.label}
             </Link>
           )
         })}

@@ -3,6 +3,7 @@
 import { ImageOff } from 'lucide-react'
 import { useState } from 'react'
 import { API_BASE_URL } from '@/services/api/client'
+import { resolveImageUrl } from '@/lib/image-url'
 import { cn } from '@/lib/utils'
 
 interface OfferImageProps {
@@ -12,22 +13,9 @@ interface OfferImageProps {
   priority?: boolean
 }
 
-function resolveImageUrl(value?: string | null): string | null {
-  if (!value) return null
-  // Root-relative paths use the same-origin /api rewrite, which is the default setup.
-  if (value.startsWith('/') && !value.startsWith('//')) return value
-  try {
-    const base = API_BASE_URL ? `${API_BASE_URL.replace(/\/$/, '')}/` : undefined
-    const resolved = base ? new URL(value, base) : new URL(value)
-    return resolved.protocol === 'http:' || resolved.protocol === 'https:' ? resolved.toString() : null
-  } catch {
-    return null
-  }
-}
-
 export function OfferImage({ imageUrl, alt, className, priority = false }: OfferImageProps) {
   const [failed, setFailed] = useState(false)
-  const src = failed ? null : resolveImageUrl(imageUrl)
+  const src = failed ? null : resolveImageUrl(imageUrl, API_BASE_URL)
 
   return (
     <div className={cn('relative aspect-[16/9] overflow-hidden rounded-md bg-muted', className)}>

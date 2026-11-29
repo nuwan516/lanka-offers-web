@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { OfferCard } from '@/features/offers'
 import { OfferGridSkeleton } from '@/components/shared/skeletons'
 import { ErrorState } from '@/components/shared/error-state'
-import { BankMonogram } from '@/components/shared/bank-badge'
+import { PromoBanner } from '@/components/engagement/promo-banner'
 import { useI18n } from '@/i18n'
 import { useCategories } from '@/hooks/use-categories'
 import { usePagedOffers } from '@/hooks/use-paged-offers'
@@ -46,55 +46,52 @@ export function HomePage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 py-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 lg:py-10">
-      <section aria-labelledby="home-heading" className="relative overflow-hidden rounded-2xl border bg-card px-5 py-7 shadow-sm sm:px-8 sm:py-10">
-        <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-10 size-64 rounded-full bg-primary/10 blur-3xl" />
-        <div className="relative max-w-2xl space-y-5">
-          <p className="text-sm font-medium text-primary">{t('home.eyebrow')}</p>
-          <div className="space-y-2">
-            <h1 id="home-heading" className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              {t('app.tagline')}
-            </h1>
-            <p className="text-base text-pretty text-muted-foreground">{t('app.description')}</p>
-          </div>
+    <div className="mx-auto max-w-6xl space-y-10 px-4 py-5 sm:space-y-12 sm:py-8 lg:py-10">
+      <h1 className="sr-only">{t('app.tagline')}</h1>
+      <PromoBanner placement="homepage-hero" />
 
-          <form onSubmit={handleSearch} role="search" className="flex max-w-2xl gap-2">
-            <div className="relative flex-1">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={t('search.placeholder')}
-                className="h-12 rounded-xl bg-background pl-10 text-base"
-                aria-label={t('search.placeholder')}
-              />
-            </div>
-            <Button type="submit" className="h-12 rounded-xl px-5">
-              {t('search.button')}
-            </Button>
-          </form>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" className="rounded-full" asChild>
-              <Link href="/nearby">
-                <MapPin className="size-4" aria-hidden="true" />
-                {t('home.nearbyCta')}
-              </Link>
-            </Button>
-            {categories.slice(0, 6).map((c) => (
-              <Link
-                key={c}
-                href={`/explore?category=${encodeURIComponent(c)}`}
-                className="rounded-full border bg-background px-3 py-1.5 text-sm text-foreground transition-colors hover:border-primary/40 hover:bg-primary-soft"
-              >
-                {c}
-              </Link>
-            ))}
+      <section aria-label={t('search.placeholder')} className="space-y-4">
+        <form onSubmit={handleSearch} role="search" className="flex max-w-2xl gap-2">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('search.placeholder')}
+              className="h-12 rounded-full border-border/80 bg-card pl-10 text-base shadow-sm"
+              aria-label={t('search.placeholder')}
+            />
           </div>
+          <Button type="submit" className="h-12 rounded-full bg-primary-strong px-6 hover:bg-primary-strong/90">
+            {t('search.button')}
+          </Button>
+        </form>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            asChild
+            className="rounded-full border-primary/30 bg-card text-primary hover:bg-primary-soft"
+          >
+            <Link href="/nearby">
+              <MapPin className="size-4" aria-hidden="true" />
+              {t('home.nearbyCta')}
+            </Link>
+          </Button>
+          {categories.slice(0, 6).map((c) => (
+            <Link
+              key={c}
+              href={`/explore?category=${encodeURIComponent(c)}`}
+              className="rounded-full border border-border/80 bg-card px-3 py-1.5 text-sm text-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-primary-soft hover:text-primary"
+            >
+              {c}
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -107,7 +104,14 @@ export function HomePage() {
             const hasOffers = b.count === undefined || b.count > 0
             const body = (
               <>
-                <BankMonogram bankName={b.code} className="h-7 min-w-10 text-[11px]" />
+                <span className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-6 min-w-9 items-center justify-center rounded-md bg-primary-soft px-1 text-[11px] font-semibold text-primary"
+                  >
+                    {b.short}
+                  </span>
+                </span>
                 <span className="mt-2 block text-sm font-medium leading-snug text-foreground">{b.name}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
                   {b.count === undefined
@@ -123,7 +127,7 @@ export function HomePage() {
                 {hasOffers ? (
                   <Link
                     href={`/explore?bank=${b.code}`}
-                    className="block h-full rounded-xl border bg-card p-3 shadow-sm transition duration-200 hover:border-primary/40 motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-md"
+                    className="block h-full rounded-xl border border-border/80 bg-card p-3 shadow-card transition-colors hover:border-primary/40"
                   >
                     {body}
                   </Link>
@@ -148,7 +152,7 @@ export function HomePage() {
         href="/explore"
       />
 
-      <section aria-labelledby="guide-heading" className="space-y-4 rounded-2xl border bg-surface p-5 sm:p-6">
+      <section aria-labelledby="guide-heading" className="space-y-4 rounded-2xl border border-border/80 bg-surface p-5 sm:p-6">
         <h2 id="guide-heading" className="text-lg font-semibold tracking-tight">
           {t('home.guide.title')}
         </h2>
@@ -192,7 +196,7 @@ function OfferSection({
     <section aria-label={title} className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-        <Button variant="ghost" size="sm" asChild>
+        <Button variant="ghost" size="sm" asChild className="text-primary hover:bg-primary-soft hover:text-primary">
           <Link href={href}>
             {viewAll}
             <ArrowRight className="size-3.5" aria-hidden="true" />
