@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Search, ChevronRight, Store } from 'lucide-react'
+import { Search, ChevronRight, Store, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { Input } from '@/components/ui/input'
