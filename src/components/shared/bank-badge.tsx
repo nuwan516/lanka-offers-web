@@ -39,11 +39,11 @@ export function BankBadge({ bankName, className }: BankBadgeProps) {
     <span className={cn('inline-flex min-w-0 items-center gap-2 text-xs text-muted-foreground', className)}>
       <span
         aria-hidden="true"
-        className="inline-flex h-5 min-w-8 shrink-0 items-center justify-center rounded-md bg-primary-soft px-1 text-[10px] font-semibold tracking-wide text-primary"
+        className="inline-flex h-6 min-w-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft px-1.5 text-[10px] font-bold tracking-wide text-primary"
       >
         {mark}
       </span>
-      <span className="truncate">{name}</span>
+      <span className="truncate font-medium text-foreground/80">{name}</span>
     </span>
   )
 }

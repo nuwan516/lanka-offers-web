@@ -65,7 +65,7 @@ export function SearchInput({ value, onChange, placeholder, ariaLabel, onPending
           focused.current = false
         }}
         placeholder={placeholder || t('search.placeholder')}
-        className="h-11 rounded-xl bg-card pr-10 pl-9"
+        className="h-11 rounded-full border-border/80 bg-card pr-10 pl-9 shadow-sm"
         aria-label={label}
         aria-busy={pending}
       />

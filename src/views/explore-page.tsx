@@ -121,53 +121,58 @@ export function ExplorePage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
-      <div className="mb-5 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('nav.explore')}</h1>
-          <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
-            {loading ? t('common.loading') : t('search.results', { count: matchCount })}
-          </p>
+      <div className="mb-6 space-y-5 rounded-[1.5rem] border border-border/70 bg-card p-5 shadow-card sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+              {t('nav.explore')}
+            </h1>
+            <p className="mt-1.5 max-w-xl text-sm text-muted-foreground" aria-live="polite">
+              {loading ? t('common.loading') : t('explore.subtitle', { count: matchCount })}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              className="gap-2 rounded-full lg:hidden"
+              onClick={() => setSheetOpen(true)}
+              aria-expanded={sheetOpen}
+              aria-haspopup="dialog"
+            >
+              <SlidersHorizontal className="size-4" aria-hidden="true" />
+              {t('filters.title')}
+              {chips.length > 0 && (
+                <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary text-[11px] text-primary-foreground">
+                  {chips.length}
+                </span>
+              )}
+            </Button>
+            <Select value={sortBy} onValueChange={(v) => updateParam('sortBy', v === 'newest' ? '' : v)}>
+              <SelectTrigger className="w-44 rounded-full bg-background" aria-label={t('filters.sortBy')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {SORTS.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {t(`sort.${s}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            className="gap-2 rounded-xl lg:hidden"
-            onClick={() => setSheetOpen(true)}
-            aria-expanded={sheetOpen}
-            aria-haspopup="dialog"
-          >
-            <SlidersHorizontal className="size-4" aria-hidden="true" />
-            {t('filters.title')}
-            {chips.length > 0 && (
-              <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary text-[11px] text-primary-foreground">
-                {chips.length}
-              </span>
-            )}
-          </Button>
-          <Select value={sortBy} onValueChange={(v) => updateParam('sortBy', v === 'newest' ? '' : v)}>
-            <SelectTrigger className="w-44 bg-card" aria-label={t('filters.sortBy')}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SORTS.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {t(`sort.${s}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="max-w-xl" role="search">
+          <SearchInput value={search} onChange={(v) => updateParam('search', v)} onPendingChange={setSearchPending} />
+        </div>
+
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-foreground">{t('filters.bank')}</p>
+          <BankFilterChips value={bank} onChange={(v) => updateParam('bank', v)} className="mx-0 px-0" />
         </div>
       </div>
 
-      <div className="mb-4 max-w-xl" role="search">
-        <SearchInput value={search} onChange={(v) => updateParam('search', v)} onPendingChange={setSearchPending} />
-      </div>
-
-      <div className="mb-5 space-y-2">
-        <p className="text-sm font-medium text-foreground">{t('filters.bank')}</p>
-        <BankFilterChips value={bank} onChange={(v) => updateParam('bank', v)} />
-      </div>
 
       {chips.length > 0 && (
         <ul className="mb-6 flex flex-wrap gap-2" aria-label={t('filters.active')}>
@@ -188,8 +193,19 @@ export function ExplorePage() {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="hidden lg:block">
-          <div className="sticky top-20 space-y-5 rounded-xl border border-border/80 bg-card p-5 shadow-card">
-            <h2 className="text-sm font-semibold">{t('filters.title')}</h2>
+          <div className="sticky top-24 space-y-5 rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-sm font-bold">{t('filters.title')}</h2>
+              {chips.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="text-xs font-semibold text-primary hover:underline"
+                >
+                  {t('filters.clear')}
+                </button>
+              ) : null}
+            </div>
             {filterFields}
           </div>
         </aside>
@@ -240,7 +256,7 @@ export function ExplorePage() {
         <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-2xl">
           <SheetHeader>
             <SheetTitle>{t('filters.title')}</SheetTitle>
-            <SheetDescription>{t('filters.sheetHint')}</SheetDescription>
+            <SheetDescription>{t('explore.subtitle', { count: matchCount })}</SheetDescription>
           </SheetHeader>
           <div className="space-y-5 px-4 pt-2 pb-6">
             <div className="space-y-2">

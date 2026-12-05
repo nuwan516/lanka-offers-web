@@ -137,7 +137,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
     ) : null
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500">
+    <div className="mx-auto max-w-5xl px-4 py-6 pb-28 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 lg:pb-6">
       <nav aria-label={t('nav.breadcrumb')} className="mb-4 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
         <Link href="/explore" className="shrink-0 hover:text-foreground">
           {t('nav.explore')}
@@ -146,17 +146,40 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
         <span className="truncate text-foreground">{merchant}</span>
       </nav>
 
+      <div className="mb-6 overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-card">
+        <div className="relative">
+          <OfferImage
+            imageUrl={offer.image_url}
+            alt={`${merchant} promotion`}
+            priority
+            className="rounded-none aspect-[16/9] sm:aspect-[21/9]"
+          />
+          <div className="absolute top-4 right-4">
+            <DiscountLabel offer={offer} size="lg" variant="badge" />
+          </div>
+        </div>
+        <div className="space-y-3 p-5 sm:p-6">
+          {offer.bank ? <BankBadge bankName={offer.bank} /> : null}
+          <div className="space-y-1">
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
+              {merchant}
+            </h1>
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{title}</p>
+          </div>
+          {discount ? (
+            <DiscountLabel offer={offer} size="lg" variant="text" />
+          ) : null}
+          {offer.valid_to ? (
+            <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+              <Calendar className="size-4 text-primary" aria-hidden="true" />
+              {t('offer.validUntil')} {formatDate(offer.valid_to, lang)}
+            </p>
+          ) : null}
+        </div>
+      </div>
+
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
         <div className="min-w-0 space-y-4">
-          <OfferImage imageUrl={offer.image_url} alt={`${merchant} promotion`} priority className="rounded-2xl" />
-
-          {discount && (
-            <div className="space-y-1">
-              <DiscountLabel offer={offer} size="lg" variant="text" />
-              <p className="text-xs text-muted-foreground">{t('offer.discountNote')}</p>
-            </div>
-          )}
-
           {isExpired(offer.valid_to) && (
             <p role="status" className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
               {t('offer.expiredNotice')}
@@ -164,8 +187,8 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           )}
 
           {offer.description && (
-            <section className="rounded-2xl border bg-card p-4 shadow-sm">
-              <h2 className="mb-2 text-sm font-semibold">{t('offer.description')}</h2>
+            <section className="rounded-2xl border bg-card p-5 shadow-card">
+              <h2 className="mb-2 font-display text-sm font-bold">{t('offer.description')}</h2>
               <p className="text-sm leading-relaxed text-pretty whitespace-pre-line text-muted-foreground">
                 {decodeHtmlEntities(offer.description)}
               </p>
@@ -173,9 +196,9 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           )}
 
           {eligibility && (
-            <section className="rounded-2xl border bg-card p-4 shadow-sm">
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                <CreditCard className="size-4" aria-hidden="true" />
+            <section className="rounded-2xl border bg-card p-5 shadow-card">
+              <h2 className="mb-3 flex items-center gap-2 font-display text-sm font-bold">
+                <CreditCard className="size-4 text-primary" aria-hidden="true" />
                 {t('offer.eligibleCards')}
               </h2>
               <div className="flex flex-wrap gap-1.5">
@@ -201,9 +224,9 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           <LocationSection offer={offer} merchant={merchant} geoLocations={geoLocations} areaOnly={areaOnly} phones={phones} />
 
           {offer.terms && (
-            <section className="rounded-2xl border bg-card p-4 shadow-sm">
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-                <FileText className="size-4" aria-hidden="true" />
+            <section className="rounded-2xl border bg-card p-5 shadow-card">
+              <h2 className="mb-3 flex items-center gap-2 font-display text-sm font-bold">
+                <FileText className="size-4 text-primary" aria-hidden="true" />
                 {t('offer.terms')}
               </h2>
               <Separator className="mb-3" />
@@ -243,10 +266,10 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           )}
         </div>
 
-        <aside className="h-fit space-y-3 rounded-2xl border bg-primary-soft/40 p-4 shadow-sm max-lg:order-first lg:sticky lg:top-24 lg:bg-card">
+        <aside className="hidden h-fit space-y-4 rounded-2xl border bg-card p-5 shadow-card lg:sticky lg:top-24 lg:block">
           {discount ? (
-            <div className="space-y-1">
-              <DiscountLabel offer={offer} size="lg" />
+            <div className="flex flex-col items-start gap-2">
+              <DiscountLabel offer={offer} size="lg" variant="badge" />
               <p className="text-xs text-muted-foreground">{t('offer.discountNote')}</p>
             </div>
           ) : (
@@ -255,7 +278,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           <Button
             variant={saved ? 'default' : 'outline'}
             onClick={() => toggleSave(offer.id)}
-            className="w-full"
+            className="w-full rounded-full"
             aria-pressed={saved}
           >
             <Heart className={saved ? 'fill-current' : ''} aria-hidden="true" />
@@ -269,6 +292,32 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           )}
           {sourceLink}
         </aside>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-[3.75rem] z-30 border-t border-border/70 bg-background/95 p-3 shadow-elevated backdrop-blur-xl md:bottom-0 lg:hidden">
+        <div className="mx-auto flex max-w-5xl items-center gap-2">
+          <Button
+            variant={saved ? 'default' : 'outline'}
+            onClick={() => toggleSave(offer.id)}
+            className="rounded-full"
+            aria-pressed={saved}
+            aria-label={saved ? t('offer.saved') : t('offer.save')}
+          >
+            <Heart className={saved ? 'fill-current' : ''} aria-hidden="true" />
+          </Button>
+          {offer.source_url && isValidUrl(offer.source_url) ? (
+            <Button asChild variant="accent" className="min-w-0 flex-1 rounded-full font-bold">
+              <a href={offer.source_url} target="_blank" rel="noopener noreferrer">
+                {t('offer.viewSource')}
+                <ExternalLink className="size-4" aria-hidden="true" />
+              </a>
+            </Button>
+          ) : (
+            <Button asChild className="min-w-0 flex-1 rounded-full">
+              <Link href="/explore">{t('nav.explore')}</Link>
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   )
@@ -313,8 +362,8 @@ function LocationSection({
 
   if (offer.location_scope === 'ONLINE') {
     return (
-      <section className="rounded-2xl border bg-card p-4 shadow-sm">
-        <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+      <section className="rounded-2xl border bg-card p-5 shadow-card">
+        <h2 className="mb-2 flex items-center gap-2 font-display text-sm font-bold">
           <Globe className="size-4 text-primary" aria-hidden="true" />
           {t('location.online')}
         </h2>
@@ -333,9 +382,9 @@ function LocationSection({
 
   if (geoLocations.length > 0) {
     return (
-      <section className="rounded-2xl border bg-card p-4 shadow-sm">
+      <section className="rounded-2xl border bg-card p-5 shadow-card">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
+          <h2 className="flex items-center gap-2 font-display text-sm font-bold">
             <MapPin className="size-4 text-primary" aria-hidden="true" />
             {geoLocations.length === 1
               ? t('offer.branchOne')

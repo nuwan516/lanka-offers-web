@@ -31,16 +31,6 @@ export const env = {
     getEnvVar('VITE_MAP_TILE_URL') ||
     'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
 
-  /**
-   * Optional host for banners / submit-offer prompt. Empty uses same-origin
-   * `/api/public/*` rewrites (see next.config.mjs).
-   */
-  engagementApiUrl: (
-    getEnvVar('NEXT_PUBLIC_ENGAGEMENT_API_URL') ||
-    getEnvVar('ENGAGEMENT_API_URL') ||
-    ''
-  ).replace(/\/+$/, ''),
-
   isDev: process.env.NODE_ENV !== 'production',
   isProd: process.env.NODE_ENV === 'production',
   mode: process.env.NODE_ENV || 'development',

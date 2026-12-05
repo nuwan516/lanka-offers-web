@@ -57,24 +57,23 @@ export function Header() {
   )
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-xl supports-[backdrop-filter]:bg-background/80">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground"
       >
         {t('nav.skip')}
       </a>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-4">
-        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={t('app.name')}>
-          <BrandLogo size={32} />
-          <span className="relative text-lg font-extrabold tracking-tight">
-            <span className="text-primary">Lanka</span>{' '}
-            <span className="text-accent">Offers</span>
-            <span
-              aria-hidden="true"
-              className="absolute -top-1 right-0 text-[10px] leading-none text-accent"
-            >
-              ★
+      <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center gap-3 px-4 sm:gap-4">
+        <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label={t('app.name')}>
+          <BrandLogo size={34} className="transition-transform group-hover:scale-105" />
+          <span className="leading-tight">
+            <span className="block font-display text-lg font-extrabold tracking-tight">
+              <span className="text-primary">Lanka</span>{' '}
+              <span className="text-[#c9970d] dark:text-accent">Offers</span>
+            </span>
+            <span className="hidden text-[10px] font-medium tracking-wide text-muted-foreground uppercase sm:block">
+              {t('app.tagline')}
             </span>
           </span>
         </Link>
@@ -86,13 +85,19 @@ export function Header() {
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
               className={cn(
-                'rounded-full px-3 py-1.5 text-sm font-medium transition-colors',
+                'relative rounded-full px-3.5 py-2 text-sm font-semibold transition-colors',
                 isActive(item.href)
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-foreground/80 hover:bg-primary-soft hover:text-primary'
+                  ? 'text-primary'
+                  : 'text-foreground/75 hover:bg-primary-soft hover:text-primary'
               )}
             >
               {item.label}
+              {isActive(item.href) ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-primary"
+                />
+              ) : null}
             </Link>
           ))}
         </nav>
@@ -100,7 +105,12 @@ export function Header() {
         <div className="mx-auto hidden w-full max-w-md flex-1 md:block">{searchForm}</div>
 
         <div className="ml-auto flex items-center gap-1">
-          <Button variant="ghost" size="sm" asChild className="hidden text-primary hover:bg-primary-soft hover:text-primary sm:inline-flex">
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className="hidden rounded-full text-primary hover:bg-primary-soft hover:text-primary sm:inline-flex"
+          >
             <Link href="/saved">
               <Heart className="size-4" aria-hidden="true" />
               {t('nav.saved')}
@@ -123,7 +133,7 @@ export function Header() {
       </div>
 
       {menuOpen && (
-        <div className="border-t md:hidden">
+        <div className="border-t border-border/70 md:hidden">
           <div className="mx-auto max-w-6xl space-y-3 px-4 py-3">
             {searchForm}
             <nav className="flex flex-col gap-1" aria-label="Mobile">
@@ -134,7 +144,7 @@ export function Header() {
                   onClick={() => setMenuOpen(false)}
                   aria-current={isActive(item.href) ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium',
+                    'flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold',
                     isActive(item.href) ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
                   )}
                 >

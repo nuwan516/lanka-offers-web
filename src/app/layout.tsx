@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil } from 'next/font/google'
+import { Plus_Jakarta_Sans, Noto_Sans_Sinhala, Noto_Sans_Tamil } from 'next/font/google'
 import './globals.css'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
@@ -8,7 +8,11 @@ import { EngagementDrawer } from '@/components/engagement/engagement-drawer'
 import { I18nProvider } from '@/i18n'
 import { ThemeProvider } from '@/components/theme-provider'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
+const display = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-plus-jakarta',
+  display: 'swap',
+})
 const sinhala = Noto_Sans_Sinhala({
   subsets: ['sinhala'],
   variable: '--font-sinhala',
@@ -17,6 +21,9 @@ const sinhala = Noto_Sans_Sinhala({
 const tamil = Noto_Sans_Tamil({ subsets: ['tamil'], variable: '--font-tamil', display: 'swap' })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '') || 'https://lanka-offers.me'
+  ),
   title: {
     default: 'Lanka Offers - Sri Lanka Bank Card Offers',
     template: '%s | Lanka Offers',
@@ -39,7 +46,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${sinhala.variable} ${tamil.variable}`}
+      className={`${display.variable} ${sinhala.variable} ${tamil.variable}`}
     >
       <body className="min-h-svh bg-background font-sans text-foreground antialiased">
         <ThemeProvider>

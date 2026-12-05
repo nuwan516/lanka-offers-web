@@ -29,6 +29,13 @@ export type LocationScope =
 
 export type OfferStatus = 'active' | 'inactive' | 'expired' | string
 
+/** Public discovery taxonomy. `/api/offers` is always BANK. */
+export type OfferSourceType = 'BANK'
+
+export type DiscountQualifier = 'EXACT' | 'UP_TO' | 'UNSPECIFIED'
+
+export type LocationPrecision = 'BRANCH' | 'AREA' | 'ONLINE' | 'NATIONWIDE'
+
 export interface Offer {
   id: string
   unique_id?: string
@@ -60,6 +67,9 @@ export interface Offer {
   booking_required?: boolean
   booking_phone?: string | null
   pdf_terms_url?: string | null
+  source_type?: OfferSourceType
+  discount_qualifier?: DiscountQualifier
+  location_precision?: LocationPrecision
 }
 
 export interface OfferDetail extends Offer {
@@ -155,3 +165,13 @@ export interface PublicSubmitOfferPrompt {
   threshold?: number
   currentValue?: number
 }
+
+export type {
+  DiscoveryDiscountQualifier,
+  DiscoveryFeedQuery,
+  DiscoveryFeedResponse,
+  DiscoveryItem,
+  DiscoveryItemType,
+  DiscoveryLocationPrecision,
+  DiscoverySourceType,
+} from './discovery'

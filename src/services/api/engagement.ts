@@ -42,7 +42,7 @@ export async function fetchSubmitOfferPrompt(signal?: AbortSignal): Promise<Publ
     cooldownDays: null,
   }
   try {
-    return await apiFetch<PublicSubmitOfferPrompt>('/api/public/submit-offer-prompt', {
+    return await apiFetch<PublicSubmitOfferPrompt>('/api/submit-offer-prompt', {
       signal,
       timeoutMs: 8_000,
     })
