@@ -9,19 +9,19 @@ interface DiscountLabelProps {
   offer: Offer
   size?: 'sm' | 'md' | 'lg'
   className?: string
-  /** Circular yellow badge (cards) vs text-only (detail / nearby). */
-  variant?: 'badge' | 'text'
+  /** Ribbon on cards, circular seal on detail, or text-only. */
+  variant?: 'ribbon' | 'badge' | 'text'
 }
 
 /**
  * Renders the discount exactly as the source states it: "Up to 30% off" only
- * when the bank's own wording says "up to", otherwise "30% off".
+ * when the bank's own wording / API qualifier says "up to", otherwise "30% off".
  */
 export function DiscountLabel({
   offer,
   size = 'md',
   className,
-  variant = 'badge',
+  variant = 'ribbon',
 }: DiscountLabelProps) {
   const { t } = useI18n()
   const discount = getDiscountPresentation(offer)
@@ -30,13 +30,17 @@ export function DiscountLabel({
   const text = t(discount.isUpTo ? 'offer.discountUpTo' : 'offer.discountFixed', {
     value: discount.value,
   })
+  const compact = formatDiscount(offer.discount_percentage)
+  const shortLabel = discount.isUpTo
+    ? t('offer.discountBadgeUpTo', { value: compact ?? discount.value })
+    : t('offer.discountBadge', { value: compact ?? discount.value })
 
   if (variant === 'text') {
     return (
       <p
         className={cn(
-          'font-semibold tracking-tight text-primary',
-          size === 'lg' ? 'text-3xl' : 'text-xl',
+          'font-display font-extrabold tracking-tight text-primary',
+          size === 'lg' ? 'text-3xl sm:text-4xl' : 'text-xl',
           className
         )}
       >
@@ -45,21 +49,33 @@ export function DiscountLabel({
     )
   }
 
-  const compact = formatDiscount(offer.discount_percentage)
-  const circleLabel = discount.isUpTo
-    ? t('offer.discountBadgeUpTo', { value: compact ?? discount.value })
-    : t('offer.discountBadge', { value: compact ?? discount.value })
+  if (variant === 'badge') {
+    return (
+      <span
+        className={cn(
+          'inline-flex aspect-square flex-col items-center justify-center rounded-full bg-accent text-center font-black tracking-tight text-accent-foreground shadow-elevated ring-4 ring-white/90',
+          size === 'lg' ? 'size-[5.5rem] text-xs leading-tight sm:size-24 sm:text-sm' : 'size-14 text-[10px] leading-tight',
+          className
+        )}
+        title={text}
+      >
+        <span className="max-w-[4.2rem] px-1 uppercase">{shortLabel}</span>
+      </span>
+    )
+  }
 
+  // Ribbon — primary card treatment from the design concepts
   return (
     <span
       className={cn(
-        'inline-flex aspect-square flex-col items-center justify-center rounded-full bg-accent text-center font-black tracking-tight text-primary-strong shadow-[0_6px_16px_rgb(185_28_28/20%)] ring-2 ring-white/90',
-        size === 'lg' ? 'size-16 text-[11px] leading-tight' : 'size-14 text-[10px] leading-tight',
+        'pointer-events-none absolute top-0 left-0 z-10 inline-flex items-center rounded-br-2xl rounded-tl-[1.15rem] bg-primary px-3 py-1.5 font-display text-[11px] font-extrabold tracking-wide text-primary-foreground uppercase shadow-elevated',
+        size === 'lg' && 'px-4 py-2 text-sm',
+        size === 'sm' && 'px-2.5 py-1 text-[10px]',
         className
       )}
       title={text}
     >
-      <span className="max-w-[3.4rem] px-1 uppercase">{circleLabel}</span>
+      {shortLabel}
     </span>
   )
 }

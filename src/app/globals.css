@@ -4,20 +4,20 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Lanka Offers design tokens
-  - Primary red (#E53E3E / #DC2626) for brand chrome and selected states.
-  - Accent yellow (#FBBF24) for discount badges and seasonal highlights.
-  - Warm cream background (#FAF8F5).
-  - `warning` is reserved for expiry; `success` for verified facts.
-  - Bank brand colours are never used for chrome, only for identification chips.
+  Lanka Offers design system
+  - Brand crimson (#C8102E) + gold (#F5C518) — Sri Lankan energy without kitsch
+  - Clean white surfaces, soft warm page wash
+  - Accent gold for discount badges and primary CTAs
+  - Warning reserved for expiry; success for verified location facts
 */
 
 @theme inline {
-  --font-sans: var(--font-inter), var(--font-sinhala), var(--font-tamil), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --radius-sm: calc(var(--radius) - 2px);
+  --font-sans: var(--font-plus-jakarta), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
   --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -46,69 +46,72 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --shadow-card: var(--shadow-card);
+  --shadow-elevated: var(--shadow-elevated);
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: #faf8f5;
-  --surface: #f3efe8;
-  --foreground: #1c1917;
+  --radius: 1rem;
+  --background: #fffaf7;
+  --surface: #fff3ec;
+  --foreground: #1a1210;
   --card: #ffffff;
-  --card-foreground: #1c1917;
+  --card-foreground: #1a1210;
   --popover: #ffffff;
-  --popover-foreground: #1c1917;
-  --primary: #dc2626;
-  --primary-strong: #b91c1c;
+  --popover-foreground: #1a1210;
+  --primary: #c8102e;
+  --primary-strong: #9f0c24;
   --primary-foreground: #ffffff;
-  --primary-soft: #fee2e2;
-  --secondary: #f5f0e8;
-  --secondary-foreground: #292524;
-  --muted: #f3efe8;
-  --muted-foreground: #78716c;
-  --accent: #fbbf24;
-  --accent-foreground: #7f1d1d;
-  --accent-soft: #fef3c7;
+  --primary-soft: #ffe4e8;
+  --secondary: #fff1e6;
+  --secondary-foreground: #3b2520;
+  --muted: #f7efe8;
+  --muted-foreground: #6b5b55;
+  --accent: #f5c518;
+  --accent-foreground: #3b1d0f;
+  --accent-soft: #fff4c2;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
   --warning: #b45309;
   --warning-soft: #fef3c7;
   --success: #15803d;
   --success-soft: #dcfce7;
-  --border: #e7e0d5;
-  --input: #d6cfc3;
-  --ring: #dc2626;
-  --shadow-card: 0 2px 4px rgb(185 28 28 / 4%), 0 8px 24px rgb(28 25 23 / 8%);
+  --border: #eddcd2;
+  --input: #e2cfc4;
+  --ring: #c8102e;
+  --shadow-card: 0 1px 2px rgb(155 28 40 / 5%), 0 10px 28px rgb(40 20 16 / 7%);
+  --shadow-elevated: 0 8px 30px rgb(155 28 40 / 14%);
 }
 
 .dark {
-  --background: #1c1412;
-  --surface: #261c19;
-  --foreground: #faf8f5;
-  --card: #2a1f1c;
-  --card-foreground: #faf8f5;
-  --popover: #322622;
-  --popover-foreground: #faf8f5;
-  --primary: #f87171;
-  --primary-strong: #ef4444;
-  --primary-foreground: #1c1412;
-  --primary-soft: #3f1d1d;
-  --secondary: #322622;
-  --secondary-foreground: #faf8f5;
-  --muted: #322622;
-  --muted-foreground: #a8a29e;
-  --accent: #fbbf24;
-  --accent-foreground: #1c1412;
-  --accent-soft: #422006;
+  --background: #160f0e;
+  --surface: #211715;
+  --foreground: #fff7f2;
+  --card: #241816;
+  --card-foreground: #fff7f2;
+  --popover: #2c1d1a;
+  --popover-foreground: #fff7f2;
+  --primary: #f0717d;
+  --primary-strong: #ff8a93;
+  --primary-foreground: #1a0c0c;
+  --primary-soft: #3f1a1f;
+  --secondary: #2c1d1a;
+  --secondary-foreground: #fff7f2;
+  --muted: #2c1d1a;
+  --muted-foreground: #c4b0a8;
+  --accent: #f5c518;
+  --accent-foreground: #1a1210;
+  --accent-soft: #3f2f08;
   --destructive: #f87171;
-  --destructive-foreground: #1c1412;
+  --destructive-foreground: #1a0c0c;
   --warning: #fbbf24;
   --warning-soft: #422006;
   --success: #4ade80;
   --success-soft: #14532d;
-  --border: rgb(250 248 245 / 12%);
-  --input: rgb(250 248 245 / 18%);
-  --ring: #f87171;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 35%);
+  --border: rgb(255 247 242 / 12%);
+  --input: rgb(255 247 242 / 18%);
+  --ring: #f0717d;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 12px 28px rgb(0 0 0 / 40%);
+  --shadow-elevated: 0 12px 36px rgb(0 0 0 / 45%);
 }
 
 @layer base {
@@ -118,17 +121,19 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-sans);
-    font-feature-settings: "tnum" 0;
-    background-image: radial-gradient(ellipse 90% 42% at 50% -12%, oklch(0.42 0.085 190 / 0.09), transparent);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgb(200 16 46 / 10%), transparent 55%),
+      radial-gradient(ellipse 50% 40% at 100% 0%, rgb(245 197 24 / 12%), transparent 45%);
   }
   .dark body {
-    background-image: radial-gradient(ellipse 90% 36% at 50% -12%, oklch(0.74 0.1 185 / 0.1), transparent);
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% -18%, rgb(240 113 125 / 14%), transparent 55%),
+      radial-gradient(ellipse 45% 35% at 100% 0%, rgb(245 197 24 / 8%), transparent 45%);
   }
   ::selection {
     background: var(--primary-soft);
     color: var(--foreground);
   }
-  /* Sinhala and Tamil glyphs have tall ascenders/descenders: give them room. */
   html[lang="si"] body,
   html[lang="ta"] body {
     line-height: 1.7;
@@ -154,7 +159,7 @@
   }
   .leaflet-popup-content-wrapper {
     border-radius: 0.75rem;
-    box-shadow: 0 10px 28px oklch(0 0 0 / 0.16);
+    box-shadow: var(--shadow-elevated);
   }
   .leaflet-popup-content {
     margin: 10px 12px;
@@ -184,13 +189,14 @@
   }
   .offer-pin.is-selected {
     transform: scale(1.4);
-    background: var(--foreground);
+    background: var(--accent);
+    border-color: var(--primary-strong);
   }
   .user-pin {
     width: 14px;
     height: 14px;
-    background: oklch(0.55 0.14 250);
-    box-shadow: 0 0 0 6px oklch(0.55 0.14 250 / 0.28);
+    background: #2563eb;
+    box-shadow: 0 0 0 6px rgb(37 99 235 / 0.28);
   }
   .offer-popup-title {
     margin: 0 0 4px;
@@ -224,6 +230,15 @@
 @layer utilities {
   .shadow-card {
     box-shadow: var(--shadow-card);
+  }
+  .shadow-elevated {
+    box-shadow: var(--shadow-elevated);
+  }
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .text-balance {
+    text-wrap: balance;
   }
 }
 

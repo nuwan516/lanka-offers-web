@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 import { OfferCard } from '@/features/offers'
@@ -50,11 +51,23 @@ export function SavedPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 motion-safe:animate-in motion-safe:fade-in lg:py-8">
-      <div className="mb-6 space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('saved.title')}</h1>
-        <p className="text-sm text-muted-foreground">
-          {loading ? t('common.loading') : savedOffers.length > 0 ? t('saved.onDevice', { count: savedOffers.length }) : t('saved.localNote')}
-        </p>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('saved.title')}</h1>
+          <p className="text-sm text-muted-foreground">
+            {loading
+              ? t('common.loading')
+              : savedOffers.length > 0
+                ? t('saved.onDevice', { count: savedOffers.length })
+                : t('saved.localNote')}
+          </p>
+        </div>
+        <Link
+          href="/preferences"
+          className="text-sm font-semibold text-primary hover:underline"
+        >
+          {t('nav.preferences')}
+        </Link>
       </div>
       {loading ? (
         <OfferGridSkeleton />

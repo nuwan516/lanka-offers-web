@@ -23,17 +23,20 @@ export interface DiscountPresentation {
 }
 
 /**
- * The API exposes a single discount_percentage with no "up to" flag, so the
- * qualifier is taken from the bank's own wording and never assumed.
+ * Prefer API `discount_qualifier` when present; otherwise infer from bank wording.
+ * Never invent "up to" without evidence.
  */
 export function getDiscountPresentation(offer: Offer): DiscountPresentation | null {
   const value = formatDiscount(offer.discount_percentage)
   if (!value) return null
+  if (offer.discount_qualifier === 'UP_TO') return { value, isUpTo: true }
+  if (offer.discount_qualifier === 'EXACT') return { value, isUpTo: false }
+
   const text = `${offer.title ?? ''} ${offer.description ?? ''}`
   const target = Math.round(parseDiscount(offer.discount_percentage) ?? -1)
-  // "Up to 50%" counts only when the percentage after it is this offer's discount;
-  // "Up to 12 months 0% installments" must not turn a plain discount into "up to".
-  const isUpTo = Array.from(text.matchAll(UP_TO_PERCENT)).some((m) => Math.round(parseFloat(m[1])) === target)
+  const isUpTo = Array.from(text.matchAll(UP_TO_PERCENT)).some(
+    (m) => Math.round(parseFloat(m[1])) === target
+  )
   return { value, isUpTo }
 }
 
@@ -132,12 +135,24 @@ export function getConfirmedBranches(offer: Offer): NonNullable<Offer['geo_locat
 
 /** Only offers with a confirmed branch may be pinned or given a distance. */
 export function hasConfirmedBranch(offer: Offer): boolean {
+  if (offer.location_precision === 'BRANCH') return true
+  if (
+    offer.location_precision === 'AREA' ||
+    offer.location_precision === 'ONLINE' ||
+    offer.location_precision === 'NATIONWIDE'
+  ) {
+    return false
+  }
   if (offer.location_scope && UNPINNABLE_SCOPES.has(offer.location_scope)) return false
   return getConfirmedBranches(offer).length > 0
 }
 
 /** The area-only place name (without the country), or null if there is a branch. */
 export function getAreaOnlyLabel(offer: Offer): string | null {
+  if (offer.location_precision === 'BRANCH') return null
+  if (offer.location_precision === 'ONLINE' || offer.location_precision === 'NATIONWIDE') {
+    return null
+  }
   const geos = getValidGeoLocations(offer)
   if (geos.length === 0 || getConfirmedBranches(offer).length > 0) return null
   const first = geos[0]

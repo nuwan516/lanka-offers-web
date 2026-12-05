@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowRight, BadgeCheck, MapPinned, Sparkles, Tag } from 'lucide-react'
+import { ArrowRight, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -20,8 +20,8 @@ interface PromoBannerProps {
 }
 
 /**
- * Seasonal / campaign banner driven by GET /api/banners/active.
- * Visual shell matches the festive red→gold hero; content swaps without code changes.
+ * Seasonal / campaign hero. Keep the first viewport lean: brand energy,
+ * one headline, one supporting line, one CTA, one visual.
  */
 export function PromoBanner({
   placement = 'homepage-hero',
@@ -42,7 +42,7 @@ export function PromoBanner({
   if (banner === undefined) {
     return (
       <div
-        className={cn('h-48 animate-pulse rounded-2xl bg-primary/15 sm:h-56', className)}
+        className={cn('h-56 animate-pulse rounded-[1.75rem] bg-primary/15 sm:h-64', className)}
         aria-hidden="true"
       />
     )
@@ -59,78 +59,55 @@ export function PromoBanner({
   const external = Boolean(banner?.ctaUrl && /^https?:\/\//i.test(banner.ctaUrl))
 
   return (
-    <section aria-label={title} className={cn('overflow-hidden rounded-2xl shadow-card', className)}>
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#9f1239] via-primary to-[#ea580c] text-primary-foreground">
+    <section
+      aria-label={title}
+      className={cn(
+        'relative overflow-hidden rounded-[1.75rem] shadow-elevated motion-safe:animate-in motion-safe:fade-in motion-safe:duration-700',
+        className
+      )}
+    >
+      <div className="relative min-h-[16rem] bg-gradient-to-br from-[#8f0a22] via-primary to-[#e85d04] text-primary-foreground sm:min-h-[18rem]">
         <FestiveMotifs />
 
-        <div className="relative z-10 grid gap-6 p-5 sm:grid-cols-[1.35fr_auto] sm:items-center sm:gap-8 sm:p-8 lg:p-10">
-          <div className="space-y-4">
-            <p className="flex items-center gap-3 text-[11px] font-semibold tracking-[0.18em] text-white/90 uppercase">
-              <span className="h-px w-6 bg-accent/80" aria-hidden="true" />
+        <div className="relative z-10 grid gap-8 p-6 sm:grid-cols-[1.2fr_auto] sm:items-center sm:gap-10 sm:p-9 lg:p-11">
+          <div className="space-y-5">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/15 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-white/90 uppercase backdrop-blur-sm">
               <Sparkles className="size-3.5 text-accent" aria-hidden="true" />
               {t('home.hero.eyebrow')}
-              <span className="h-px w-6 bg-accent/80" aria-hidden="true" />
             </p>
 
-            <h2 className="max-w-xl text-3xl font-extrabold tracking-tight text-balance text-white sm:text-4xl lg:text-5xl">
-              {title}
-            </h2>
-
-            {subtitle && (
-              <p className="inline-flex max-w-xl rounded-md bg-primary-strong/55 px-3 py-1.5 text-xs font-semibold tracking-wide text-white uppercase shadow-sm sm:text-sm">
-                {subtitle}
-              </p>
-            )}
-
-            <div className="flex flex-wrap gap-2 pt-1">
-              {(
-                [
-                  { icon: Tag, label: t('home.hero.chip.deals') },
-                  { icon: BadgeCheck, label: t('home.hero.chip.trusted') },
-                  { icon: MapPinned, label: t('home.hero.chip.islandwide') },
-                ] as const
-              ).map(({ icon: Icon, label }) => (
-                <span
-                  key={label}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/20 px-3 py-1.5 text-xs text-white/95 backdrop-blur-sm"
-                >
-                  <Icon className="size-3.5 text-accent" aria-hidden="true" />
-                  {label}
-                </span>
-              ))}
+            <div className="space-y-3">
+              <h2 className="font-display max-w-xl text-3xl font-extrabold tracking-tight text-balance text-white sm:text-4xl lg:text-5xl">
+                {title}
+              </h2>
+              {subtitle ? (
+                <p className="max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">{subtitle}</p>
+              ) : null}
             </div>
 
-            <div className="pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               {external ? (
-                <Button
-                  asChild
-                  size="lg"
-                  className="rounded-full bg-accent px-6 font-bold text-accent-foreground shadow-lg hover:bg-accent/90"
-                >
+                <Button asChild size="lg" variant="accent" className="rounded-full px-7 font-bold">
                   <a href={ctaHref} target="_blank" rel="noopener noreferrer">
                     {ctaText}
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </a>
                 </Button>
               ) : (
-                <Button
-                  asChild
-                  size="lg"
-                  className="rounded-full bg-accent px-6 font-bold text-accent-foreground shadow-lg hover:bg-accent/90"
-                >
+                <Button asChild size="lg" variant="accent" className="rounded-full px-7 font-bold">
                   <Link href={ctaHref}>
                     {ctaText}
                     <ArrowRight className="size-4" aria-hidden="true" />
                   </Link>
                 </Button>
               )}
-              <p className="mt-2 text-xs text-white/75">{t('home.hero.ctaHint')}</p>
+              <p className="text-xs text-white/75 sm:text-sm">{t('home.hero.ctaHint')}</p>
             </div>
           </div>
 
-          <div className="relative mx-auto flex w-full max-w-[11rem] flex-col items-center justify-center sm:mx-0 sm:max-w-[13rem]">
+          <div className="relative mx-auto flex w-full max-w-[12rem] flex-col items-center justify-center sm:mx-0 sm:max-w-[14rem]">
             {imageSrc ? (
-              <div className="overflow-hidden rounded-2xl border border-white/20 shadow-lg">
+              <div className="overflow-hidden rounded-2xl border border-white/20 shadow-elevated">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={imageSrc}
@@ -141,34 +118,20 @@ export function PromoBanner({
                 />
               </div>
             ) : (
-              <div className="flex size-36 flex-col items-center justify-center rounded-full bg-accent text-center shadow-[0_12px_40px_rgb(0_0_0/25%)] ring-4 ring-white/25 sm:size-44">
-                <span className="px-3 text-lg leading-tight font-black tracking-tight text-primary-strong uppercase sm:text-xl">
+              <div className="relative flex size-36 flex-col items-center justify-center rounded-full bg-accent text-center shadow-elevated ring-4 ring-white/30 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-700 sm:size-44">
+                <span className="px-3 font-display text-lg leading-tight font-black tracking-tight text-accent-foreground uppercase sm:text-xl">
                   {badgeText}
                 </span>
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1 -right-1 size-4 rounded-full bg-white/90 shadow"
+                />
               </div>
             )}
             {!imageSrc && (
               <p className="mt-3 text-center text-xs font-medium text-white/80">{t('home.hero.limited')}</p>
             )}
           </div>
-        </div>
-
-        <div className="relative z-10 grid gap-3 border-t border-white/10 bg-primary-strong/55 px-5 py-3 text-xs text-white/95 sm:grid-cols-3 sm:px-8">
-          {(
-            [
-              { title: t('home.trust.local.title'), body: t('home.trust.local.body') },
-              { title: t('home.trust.prices.title'), body: t('home.trust.prices.body') },
-              { title: t('home.trust.limited.title'), body: t('home.trust.limited.body') },
-            ] as const
-          ).map((item) => (
-            <div key={item.title} className="flex items-start gap-2">
-              <span className="mt-0.5 size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-              <p>
-                <span className="font-semibold tracking-wide uppercase">{item.title}</span>
-                <span className="text-white/75"> — {item.body}</span>
-              </p>
-            </div>
-          ))}
         </div>
       </div>
     </section>
@@ -178,20 +141,24 @@ export function PromoBanner({
 function FestiveMotifs() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div className="absolute -top-16 -right-10 size-56 rounded-full bg-accent/20 blur-3xl" />
-      <div className="absolute -bottom-20 -left-10 size-64 rounded-full bg-rose-950/40 blur-3xl" />
-      <div className="absolute top-6 right-[18%] size-2 rounded-full bg-accent/80" />
-      <div className="absolute top-16 right-[28%] size-1.5 rounded-full bg-white/70" />
-      <div className="absolute right-[12%] bottom-24 size-2.5 rounded-full bg-accent/70" />
-      <div className="absolute top-10 left-[42%] h-8 w-5 rounded-t-full bg-red-800/50 shadow-inner" />
-      <div className="absolute top-8 left-[48%] h-10 w-6 rounded-t-full bg-red-900/40 shadow-inner" />
+      <div className="absolute -top-20 -right-12 size-64 rounded-full bg-accent/25 blur-3xl" />
+      <div className="absolute -bottom-24 -left-14 size-72 rounded-full bg-rose-950/45 blur-3xl" />
+      <div className="absolute top-8 right-[16%] size-2 rounded-full bg-accent/90" />
+      <div className="absolute top-20 right-[30%] size-1.5 rounded-full bg-white/75" />
+      <div className="absolute right-[10%] bottom-20 size-2.5 rounded-full bg-accent/70" />
+      <div className="absolute top-8 left-[38%] h-9 w-5 rounded-t-full bg-red-950/45 shadow-inner" />
+      <div className="absolute top-6 left-[44%] h-11 w-6 rounded-t-full bg-red-900/35 shadow-inner" />
       <svg
-        className="absolute right-6 bottom-16 w-28 opacity-40 sm:w-36"
+        className="absolute right-5 bottom-12 w-28 opacity-45 sm:w-40"
         viewBox="0 0 120 80"
         fill="none"
       >
-        <ellipse cx="60" cy="68" rx="28" ry="8" fill="#FBBF24" opacity="0.35" />
-        <path d="M60 18c8 10 14 22 14 34 0 10-6 16-14 16s-14-6-14-16c0-12 6-24 14-34Z" fill="#FBBF24" opacity="0.55" />
+        <ellipse cx="60" cy="68" rx="28" ry="8" fill="#F5C518" opacity="0.35" />
+        <path
+          d="M60 18c8 10 14 22 14 34 0 10-6 16-14 16s-14-6-14-16c0-12 6-24 14-34Z"
+          fill="#F5C518"
+          opacity="0.55"
+        />
         <circle cx="60" cy="14" r="5" fill="#FDE68A" />
       </svg>
     </div>

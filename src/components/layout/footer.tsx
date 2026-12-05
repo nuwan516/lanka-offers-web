@@ -11,12 +11,11 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-10">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-2">
-            <p className="text-lg font-extrabold tracking-tight">
+            <p className="font-display text-lg font-extrabold tracking-tight">
               <span className="text-primary">Lanka</span>{' '}
-              <span className="text-accent">Offers</span>
+              <span className="text-[#c9970d] dark:text-accent">Offers</span>
             </p>
             <p className="text-sm text-muted-foreground">{t('footer.about')}</p>
-            <p className="text-sm text-muted-foreground">{t('footer.privacy')}</p>
           </div>
 
           <nav className="flex flex-col gap-2 text-sm">
@@ -31,6 +30,12 @@ export function Footer() {
             </Link>
             <Link href="/saved" className="text-muted-foreground hover:text-foreground">
               {t('nav.saved')}
+            </Link>
+            <Link href="/preferences" className="text-muted-foreground hover:text-foreground">
+              {t('nav.preferences')}
+            </Link>
+            <Link href="/privacy" className="text-muted-foreground hover:text-foreground">
+              {t('footer.privacy')}
             </Link>
           </nav>
 

@@ -105,11 +105,13 @@ export function NearbyPage() {
     <div className="mx-auto max-w-6xl px-4 py-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 lg:py-8">
       <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{t('nearby.title')}</h1>
-          <p className="mt-1 text-sm text-pretty text-muted-foreground">{t('nearby.subtitle', { place })}</p>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
+            {t('nearby.title')}
+          </h1>
+          <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{t('nearby.subtitle', { place })}</p>
         </div>
 
-        <div className="flex shrink-0 gap-1 self-start rounded-full border bg-card p-1 shadow-sm" role="group" aria-label={t('nearby.title')}>
+        <div className="flex shrink-0 gap-1 self-start rounded-full border border-border/80 bg-card p-1 shadow-card" role="group" aria-label={t('nearby.title')}>
           {(['list', 'map'] as const).map((v) => (
             <Button
               key={v}
@@ -117,7 +119,7 @@ export function NearbyPage() {
               size="sm"
               onClick={() => setView(v)}
               aria-pressed={view === v}
-              className="h-8 gap-1.5 rounded-full"
+              className="h-9 gap-1.5 rounded-full"
             >
               {v === 'list' ? (
                 <List className="size-3.5" aria-hidden="true" />
@@ -130,7 +132,7 @@ export function NearbyPage() {
         </div>
       </div>
 
-      <section aria-label={t('nearby.title')} className="mb-6 space-y-4 rounded-2xl border bg-card p-4 shadow-sm">
+      <section aria-label={t('nearby.title')} className="mb-6 space-y-4 rounded-[1.5rem] border border-border/70 bg-card p-4 shadow-card sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <Button
@@ -289,13 +291,15 @@ function NearbyOfferRow({
     <article
       data-selected={selected ? 'true' : undefined}
       className={cn(
-        'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-xl border bg-card p-4 shadow-sm transition-colors',
-        selected ? 'border-primary ring-2 ring-primary/25' : 'hover:border-primary/40'
+        'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all',
+        selected
+          ? 'border-primary ring-2 ring-primary/20'
+          : 'hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-elevated'
       )}
     >
-      <div className="min-w-0 space-y-1">
+      <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h3 className="min-w-0 text-base font-semibold">{merchant}</h3>
+          <h3 className="min-w-0 font-display text-base font-bold">{merchant}</h3>
           {offer.bank && <BankBadge bankName={offer.bank} />}
         </div>
         <p className="line-clamp-2 text-sm text-muted-foreground">{decodeHtmlEntities(offer.title)}</p>
@@ -316,12 +320,13 @@ function NearbyOfferRow({
             </span>
           </p>
         )}
-        <DiscountLabel offer={offer} variant="text" className="pt-1 text-base" />
+        <DiscountLabel offer={offer} variant="text" className="pt-1 text-lg" />
       </div>
 
       <div className="flex flex-col items-end gap-2">
         {hasDistance && (
-          <span className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">
+          <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">
+            <MapPin className="size-3" aria-hidden="true" />
             {formatDistance(offer.distance_km as number)}
           </span>
         )}
@@ -330,7 +335,7 @@ function NearbyOfferRow({
             {t('nearby.showOnMap')}
           </Button>
         )}
-        <Button variant="outline" size="sm" className="rounded-full" asChild>
+        <Button variant="default" size="sm" className="rounded-full" asChild>
           <Link href={`/offers/${offer.id}`}>{t('offer.viewOffer')}</Link>
         </Button>
       </div>

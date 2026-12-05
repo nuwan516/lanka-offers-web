@@ -1,8 +1,9 @@
 'use client'
 
+import { ArrowRight, Calendar, Globe, MapPin } from 'lucide-react'
 import Link from 'next/link'
-import { Globe, Heart, MapPin } from 'lucide-react'
 
+import { DiscoveryCard } from '@/components/discovery/discovery-card'
 import { BankBadge } from '@/components/shared/bank-badge'
 import { DiscountLabel } from '@/components/shared/discount-badge'
 import { useI18n } from '@/i18n'
@@ -36,19 +37,8 @@ export function OfferCard({ offer, className }: OfferCardProps) {
   const remaining = daysLeft(offer.valid_to)
   const locationLabel = getConciseLocationLabel(offer)
   const areaOnly = getAreaOnlyLabel(offer)
-  // A distance to a town centre is not a distance to a branch.
   const hasDistance =
     offer.distance_km !== undefined && offer.distance_km !== null && hasConfirmedBranch(offer)
-
-  const place = offer.location_scope === 'ONLINE'
-    ? { text: t('location.onlineShort'), online: true }
-    : offer.location_scope === 'NATIONWIDE'
-      ? { text: t('location.nationwideShort'), online: false }
-      : areaOnly
-        ? { text: t('location.areaOnly', { area: areaOnly }), online: false }
-        : locationLabel
-          ? { text: locationLabel.text, online: locationLabel.isOnline }
-          : null
 
   const validity = expired
     ? t('offer.expired')
@@ -59,88 +49,76 @@ export function OfferCard({ offer, className }: OfferCardProps) {
         : null
 
   return (
-    <article
-      className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-card transition-[transform,box-shadow,border-color]',
-        'hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md focus-within:border-primary/40',
-        expired && 'opacity-70',
-        className
-      )}
-    >
-      <div className="relative">
+    <DiscoveryCard
+      href={`/offers/${offer.id}`}
+      title={merchant}
+      subtitle={decodeHtmlEntities(offer.title)}
+      className={className}
+      expired={expired}
+      saved={saved}
+      onToggleSave={() => toggleSave(offer.id)}
+      saveLabel={t('offer.save')}
+      unsaveLabel={t('offer.remove')}
+      media={
         <OfferImage
           imageUrl={offer.image_url}
           alt={`${merchant} promotion`}
-          className="rounded-none rounded-t-2xl"
+          className="rounded-none"
         />
-        <div className="absolute top-2 right-2 z-10">
-          <DiscountLabel offer={offer} />
-        </div>
-        {offer.category && (
-          <span className="absolute bottom-3 left-3 z-10 max-w-[70%] truncate rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-medium text-foreground shadow-sm backdrop-blur-sm">
+      }
+      badge={<DiscountLabel offer={offer} variant="ribbon" />}
+      mediaFooter={
+        offer.category ? (
+          <span className="absolute bottom-3 left-3 z-10 max-w-[75%] truncate rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur-sm">
             {offer.category}
           </span>
-        )}
-        <button
-          type="button"
-          onClick={() => toggleSave(offer.id)}
-          aria-pressed={saved}
-          aria-label={saved ? t('offer.remove') : t('offer.save')}
-          className="absolute top-2.5 left-2.5 z-10 inline-flex size-9 items-center justify-center rounded-full bg-card/90 text-muted-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-card hover:text-primary"
-        >
-          <Heart className={cn('size-4', saved && 'fill-current text-primary')} />
-        </button>
-      </div>
-
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        {offer.bank ? <BankBadge bankName={offer.bank} /> : null}
-
-        <div className="min-w-0 space-y-1">
-          <h3 className="truncate text-base font-semibold text-foreground">
-            <Link
-              href={`/offers/${offer.id}`}
-              className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
-            >
-              {merchant}
-            </Link>
-          </h3>
-          <p className="line-clamp-2 min-h-10 text-sm leading-5 text-muted-foreground">
-            {decodeHtmlEntities(offer.title)}
-          </p>
-        </div>
-
-        <div className="mt-auto space-y-2 border-t border-border/70 pt-3">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            {hasDistance ? (
-              <span className="inline-flex items-center gap-1 font-medium text-foreground">
-                <MapPin className="size-3.5 text-primary" aria-hidden="true" />
-                {formatDistance(offer.distance_km as number)}
-              </span>
-            ) : locationLabel ? (
-              <span className="inline-flex min-w-0 items-center gap-1">
-                {locationLabel.isOnline ? (
-                  <Globe className="size-3.5 shrink-0" aria-hidden="true" />
-                ) : (
-                  <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-                )}
-                <span className="truncate">{locationLabel.text}</span>
-              </span>
-            ) : null}
-            {offer.card_type && <span>{offer.card_type}</span>}
-          </div>
-          {validity && (
-            <p
-              className={cn(
-                'text-xs text-muted-foreground',
-                expired && 'font-medium text-destructive',
-                !expired && remaining !== null && remaining <= 7 && 'font-medium text-warning'
+        ) : null
+      }
+      eyebrow={offer.bank ? <BankBadge bankName={offer.bank} /> : null}
+      meta={
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          {hasDistance ? (
+            <span className="inline-flex items-center gap-1 font-semibold text-primary">
+              <MapPin className="size-3.5" aria-hidden="true" />
+              {formatDistance(offer.distance_km as number)}
+            </span>
+          ) : locationLabel ? (
+            <span className="inline-flex min-w-0 items-center gap-1">
+              {locationLabel.isOnline ? (
+                <Globe className="size-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
               )}
-            >
-              {validity}
-            </p>
-          )}
+              <span className="truncate">
+                {areaOnly ? t('location.areaOnly', { area: areaOnly }) : locationLabel.text}
+              </span>
+            </span>
+          ) : null}
         </div>
-      </div>
-    </article>
+      }
+      footer={
+        validity ? (
+          <p
+            className={cn(
+              'inline-flex items-center gap-1.5 text-xs text-muted-foreground',
+              expired && 'font-semibold text-destructive',
+              !expired && remaining !== null && remaining <= 7 && 'font-semibold text-warning'
+            )}
+          >
+            <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
+            {validity}
+          </p>
+        ) : null
+      }
+      action={
+        <Link
+          href={`/offers/${offer.id}`}
+          className="relative z-10 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-strong"
+        >
+          {t('offer.viewOffer')}
+          <ArrowRight className="size-3.5" aria-hidden="true" />
+        </Link>
+      }
+    />
   )
 }
