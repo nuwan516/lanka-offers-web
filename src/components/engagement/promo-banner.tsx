@@ -5,12 +5,12 @@ import { ArrowRight, Sparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { fetchBanners } from '@/services/api/engagement'
+import { fetchBanners, fetchSiteEffects } from '@/services/api/engagement'
 import { resolveImageUrl } from '@/lib/image-url'
 import { API_BASE_URL } from '@/services/api/client'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
-import type { BannerPlacement, PublicBanner } from '@/types'
+import type { BannerPlacement, PublicBanner, PublicSiteEffect } from '@/types'
 
 interface PromoBannerProps {
   placement?: BannerPlacement
@@ -30,14 +30,21 @@ export function PromoBanner({
 }: PromoBannerProps) {
   const { t } = useI18n()
   const [banner, setBanner] = useState<PublicBanner | null | undefined>(undefined)
+  const [siteEffect, setSiteEffect] = useState<PublicSiteEffect | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
     fetchBanners(placement, controller.signal).then((items) => {
       if (!controller.signal.aborted) setBanner(items[0] ?? null)
     })
+    fetchSiteEffects(controller.signal).then((effect) => {
+      if (!controller.signal.aborted) setSiteEffect(effect)
+    })
     return () => controller.abort()
   }, [placement])
+
+  /** Hardcoded Christmas ornaments only when admin snow effect is live — avoid fighting SeasonalOverlay. */
+  const showFestiveMotifs = siteEffect?.show === true && siteEffect.effectType === 'snow'
 
   if (banner === undefined) {
     return (
@@ -67,7 +74,7 @@ export function PromoBanner({
       )}
     >
       <div className="relative min-h-[16rem] bg-gradient-to-br from-[#8f0a22] via-primary to-[#e85d04] text-primary-foreground sm:min-h-[18rem]">
-        <FestiveMotifs />
+        <BannerAtmosphere festive={showFestiveMotifs} />
 
         <div className="relative z-10 grid gap-8 p-6 sm:grid-cols-[1.2fr_auto] sm:items-center sm:gap-10 sm:p-9 lg:p-11">
           <div className="space-y-5">
@@ -138,29 +145,33 @@ export function PromoBanner({
   )
 }
 
-function FestiveMotifs() {
+function BannerAtmosphere({ festive }: { festive: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <div className="absolute -top-20 -right-12 size-64 rounded-full bg-accent/25 blur-3xl" />
       <div className="absolute -bottom-24 -left-14 size-72 rounded-full bg-rose-950/45 blur-3xl" />
-      <div className="absolute top-8 right-[16%] size-2 rounded-full bg-accent/90" />
-      <div className="absolute top-20 right-[30%] size-1.5 rounded-full bg-white/75" />
-      <div className="absolute right-[10%] bottom-20 size-2.5 rounded-full bg-accent/70" />
-      <div className="absolute top-8 left-[38%] h-9 w-5 rounded-t-full bg-red-950/45 shadow-inner" />
-      <div className="absolute top-6 left-[44%] h-11 w-6 rounded-t-full bg-red-900/35 shadow-inner" />
-      <svg
-        className="absolute right-5 bottom-12 w-28 opacity-45 sm:w-40"
-        viewBox="0 0 120 80"
-        fill="none"
-      >
-        <ellipse cx="60" cy="68" rx="28" ry="8" fill="#F5C518" opacity="0.35" />
-        <path
-          d="M60 18c8 10 14 22 14 34 0 10-6 16-14 16s-14-6-14-16c0-12 6-24 14-34Z"
-          fill="#F5C518"
-          opacity="0.55"
-        />
-        <circle cx="60" cy="14" r="5" fill="#FDE68A" />
-      </svg>
+      {festive ? (
+        <>
+          <div className="absolute top-8 right-[16%] size-2 rounded-full bg-accent/90" />
+          <div className="absolute top-20 right-[30%] size-1.5 rounded-full bg-white/75" />
+          <div className="absolute right-[10%] bottom-20 size-2.5 rounded-full bg-accent/70" />
+          <div className="absolute top-8 left-[38%] h-9 w-5 rounded-t-full bg-red-950/45 shadow-inner" />
+          <div className="absolute top-6 left-[44%] h-11 w-6 rounded-t-full bg-red-900/35 shadow-inner" />
+          <svg
+            className="absolute right-5 bottom-12 w-28 opacity-45 sm:w-40"
+            viewBox="0 0 120 80"
+            fill="none"
+          >
+            <ellipse cx="60" cy="68" rx="28" ry="8" fill="#F5C518" opacity="0.35" />
+            <path
+              d="M60 18c8 10 14 22 14 34 0 10-6 16-14 16s-14-6-14-16c0-12 6-24 14-34Z"
+              fill="#F5C518"
+              opacity="0.55"
+            />
+            <circle cx="60" cy="14" r="5" fill="#FDE68A" />
+          </svg>
+        </>
+      ) : null}
     </div>
   )
 }

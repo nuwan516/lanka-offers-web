@@ -41,6 +41,11 @@ import {
   extractPhoneNumbers,
   cleanLocationText,
   decodeHtmlEntities,
+  displayMerchantLocation,
+  splitTermsText,
+  formatInstallmentPlan,
+  deriveInstallmentPlansFromText,
+  isPollutedLocationText,
 } from '@/lib/offers'
 import type { Offer, OfferDetail } from '@/types'
 import { OfferImage } from '@/features/offers'
@@ -119,8 +124,28 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
   const geoLocations = getConfirmedBranches(offer)
   const areaOnly = getAreaOnlyLabel(offer)
   const eligibility = offer.card_eligibility
-  const phones = extractPhoneNumbers(offer.merchant_location)
+  const merchantPlace = displayMerchantLocation(offer)
+  const effectiveTerms =
+    offer.terms?.trim() ||
+    (isPollutedLocationText(offer.merchant_location) ? offer.merchant_location : undefined)
+  const termBullets = splitTermsText(effectiveTerms)
+  const phones = extractPhoneNumbers(
+    [offer.merchant_location, offer.booking_phone, offer.terms].filter(Boolean).join(' ')
+  )
   const title = decodeHtmlEntities(offer.title)
+  const installmentPlans =
+    offer.installment_plans && offer.installment_plans.length > 0
+      ? offer.installment_plans
+      : deriveInstallmentPlansFromText(offer.title, offer.description)
+  const hasSpendFacts =
+    offer.min_spend != null || offer.max_bill_value != null || offer.max_discount != null
+  const hasEligibility =
+    !!eligibility &&
+    ((eligibility.cardTypes?.length ?? 0) > 0 ||
+      (eligibility.networks?.length ?? 0) > 0 ||
+      (eligibility.includedCards?.length ?? 0) > 0 ||
+      (eligibility.excludedCards?.length ?? 0) > 0 ||
+      (eligibility.restrictions?.length ?? 0) > 0)
 
   const currentIndex = siblingOffers.findIndex((o) => o.id === offer.id)
   const prevOffer = currentIndex > 0 ? siblingOffers[currentIndex - 1] : null
@@ -195,7 +220,33 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
             </section>
           )}
 
-          {eligibility && (
+          {(hasSpendFacts || installmentPlans.length > 0) && (
+            <section className="rounded-2xl border bg-card p-5 shadow-card">
+              <h2 className="mb-3 font-display text-sm font-bold">{t('offer.conditions')}</h2>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                {offer.min_spend != null && (
+                  <li>
+                    {t('offer.minSpend')}: LKR {Number(offer.min_spend).toLocaleString('en-LK')}
+                  </li>
+                )}
+                {offer.max_bill_value != null && (
+                  <li>
+                    {t('offer.maxBill')}: LKR {Number(offer.max_bill_value).toLocaleString('en-LK')}
+                  </li>
+                )}
+                {offer.max_discount != null && (
+                  <li>
+                    {t('offer.maxDiscount')}: LKR {Number(offer.max_discount).toLocaleString('en-LK')}
+                  </li>
+                )}
+                {installmentPlans.map((plan, i) => (
+                  <li key={`${plan.months}-${i}`}>{formatInstallmentPlan(plan)}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {hasEligibility && eligibility && (
             <section className="rounded-2xl border bg-card p-5 shadow-card">
               <h2 className="mb-3 flex items-center gap-2 font-display text-sm font-bold">
                 <CreditCard className="size-4 text-primary" aria-hidden="true" />
@@ -218,19 +269,59 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
                   </Badge>
                 ))}
               </div>
+              {(eligibility.excludedCards?.length ?? 0) > 0 && (
+                <div className="mt-3">
+                  <p className="mb-1.5 text-xs font-medium text-foreground">{t('offer.notValidFor')}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {eligibility.excludedCards!.map((card) => (
+                      <Badge key={card} variant="secondary" className="text-xs">
+                        {card}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {(eligibility.restrictions?.length ?? 0) > 0 && (
+                <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+                  {eligibility.restrictions!.map((r, i) => (
+                    <li key={i}>{r}</li>
+                  ))}
+                </ul>
+              )}
             </section>
           )}
 
-          <LocationSection offer={offer} merchant={merchant} geoLocations={geoLocations} areaOnly={areaOnly} phones={phones} />
+          <LocationSection
+            offer={offer}
+            merchant={merchant}
+            geoLocations={geoLocations}
+            areaOnly={areaOnly}
+            phones={phones}
+            merchantPlace={merchantPlace}
+          />
 
-          {offer.terms && (
+          {termBullets.length > 0 && (
             <section className="rounded-2xl border bg-card p-5 shadow-card">
               <h2 className="mb-3 flex items-center gap-2 font-display text-sm font-bold">
                 <FileText className="size-4 text-primary" aria-hidden="true" />
                 {t('offer.terms')}
               </h2>
               <Separator className="mb-3" />
-              <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{offer.terms}</p>
+              <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+                {termBullets.map((line, i) => (
+                  <li key={i} className="whitespace-pre-line">
+                    {line}
+                  </li>
+                ))}
+              </ul>
+              {offer.pdf_terms_url && isValidUrl(offer.pdf_terms_url) && (
+                <Button variant="outline" size="sm" asChild className="mt-4">
+                  <a href={offer.pdf_terms_url} target="_blank" rel="noopener noreferrer" className="gap-1.5">
+                    <ExternalLink className="size-3.5" aria-hidden="true" />
+                    {t('offer.viewPdfTerms')}
+                  </a>
+                </Button>
+              )}
             </section>
           )}
 
@@ -351,12 +442,14 @@ function LocationSection({
   geoLocations,
   areaOnly,
   phones,
+  merchantPlace,
 }: {
   offer: OfferDetail
   merchant: string
   geoLocations: NonNullable<Offer['geo_locations']>
   areaOnly: string | null
   phones: string[]
+  merchantPlace: string | null
 }) {
   const { t } = useI18n()
 
@@ -422,10 +515,10 @@ function LocationSection({
             )
           })}
         </div>
-        {offer.merchant_location && (
+        {merchantPlace && (
           <div className="mt-3 border-t pt-3 text-xs text-muted-foreground">
             <p className="mb-1 font-medium text-foreground">{t('offer.outletNotes')}</p>
-            <p className="leading-relaxed whitespace-pre-line">{offer.merchant_location}</p>
+            <p className="leading-relaxed whitespace-pre-line">{merchantPlace}</p>
           </div>
         )}
         <PhoneList phones={phones} />
@@ -444,6 +537,9 @@ function LocationSection({
           {offer.location_scope && <LocationScopeBadge scope={offer.location_scope} />}
         </div>
         <p className="text-sm leading-relaxed text-pretty text-muted-foreground">{t('offer.areaOnlyNote')}</p>
+        {merchantPlace && (
+          <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-foreground">{merchantPlace}</p>
+        )}
       </section>
     )
   }
@@ -456,10 +552,10 @@ function LocationSection({
           {t('location.nationwide')}
         </h2>
         <p className="text-sm leading-relaxed text-pretty text-muted-foreground">{t('offer.nationwideNote')}</p>
-        {offer.merchant_location && (
+        {merchantPlace && (
           <div className="mt-2.5 rounded-xl bg-muted/30 p-2.5 text-xs text-muted-foreground">
             <p className="mb-0.5 font-medium text-foreground">{t('offer.participatingOutlets')}</p>
-            <p className="whitespace-pre-line">{offer.merchant_location}</p>
+            <p className="whitespace-pre-line">{merchantPlace}</p>
           </div>
         )}
         <Button variant="outline" size="sm" asChild className="mt-3">
@@ -477,7 +573,7 @@ function LocationSection({
     )
   }
 
-  if (offer.merchant_location) {
+  if (merchantPlace) {
     return (
       <section className="rounded-2xl border bg-card p-4 shadow-sm">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -488,12 +584,12 @@ function LocationSection({
           {offer.location_scope && <LocationScopeBadge scope={offer.location_scope} />}
         </div>
         <div className="rounded-xl bg-muted/40 p-3 text-sm leading-relaxed text-foreground">
-          <p className="font-medium whitespace-pre-line">{offer.merchant_location}</p>
+          <p className="font-medium whitespace-pre-line">{merchantPlace}</p>
         </div>
         <PhoneList phones={phones} />
         <Button variant="outline" size="sm" asChild className="mt-3">
           <a
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(merchant + ' ' + cleanLocationText(offer.merchant_location) + ' Sri Lanka')}`}
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(merchant + ' ' + merchantPlace + ' Sri Lanka')}`}
             target="_blank"
             rel="noopener noreferrer"
             className="gap-1.5"
