@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { MobileNav } from '@/components/layout/mobile-nav'
 import { EngagementDrawer } from '@/components/engagement/engagement-drawer'
+import { TopBarBanner } from '@/components/engagement/top-bar-banner'
 import { I18nProvider } from '@/i18n'
 import { ThemeProvider } from '@/components/theme-provider'
 
@@ -52,6 +53,7 @@ export default function RootLayout({
         <ThemeProvider>
           <I18nProvider>
             <div className="flex min-h-svh flex-col">
+              <TopBarBanner />
               <Header />
               <main id="main" className="flex-1 scroll-mt-16 pb-24 md:pb-0">
                 {children}

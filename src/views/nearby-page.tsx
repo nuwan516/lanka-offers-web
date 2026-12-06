@@ -17,7 +17,7 @@ import { useLocation } from '@/hooks/use-location'
 import { fetchNearbyOffers } from '@/services/api/offers'
 import {
   cleanLocationText,
-  decodeHtmlEntities,
+  getDisplayTitle,
   formatDistance,
   getAreaOnlyLabel,
   getMerchantName,
@@ -302,7 +302,7 @@ function NearbyOfferRow({
           <h3 className="min-w-0 font-display text-base font-bold">{merchant}</h3>
           <OfferEntityBadge offer={offer} />
         </div>
-        <p className="line-clamp-2 text-sm text-muted-foreground">{decodeHtmlEntities(offer.title)}</p>
+        <p className="line-clamp-2 text-sm text-muted-foreground">{getDisplayTitle(offer)}</p>
         {areaOnly ? (
           <p className="flex items-start gap-1 text-xs text-muted-foreground">
             <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />

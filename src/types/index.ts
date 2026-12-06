@@ -197,6 +197,20 @@ export interface PublicBanner {
   activeTo?: string | null
 }
 
+export interface FeedbackQuestionOption {
+  id: string
+  label: string
+}
+
+export interface FeedbackQuestion {
+  id: string
+  type: 'single' | 'text'
+  required: boolean
+  prompt: string
+  options?: FeedbackQuestionOption[]
+  maxLength?: number
+}
+
 export interface PublicSubmitOfferPrompt {
   show: boolean
   title: string
@@ -207,6 +221,8 @@ export interface PublicSubmitOfferPrompt {
   thresholdMetric?: string
   threshold?: number
   currentValue?: number
+  mode?: 'feedback'
+  questions?: FeedbackQuestion[]
 }
 
 export type SiteEffectType =

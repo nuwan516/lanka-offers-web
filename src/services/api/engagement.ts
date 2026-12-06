@@ -45,6 +45,8 @@ export async function fetchSubmitOfferPrompt(signal?: AbortSignal): Promise<Publ
     ctaText: '',
     ctaUrl: '',
     cooldownDays: null,
+    mode: 'feedback',
+    questions: [],
   }
   try {
     return await apiFetch<PublicSubmitOfferPrompt>('/api/submit-offer-prompt', {
@@ -55,6 +57,20 @@ export async function fetchSubmitOfferPrompt(signal?: AbortSignal): Promise<Publ
     if (signal?.aborted) throw err
     return hidden
   }
+}
+
+/** Anonymous in-app feedback answers from the vote / feedback drawer. */
+export async function submitFeedback(input: {
+  answers: Record<string, string>
+  source?: string
+  locale?: string
+}): Promise<{ id: string }> {
+  return apiFetch<{ id: string }>('/api/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+    timeoutMs: 10_000,
+  })
 }
 
 const HIDDEN_SITE_EFFECT: PublicSiteEffect = {

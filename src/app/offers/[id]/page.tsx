@@ -4,6 +4,7 @@ import { OfferDetailPage } from '@/views/offer-detail-page'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getPublicApiBase } from '@/lib/site'
 import { buildPageMetadata } from '@/lib/seo'
+import { getDisplayTitle, isJunkOfferLabel } from '@/lib/offers'
 
 interface OfferMeta {
   id: string
@@ -44,14 +45,19 @@ export async function generateMetadata({
     })
   }
 
-  const merchant = offer.canonical_merchant || offer.merchant_name || 'Merchant'
+  const merchantRaw = offer.canonical_merchant || offer.merchant_name || 'Merchant'
+  const merchant = isJunkOfferLabel(merchantRaw) ? 'Merchant' : merchantRaw
   const discount = offer.discount_percentage ? `${offer.discount_percentage}`.replace(/%$/, '') : null
-  const title = discount
-    ? `${discount}% off at ${merchant}`
-    : `${offer.title || merchant}`
+  const displayTitle = getDisplayTitle({
+    title: offer.title,
+    description: offer.description,
+    merchant_name: offer.merchant_name,
+    canonical_merchant: offer.canonical_merchant,
+  } as Parameters<typeof getDisplayTitle>[0])
+  const title = discount ? `${discount}% off at ${merchant}` : displayTitle || merchant
   const description =
     offer.description?.trim() ||
-    `${offer.title || 'Bank card offer'} from ${offer.bank || 'a Sri Lankan bank'}. Check validity and terms on Lanka Offers.`
+    `${displayTitle || 'Bank card offer'} from ${offer.bank || 'a Sri Lankan bank'}. Check validity and terms on Lanka Offers.`
 
   return buildPageMetadata({
     title,
