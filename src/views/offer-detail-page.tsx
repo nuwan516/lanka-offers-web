@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import {
   ArrowLeft,
   ArrowRight,
+  Bell,
   Heart,
   ExternalLink,
   Calendar,
@@ -57,7 +58,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
   const { t, lang } = useI18n()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { isSaved, toggleSave } = useSavedOffers()
+  const { isSaved, toggleSave, setDealAlert } = useSavedOffers()
 
   const [offer, setOffer] = useState<OfferDetail | null>(null)
   const [siblingOffers, setSiblingOffers] = useState<Offer[]>([])
@@ -121,6 +122,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
 
   const saved = isSaved(offer.id)
   const merchant = getMerchantName(offer)
+  const dealMeta = { title: offer.title, merchantName: merchant }
   const discount = getDiscountPresentation(offer)
   const geoLocations = getConfirmedBranches(offer)
   const areaOnly = getAreaOnlyLabel(offer)
@@ -392,12 +394,20 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           )}
           <Button
             variant={saved ? 'default' : 'outline'}
-            onClick={() => toggleSave(offer.id)}
+            onClick={() => toggleSave(offer.id, dealMeta)}
             className="w-full rounded-full"
             aria-pressed={saved}
           >
             <Heart className={saved ? 'fill-current' : ''} aria-hidden="true" />
             {saved ? t('offer.saved') : t('offer.save')}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setDealAlert(offer.id, dealMeta)}
+            className="w-full rounded-full"
+          >
+            <Bell className="size-4" aria-hidden="true" />
+            {t('offer.setDealAlert')}
           </Button>
           {(offer.valid_from || offer.valid_to || offer.recurrence?.days?.length || offer.recurrence?.description) && (
             <div className="space-y-1.5 text-xs text-muted-foreground">
@@ -434,12 +444,21 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
         <div className="mx-auto flex max-w-5xl items-center gap-2">
           <Button
             variant={saved ? 'default' : 'outline'}
-            onClick={() => toggleSave(offer.id)}
+            onClick={() => toggleSave(offer.id, dealMeta)}
             className="rounded-full"
             aria-pressed={saved}
             aria-label={saved ? t('offer.saved') : t('offer.save')}
           >
             <Heart className={saved ? 'fill-current' : ''} aria-hidden="true" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-full"
+            onClick={() => setDealAlert(offer.id, dealMeta)}
+            aria-label={t('offer.setDealAlert')}
+          >
+            <Bell className="size-4" aria-hidden="true" />
           </Button>
           {offer.source_url && isValidUrl(offer.source_url) ? (
             <Button asChild variant="accent" className="min-w-0 flex-1 rounded-full font-bold">

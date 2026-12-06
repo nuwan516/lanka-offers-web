@@ -1,0 +1,59 @@
+'use client'
+
+import { Percent } from 'lucide-react'
+
+import { BankMonogram } from '@/components/shared/bank-badge'
+import { resolveOfferCardBadge } from '@/lib/offer-badge'
+import { getBankInfo, getBankName } from '@/lib/banks'
+import { cn } from '@/lib/utils'
+import type { Offer } from '@/types'
+import { getMerchantName } from '@/lib/offers'
+
+interface OfferEntityBadgeProps {
+  offer: Offer
+  className?: string
+  /** When true, show label text beside the mark (detail). Cards use mark-only. */
+  showLabel?: boolean
+}
+
+export function OfferEntityBadge({ offer, className, showLabel = false }: OfferEntityBadgeProps) {
+  const merchantName = getMerchantName(offer)
+  const bankInfo = getBankInfo(offer.bank)
+  const badge = resolveOfferCardBadge({
+    merchantLogoUrl: offer.merchant_logo_url,
+    merchantName,
+    bankLogoUrl: offer.bank_logo_url,
+    bankCode: offer.bank,
+    bankName: getBankName(offer.bank),
+  })
+
+  const mark =
+    badge.logoUrl ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={badge.logoUrl}
+        alt=""
+        className="size-6 rounded-md object-contain bg-card"
+      />
+    ) : badge.kind === 'bank' ? (
+      <BankMonogram bankName={badge.bankCode || offer.bank || ''} className="h-6 min-w-9" />
+    ) : (
+      <span
+        aria-hidden="true"
+        className="inline-flex size-6 items-center justify-center rounded-md bg-primary-soft text-primary"
+      >
+        <Percent className="size-3.5" />
+      </span>
+    )
+
+  return (
+    <span className={cn('inline-flex min-w-0 items-center gap-2 text-xs text-muted-foreground', className)}>
+      {mark}
+      {showLabel ? (
+        <span className="truncate font-medium text-foreground/80">
+          {badge.kind === 'bank' ? bankInfo?.name ?? badge.label : badge.label}
+        </span>
+      ) : null}
+    </span>
+  )
+}

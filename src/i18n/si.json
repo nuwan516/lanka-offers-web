@@ -52,6 +52,7 @@
   "offer.viewOffer": "දීමනාව බලන්න",
   "offer.save": "දීමනාව සුරකින්න",
   "offer.saved": "සුරැකි",
+  "offer.setDealAlert": "දීමනා ඇඟවීම සකසන්න",
   "offer.remove": "සුරැකි ලැයිස්තුවෙන් ඉවත් කරන්න",
   "offer.notFound": "දීමනාව හමු නොවිණි",
   "offer.notFoundHint": "මෙම දීමනාව කල් ඉක්මී හෝ ඉවත් කර ඇත.",
@@ -237,5 +238,19 @@
   "landing.emptyBank": "මෙම බැංකුවට දැනට සක්‍රීය දීමනා නැත",
   "landing.emptyCategory": "මෙම ප්‍රවර්ගයේ දැනට සක්‍රීය දීමනා නැත",
   "landing.emptyHint": "සියලු දීමනා බලන්න හෝ වෙනත් බැංකුවක්/ප්‍රවර්ගයක් උත්සාහ කරන්න.",
-  "landing.count": "දීමනා {count}"
+  "landing.count": "දීමනා {count}",
+  "notifications.title": "දීමනා ඇඟවීම්",
+  "notifications.subtitle": "මෙම උපාංගයේ පමණක් ගබඩා වේ — ගිණුමක් අවශ්‍ය නැත.",
+  "notifications.bell": "දැනුම්දීම්",
+  "notifications.bellWithCount": "නොකියවූ දැනුම්දීම් {count}",
+  "notifications.empty": "තවම ඇඟවීම් නැත",
+  "notifications.emptyHint": "දීමනාවක් සුරකින්න හෝ දීමනා ඇඟවීම සකසන්න.",
+  "notifications.markAllRead": "සියල්ල කියවූ ලෙස සලකුණු කරන්න",
+  "notifications.clearAll": "සියල්ල මකන්න",
+  "notifications.clearConfirm": "මෙම උපාංගයේ සියලු ඇඟවීම් මකන්නද?",
+  "notifications.dismiss": "ඇඟවීම ඉවත් කරන්න",
+  "notifications.unread": "නොකියවූ",
+  "notifications.type.dealAlert": "දීමනා ඇඟවීම",
+  "notifications.type.system": "යාවත්කාලීන",
+  "notifications.type.nearby": "අසල"
 }

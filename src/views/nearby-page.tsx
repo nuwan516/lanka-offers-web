@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { OfferListSkeleton } from '@/components/shared/skeletons'
 import { ErrorState } from '@/components/shared/error-state'
 import { EmptyState } from '@/components/shared/empty-state'
-import { BankBadge } from '@/components/shared/bank-badge'
+import { OfferEntityBadge } from '@/components/shared/offer-entity-badge'
 import { DiscountLabel } from '@/components/shared/discount-badge'
 import { SearchInput } from '@/components/shared/search-input'
 import { useI18n } from '@/i18n'
@@ -300,7 +300,7 @@ function NearbyOfferRow({
       <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h3 className="min-w-0 font-display text-base font-bold">{merchant}</h3>
-          {offer.bank && <BankBadge bankName={offer.bank} />}
+          <OfferEntityBadge offer={offer} />
         </div>
         <p className="line-clamp-2 text-sm text-muted-foreground">{decodeHtmlEntities(offer.title)}</p>
         {areaOnly ? (

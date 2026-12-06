@@ -4,7 +4,7 @@ import { ArrowRight, Calendar, Globe, MapPin } from 'lucide-react'
 import Link from 'next/link'
 
 import { DiscoveryCard } from '@/components/discovery/discovery-card'
-import { BankBadge } from '@/components/shared/bank-badge'
+import { OfferEntityBadge } from '@/components/shared/offer-entity-badge'
 import { DiscountLabel } from '@/components/shared/discount-badge'
 import { useI18n } from '@/i18n'
 import { useSavedOffers } from '@/hooks/use-saved-offers'
@@ -33,6 +33,8 @@ export function OfferCard({ offer, className }: OfferCardProps) {
   const { isSaved, toggleSave } = useSavedOffers()
   const saved = isSaved(offer.id)
   const merchant = getMerchantName(offer)
+  const onToggleSave = () =>
+    toggleSave(offer.id, { title: offer.title, merchantName: merchant })
   const expired = isExpired(offer.valid_to)
   const remaining = daysLeft(offer.valid_to)
   const locationLabel = getConciseLocationLabel(offer)
@@ -60,7 +62,7 @@ export function OfferCard({ offer, className }: OfferCardProps) {
       className={className}
       expired={expired}
       saved={saved}
-      onToggleSave={() => toggleSave(offer.id)}
+      onToggleSave={onToggleSave}
       saveLabel={t('offer.save')}
       unsaveLabel={t('offer.remove')}
       media={
@@ -78,7 +80,7 @@ export function OfferCard({ offer, className }: OfferCardProps) {
           </span>
         ) : null
       }
-      eyebrow={offer.bank ? <BankBadge bankName={offer.bank} /> : null}
+      eyebrow={<OfferEntityBadge offer={offer} />}
       meta={
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {offer.card_type ? (
