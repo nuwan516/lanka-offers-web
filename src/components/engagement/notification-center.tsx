@@ -145,14 +145,25 @@ return (
             const body = (
               <div
                 className={cn(
-                  'rounded-xl border p-3 transition-colors',
-                  n.read ? 'border-border/70 bg-card' : 'border-primary/20 bg-primary-soft/40'
+                  'rounded-2xl border p-3.5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md',
+                  n.read
+                    ? 'border-border/70 bg-card'
+                    : 'border-primary/25 bg-gradient-to-br from-primary-soft/70 to-card'
                 )}
               >
-                <div className="flex items-start gap-2">
+                <div className="flex items-start gap-3">
+                  <div
+                    className={cn(
+                      'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl',
+                      n.type === 'deal_alert' ? 'bg-accent/20 text-accent-foreground' : 'bg-primary/10 text-primary'
+                    )}
+                    aria-hidden="true"
+                  >
+                    <Bell className="size-4" />
+                  </div>
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+                      <span className="rounded-full bg-muted/80 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
                         {typeLabel(n.type, t)}
                       </span>
                       {!n.read ? (
@@ -163,8 +174,8 @@ return (
                       ) : null}
                     </div>
                     <p className="text-sm font-semibold text-foreground">{n.title}</p>
-                    <p className="text-sm text-muted-foreground">{n.message}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm leading-snug text-muted-foreground">{n.message}</p>
+                    <p className="text-xs text-muted-foreground/80">
                       {formatRelativeTime(n.createdAt, lang)}
                     </p>
                   </div>

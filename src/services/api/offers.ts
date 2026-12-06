@@ -16,6 +16,9 @@ export interface OffersQuery {
   search?: string
   merchant?: string
   locationScope?: string
+  /** Inclusive YYYY-MM-DD — offers overlapping this calendar range. */
+  activeFrom?: string
+  activeTo?: string
   /** Fetch a single page of this size. Omit to load every matching offer. */
   limit?: number
   offset?: number
