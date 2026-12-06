@@ -11,6 +11,7 @@ import { OfferCard } from '@/features/offers'
 import { OfferGridSkeleton } from '@/components/shared/skeletons'
 import { ErrorState } from '@/components/shared/error-state'
 import { PromoBanner } from '@/components/engagement/promo-banner'
+import { SeasonalOverlay } from '@/components/engagement/seasonal-overlay'
 import { useI18n } from '@/i18n'
 import { useCategories } from '@/hooks/use-categories'
 import { usePagedOffers } from '@/hooks/use-paged-offers'
@@ -46,6 +47,7 @@ export function HomePage() {
 
   return (
     <div className="space-y-10 pb-4 sm:space-y-12 sm:pb-8">
+      <SeasonalOverlay />
       <h1 className="sr-only">{t('app.tagline')}</h1>
 
       <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-8">

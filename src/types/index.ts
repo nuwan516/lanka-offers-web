@@ -15,6 +15,20 @@ export interface GeoLocation {
   city?: string
   placeId?: string
   confidence?: number
+  /** Admin/geo pipeline aliases — normalized before UI use. */
+  latitude?: number
+  longitude?: number
+  branchName?: string
+  formattedAddress?: string
+  originalAddress?: string
+}
+
+export interface InstallmentPlan {
+  months: number
+  interestRate?: number
+  minAmount?: number
+  handlingFee?: number | null
+  description?: string
 }
 
 export type LocationScope =
@@ -67,6 +81,8 @@ export interface Offer {
   booking_required?: boolean
   booking_phone?: string | null
   pdf_terms_url?: string | null
+  installment_plans?: InstallmentPlan[]
+  recurrence?: { type?: string; days?: string[]; description?: string } | null
   source_type?: OfferSourceType
   discount_qualifier?: DiscountQualifier
   location_precision?: LocationPrecision
@@ -164,6 +180,26 @@ export interface PublicSubmitOfferPrompt {
   thresholdMetric?: string
   threshold?: number
   currentValue?: number
+}
+
+export type SiteEffectType =
+  | 'none'
+  | 'snow'
+  | 'sparkle'
+  | 'confetti'
+  | 'hearts'
+  | 'lanterns'
+
+export type SiteEffectIntensity = 'low' | 'medium' | 'high'
+export type SiteEffectScope = 'homepage' | 'sitewide'
+
+/** Evaluated seasonal overlay from GET /api/site-effects. */
+export interface PublicSiteEffect {
+  show: boolean
+  effectType: SiteEffectType
+  intensity: SiteEffectIntensity
+  scope: SiteEffectScope
+  label?: string | null
 }
 
 export type {

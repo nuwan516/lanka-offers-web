@@ -98,17 +98,111 @@ export function hasPhysicalLocations(offer: Offer): boolean {
   if (offer.location_scope === 'ONLINE') return false
   const validGeos = getValidGeoLocations(offer)
   if (validGeos.length > 0) return true
-  if (offer.merchant_location && offer.merchant_location.trim().length > 0) return true
+  if (displayMerchantLocation(offer)) return true
   if (offer.location_scope && PHYSICAL_SCOPES.includes(offer.location_scope)) return true
   return false
 }
 
+function asFiniteNumber(value: unknown): number | undefined {
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'string' && value.trim()) {
+    const n = Number(value)
+    return Number.isFinite(n) ? n : undefined
+  }
+  return undefined
+}
+
+/** Normalize admin geo keys (latitude/formattedAddress) to public lat/address. */
+export function normalizeGeoLocation(loc: NonNullable<Offer['geo_locations']>[number]): NonNullable<Offer['geo_locations']>[number] | null {
+  const lat = asFiniteNumber(loc.lat ?? loc.latitude)
+  const lng = asFiniteNumber(loc.lng ?? loc.longitude)
+  if (lat === undefined || lng === undefined) return null
+  const name = (loc.name || loc.branchName || loc.city || loc.district || '').trim() || undefined
+  const address =
+    (loc.address || loc.formattedAddress || loc.originalAddress || '').trim() || undefined
+  return {
+    ...loc,
+    lat,
+    lng,
+    name,
+    address,
+  }
+}
+
 export function getValidGeoLocations(offer: Offer): NonNullable<Offer['geo_locations']> {
   if (!offer.geo_locations) return []
-  return offer.geo_locations.filter(
-    (loc): loc is NonNullable<typeof loc> =>
-      typeof loc.lat === 'number' && typeof loc.lng === 'number' && !isNaN(loc.lat) && !isNaN(loc.lng)
-  )
+  return offer.geo_locations
+    .map(normalizeGeoLocation)
+    .filter((loc): loc is NonNullable<typeof loc> => loc != null)
+}
+
+/** Long T&C dumps sometimes land in merchant_location. */
+export function isPollutedLocationText(value?: string | null): boolean {
+  if (!value) return false
+  const text = value.trim()
+  if (text.length < 100) return false
+  return /terms\s*(and|&)\s*conditions|installment\s+plan|promotional\s+period|card\s+member/i.test(text)
+}
+
+export function displayMerchantLocation(offer: Offer): string | null {
+  if (!offer.merchant_location || isPollutedLocationText(offer.merchant_location)) return null
+  return cleanLocationText(offer.merchant_location) || null
+}
+
+export function splitTermsText(terms?: string | null): string[] {
+  if (!terms?.trim()) return []
+  const cleaned = terms
+    .replace(/^[A-Z][A-Z\s/&.-]{8,80}:\s*/u, '')
+    .trim()
+  const parts = cleaned
+    .split(/(?<=\.)\s+(?=[A-Z])|(?=\bIMPORTANT\b)|\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+  return parts.length > 1 ? parts : [cleaned]
+}
+
+export function formatInstallmentPlan(plan: {
+  months: number
+  interestRate?: number
+  description?: string
+}): string {
+  if (plan.description?.trim()) return plan.description.trim()
+  const rate = plan.interestRate ?? 0
+  return rate === 0
+    ? `${plan.months} months 0% installments`
+    : `${plan.months} months at ${rate}%`
+}
+
+/** Recover installment months from title/description when structured plans are empty. */
+export function deriveInstallmentPlansFromText(
+  ...texts: Array<string | null | undefined>
+): Array<{ months: number; interestRate: number; description: string }> {
+  const blob = texts.filter(Boolean).join(' ')
+  if (!blob.trim()) return []
+  const zeroInterest = /\b0\s*%/.test(blob) || /\binterest[\s-]?free\b/i.test(blob)
+  const months = new Set<number>()
+  const patterns = [
+    /\bup\s*to\s*0?(\d{1,2})\s*months?\b/gi,
+    /\b0?(\d{1,2})\s*(?:&\s*|,\s*|\/\s*|and\s+)?0?(\d{1,2})?\s*months?\b/gi,
+    /\b0?(\d{1,2})\s*[-\/]\s*0?(\d{1,2})\s*months?\b/gi,
+  ]
+  for (const re of patterns) {
+    for (const match of blob.matchAll(re)) {
+      for (let i = 1; i < match.length; i++) {
+        const n = Number(match[i])
+        if (Number.isFinite(n) && n >= 2 && n <= 60) months.add(n)
+      }
+    }
+  }
+  return [...months]
+    .sort((a, b) => a - b)
+    .map((m) => ({
+      months: m,
+      interestRate: zeroInterest ? 0 : 0,
+      description: zeroInterest
+        ? `${m} months 0% installments`
+        : `${m} months installments`,
+    }))
 }
 
 const UNPINNABLE_SCOPES = new Set(['ONLINE', 'NATIONWIDE', 'SELECTED_OUTLETS', 'UNRESOLVED'])
@@ -130,31 +224,36 @@ export function isAreaLevelLocation(loc: { address?: string; name?: string }): b
 
 /** Locations that are a real branch address rather than just an area. */
 export function getConfirmedBranches(offer: Offer): NonNullable<Offer['geo_locations']> {
+  if (offer.location_precision === 'ONLINE' || offer.location_precision === 'NATIONWIDE') {
+    return []
+  }
+  if (offer.location_scope === 'ONLINE' || offer.location_scope === 'NATIONWIDE') {
+    return []
+  }
+  // Prefer street-level coords even when API stamps AREA from unnormalized geos.
   return getValidGeoLocations(offer).filter((loc) => !isAreaLevelLocation(loc))
 }
 
 /** Only offers with a confirmed branch may be pinned or given a distance. */
 export function hasConfirmedBranch(offer: Offer): boolean {
-  if (offer.location_precision === 'BRANCH') return true
-  if (
-    offer.location_precision === 'AREA' ||
-    offer.location_precision === 'ONLINE' ||
-    offer.location_precision === 'NATIONWIDE'
-  ) {
+  if (offer.location_precision === 'ONLINE' || offer.location_precision === 'NATIONWIDE') {
     return false
   }
+  if (getConfirmedBranches(offer).length > 0) return true
+  if (offer.location_precision === 'BRANCH') return getValidGeoLocations(offer).length > 0
+  if (offer.location_precision === 'AREA') return false
   if (offer.location_scope && UNPINNABLE_SCOPES.has(offer.location_scope)) return false
-  return getConfirmedBranches(offer).length > 0
+  return false
 }
 
 /** The area-only place name (without the country), or null if there is a branch. */
 export function getAreaOnlyLabel(offer: Offer): string | null {
-  if (offer.location_precision === 'BRANCH') return null
   if (offer.location_precision === 'ONLINE' || offer.location_precision === 'NATIONWIDE') {
     return null
   }
+  if (getConfirmedBranches(offer).length > 0) return null
   const geos = getValidGeoLocations(offer)
-  if (geos.length === 0 || getConfirmedBranches(offer).length > 0) return null
+  if (geos.length === 0) return null
   const first = geos[0]
   return (first.address || first.name || '').replace(/,?\s*sri\s*lanka\s*$/i, '').trim() || null
 }
@@ -200,17 +299,15 @@ export function getConciseLocationLabel(offer: Offer): { text: string; isOnline:
     }
   }
 
-  if (offer.merchant_location) {
-    const cleaned = cleanLocationText(offer.merchant_location)
-    if (cleaned) {
-      const parts = cleaned.split(/[,;\n|]/).map((s) => s.trim()).filter(Boolean)
-      if (parts.length > 0) {
-        const primary = parts[0]
-        if (parts.length > 1) {
-          return { text: `${primary.slice(0, 16)} +${parts.length - 1}`, isOnline: false, isNationwide: false }
-        }
-        return { text: primary.slice(0, 22), isOnline: false, isNationwide: false }
+  const merchantPlace = displayMerchantLocation(offer)
+  if (merchantPlace) {
+    const parts = merchantPlace.split(/[,;\n|]/).map((s) => s.trim()).filter(Boolean)
+    if (parts.length > 0) {
+      const primary = parts[0]
+      if (parts.length > 1) {
+        return { text: `${primary.slice(0, 16)} +${parts.length - 1}`, isOnline: false, isNationwide: false }
       }
+      return { text: primary.slice(0, 22), isOnline: false, isNationwide: false }
     }
   }
 

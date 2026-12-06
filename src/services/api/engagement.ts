@@ -1,5 +1,10 @@
 import { apiFetch, ApiError } from './client'
-import type { PublicBanner, PublicSubmitOfferPrompt, BannerPlacement } from '@/types'
+import type {
+  PublicBanner,
+  PublicSiteEffect,
+  PublicSubmitOfferPrompt,
+  BannerPlacement,
+} from '@/types'
 
 export interface BannersResponse {
   items: PublicBanner[]
@@ -49,5 +54,28 @@ export async function fetchSubmitOfferPrompt(signal?: AbortSignal): Promise<Publ
   } catch (err) {
     if (signal?.aborted) throw err
     return hidden
+  }
+}
+
+const HIDDEN_SITE_EFFECT: PublicSiteEffect = {
+  show: false,
+  effectType: 'none',
+  intensity: 'medium',
+  scope: 'homepage',
+  label: null,
+}
+
+/**
+ * Admin-driven seasonal overlay preset. Fail soft to show: false.
+ */
+export async function fetchSiteEffects(signal?: AbortSignal): Promise<PublicSiteEffect> {
+  try {
+    return await apiFetch<PublicSiteEffect>('/api/site-effects', {
+      signal,
+      timeoutMs: 8_000,
+    })
+  } catch (err) {
+    if (signal?.aborted) throw err
+    return HIDDEN_SITE_EFFECT
   }
 }
