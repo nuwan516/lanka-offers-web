@@ -136,10 +136,12 @@ export function getValidGeoLocations(offer: Offer): NonNullable<Offer['geo_locat
     .filter((loc): loc is NonNullable<typeof loc> => loc != null)
 }
 
-/** Long T&C dumps sometimes land in merchant_location. */
+/** Long T&C dumps / screenshot filenames sometimes land in merchant_location. */
 export function isPollutedLocationText(value?: string | null): boolean {
   if (!value) return false
-  const text = value.trim()
+  const text = value.replace(/\s+/g, ' ').trim()
+  if (!text) return false
+  if (isJunkOfferLabel(text)) return true
   if (text.length < 100) return false
   return /terms\s*(and|&)\s*conditions|installment\s+plan|promotional\s+period|card\s+member/i.test(text)
 }
