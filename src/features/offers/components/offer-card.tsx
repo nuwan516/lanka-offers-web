@@ -77,6 +77,11 @@ export function OfferCard({ offer, className }: OfferCardProps) {
       eyebrow={offer.bank ? <BankBadge bankName={offer.bank} /> : null}
       meta={
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          {offer.card_type ? (
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground">
+              {offer.card_type}
+            </span>
+          ) : null}
           {hasDistance ? (
             <span className="inline-flex items-center gap-1 font-semibold text-primary">
               <MapPin className="size-3.5" aria-hidden="true" />
