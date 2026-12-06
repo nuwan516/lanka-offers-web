@@ -43,6 +43,7 @@ import {
   decodeHtmlEntities,
   displayMerchantLocation,
   splitTermsText,
+  presentOfferDescription,
   formatInstallmentPlan,
   deriveInstallmentPlansFromText,
   isPollutedLocationText,
@@ -194,12 +195,35 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           {discount ? (
             <DiscountLabel offer={offer} size="lg" variant="text" />
           ) : null}
-          {offer.valid_to ? (
-            <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Calendar className="size-4 text-primary" aria-hidden="true" />
-              {t('offer.validUntil')} {formatDate(offer.valid_to, lang)}
-            </p>
-          ) : null}
+          {(offer.valid_from || offer.valid_to || offer.recurrence?.days?.length || offer.recurrence?.description) && (
+            <div className="space-y-1 text-sm text-muted-foreground">
+              {offer.valid_from ? (
+                <p className="inline-flex items-center gap-1.5">
+                  <Calendar className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    {t('offer.validFrom')}{' '}
+                    <span className="font-medium text-foreground">{formatDate(offer.valid_from, lang)}</span>
+                  </span>
+                </p>
+              ) : null}
+              {offer.valid_to ? (
+                <p className="inline-flex items-center gap-1.5">
+                  <Calendar className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    {t('offer.validUntil')}{' '}
+                    <span className="font-medium text-foreground">{formatDate(offer.valid_to, lang)}</span>
+                  </span>
+                </p>
+              ) : null}
+              {offer.recurrence?.days && offer.recurrence.days.length > 0 ? (
+                <p className="pl-6 capitalize">
+                  {offer.recurrence.days.map((d) => d.toLowerCase()).join(', ')}
+                </p>
+              ) : offer.recurrence?.description ? (
+                <p className="pl-6">{offer.recurrence.description}</p>
+              ) : null}
+            </div>
+          )}
         </div>
       </div>
 
@@ -211,11 +235,11 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
             </p>
           )}
 
-          {offer.description && (
+          {presentOfferDescription(offer.description) && (
             <section className="rounded-2xl border bg-card p-5 shadow-card">
               <h2 className="mb-2 font-display text-sm font-bold">{t('offer.description')}</h2>
               <p className="text-sm leading-relaxed text-pretty whitespace-pre-line text-muted-foreground">
-                {decodeHtmlEntities(offer.description)}
+                {presentOfferDescription(offer.description)}
               </p>
             </section>
           )}
@@ -375,11 +399,32 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
             <Heart className={saved ? 'fill-current' : ''} aria-hidden="true" />
             {saved ? t('offer.saved') : t('offer.save')}
           </Button>
-          {offer.valid_to && (
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Calendar className="size-3.5" aria-hidden="true" />
-              {t('offer.validUntil')} {formatDate(offer.valid_to, lang)}
-            </p>
+          {(offer.valid_from || offer.valid_to || offer.recurrence?.days?.length || offer.recurrence?.description) && (
+            <div className="space-y-1.5 text-xs text-muted-foreground">
+              {offer.valid_from ? (
+                <p className="flex items-center gap-1.5">
+                  <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {t('offer.validFrom')}{' '}
+                    <span className="font-medium text-foreground">{formatDate(offer.valid_from, lang)}</span>
+                  </span>
+                </p>
+              ) : null}
+              {offer.valid_to ? (
+                <p className="flex items-center gap-1.5">
+                  <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {t('offer.validUntil')}{' '}
+                    <span className="font-medium text-foreground">{formatDate(offer.valid_to, lang)}</span>
+                  </span>
+                </p>
+              ) : null}
+              {offer.recurrence?.days && offer.recurrence.days.length > 0 ? (
+                <p className="capitalize">{offer.recurrence.days.map((d) => d.toLowerCase()).join(', ')}</p>
+              ) : offer.recurrence?.description ? (
+                <p>{offer.recurrence.description}</p>
+              ) : null}
+            </div>
           )}
           {sourceLink}
         </aside>
