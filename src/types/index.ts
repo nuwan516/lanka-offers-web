@@ -61,6 +61,9 @@ export interface Offer {
   merchant_name?: string
   merchant_location?: string
   canonical_merchant?: string
+  merchant_id?: string | null
+  merchant_logo_url?: string | null
+  bank_logo_url?: string | null
   location_scope?: LocationScope
   discount_percentage?: number | string
   valid_from?: string
@@ -96,7 +99,10 @@ export interface OfferDetail extends Offer {
 }
 
 export interface Merchant {
+  id?: string | null
+  slug?: string | null
   name: string
+  logo_url?: string | null
   canonical_merchant?: string
   category?: string | null
   offer_count?: number
@@ -144,10 +150,29 @@ export type BannerPlacement =
   | 'offers-list'
   | 'offer-detail'
 
+export type BannerType = 'PROMOTIONAL' | 'FEATURED_OFFERS'
+export type FeaturedMode = 'MANUAL' | 'HIGHEST_DISCOUNT' | 'RECENTLY_PUBLISHED'
+
+/** Compact offer on FEATURED_OFFERS banners (snake_case matches public offers). */
+export interface BannerFeaturedOffer {
+  id: string
+  unique_id: string
+  title: string
+  bank: string
+  category?: string | null
+  merchant_name?: string | null
+  merchant_logo_url?: string | null
+  bank_logo_url?: string | null
+  discount_percentage?: string | null
+  image_url?: string | null
+  valid_from?: string | null
+  valid_to?: string | null
+  discount_qualifier?: DiscountQualifier
+}
+
 /**
- * Public banner payload. Date windows (`activeFrom` / `activeTo`) are enforced
- * server-side today; clients may receive them optionally for display once the
- * public API includes them.
+ * Public banner payload. Date windows are enforced server-side.
+ * FEATURED_OFFERS includes resolved `offers` for carousel expansion.
  */
 export interface PublicBanner {
   id: string
@@ -159,14 +184,12 @@ export interface PublicBanner {
   placement: BannerPlacement | string
   priority?: number
   targetAudience?: string | null
-  /**
-   * Optional short copy for the yellow circular badge (e.g. "Up to 50% OFF").
-   * Not yet on the public API — clients fall back to localised default.
-   */
+  bannerType?: BannerType
   badgeText?: string | null
-  /** Optional: seasonal window start (ISO). Currently filtered server-side. */
+  featuredMode?: FeaturedMode | null
+  featuredLimit?: number
+  offers?: BannerFeaturedOffer[]
   activeFrom?: string | null
-  /** Optional: seasonal window end (ISO). Currently filtered server-side. */
   activeTo?: string | null
 }
 
@@ -201,13 +224,3 @@ export interface PublicSiteEffect {
   scope: SiteEffectScope
   label?: string | null
 }
-
-export type {
-  DiscoveryDiscountQualifier,
-  DiscoveryFeedQuery,
-  DiscoveryFeedResponse,
-  DiscoveryItem,
-  DiscoveryItemType,
-  DiscoveryLocationPrecision,
-  DiscoverySourceType,
-} from './discovery'

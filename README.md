@@ -9,9 +9,12 @@ Next.js is the only runtime (`next dev` / `next start`, port 5173). The earlier 
 - `src/app/*` — App Router routes (thin wrappers) and root `layout.tsx`.
 - `src/views/*` — page bodies used by the route wrappers.
 - `src/features/offers/*` — offer UI (`OfferCard`, `OfferImage`); domain feature modules live here.
+- `src/components/engagement/*` — homepage hero carousel, deals-alerts drawer, seasonal overlay.
 - `src/components/shared/*` — cross-feature UI (badges, states, map); `components/ui/*` — shadcn primitives.
 - `src/services/api/*` — only layer that talks to the public API (timeouts, abort, typed errors, paging).
 - `src/lib/offers.ts` — offer semantics (discount wording, Colombo-time expiry, location labels); `src/lib/banks.ts` — the ten supported banks.
+- `src/lib/notifications/*` — local-first Deals Alerts (localStorage; no accounts).
+- `src/lib/offer-badge.ts` — merchant > bank logo badge priority on cards.
 - `src/i18n/{en,si,ta}.json` — translations. Every `t()` key must exist in `en.json`; `si`/`ta` must have the same keys.
 
 ## Setup
@@ -26,6 +29,12 @@ npm run dev
 |---|---|
 | `NEXT_PUBLIC_API_URL` | Public API origin. Unset: same-origin `/api/*`, rewritten to `https://api.lanka-offers.me`. Legacy `VITE_API_BASE_URL` is still read. |
 | `NEXT_PUBLIC_MAP_TILE_URL` | OpenStreetMap-format tile URL (legacy `VITE_MAP_TILE_URL` still read). |
+| `NEXT_PUBLIC_FIREBASE_*` / `NEXT_PUBLIC_FIREBASE_VAPID_KEY` | Optional web push (FCM). Deal alerts work fully offline in localStorage without these. |
+
+## Hero banners & Deals Alerts
+
+- Homepage hero (`HeroCarousel`) loads `GET /api/banners/active?placement=homepage-hero`. Supports `PROMOTIONAL` image slides and `FEATURED_OFFERS` (resolved offer cards, max 5 slides).
+- Deals Alerts are **local-first**: saved offers / “Set deal alert” write to `localStorage` (`lanka_offers_notifications_v1`). Cap 50 rows; dismissed older than 30 days are pruned on load. Mark read / dismiss / clear all work without an account. Remote admin push campaigns merge into the same inbox when available.
 
 ## Commands
 
@@ -49,6 +58,6 @@ npm run dev
 
 ## Known limitations
 
-- No bank logos: none are licensed in this repo, so banks are identified by name and monogram.
+- Bank/merchant logos come from the public API when present; otherwise cards fall back to name/monogram.
 - Sinhala/Tamil strings added in the redesign, including the latest UI pass (`home.eyebrow`, `search.searching`, `filters.showResults`, `filters.sheetHint`, `filters.remove`, `location.onlineShort`, `location.nationwideShort`, `nearby.mapLabel`, `nearby.showOnMap`, `nearby.mapCount`, `nearby.notOnMap`, `offer.branchOne`, `offer.branchMany`, `offer.outletNotes`, `offer.contact`, `offer.participatingOutlets`, `offer.openInMaps`, `offer.redeemOnline`, `merchants.alsoKnown`, `merchants.availableWith`, `merchants.browseAll`, `merchants.filtered`, `saved.onDevice`, `saved.localNote`, `footer.privacy`, `notFound.title`, `notFound.body`, `notFound.home`, `nav.breadcrumb`), need native-speaker review.
 - Accessibility is checked structurally (landmarks, skip link, current-page state); no automated contrast or screen-reader audit has been run.

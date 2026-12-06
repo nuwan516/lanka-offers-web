@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { OfferCard } from '@/features/offers'
 import { OfferGridSkeleton } from '@/components/shared/skeletons'
 import { ErrorState } from '@/components/shared/error-state'
-import { PromoBanner } from '@/components/engagement/promo-banner'
+import { HeroCarousel } from '@/components/engagement/hero-carousel'
 import { SeasonalOverlay } from '@/components/engagement/seasonal-overlay'
 import { useI18n } from '@/i18n'
 import { useCategories } from '@/hooks/use-categories'
@@ -51,7 +51,7 @@ export function HomePage() {
       <h1 className="sr-only">{t('app.tagline')}</h1>
 
       <div className="mx-auto max-w-6xl px-4 pt-5 sm:pt-8">
-        <PromoBanner placement="homepage-hero" />
+        <HeroCarousel placement="homepage-hero" />
       </div>
 
       <div className="mx-auto max-w-6xl space-y-10 px-4 sm:space-y-12">
