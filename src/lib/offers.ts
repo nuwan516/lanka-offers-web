@@ -455,7 +455,42 @@ export function decodeHtmlEntities(text: string): string {
 }
 
 export function getMerchantName(offer: Offer): string {
-  return decodeHtmlEntities(offer.merchant_name || offer.canonical_merchant || 'Unknown merchant')
+  const raw = decodeHtmlEntities(offer.merchant_name || offer.canonical_merchant || 'Unknown merchant')
+  if (isJunkOfferLabel(raw)) {
+    return decodeHtmlEntities(offer.canonical_merchant || 'Unknown merchant')
+  }
+  return raw
+}
+
+/** CMS screenshot filenames / Bing alts that should never be shown as titles. */
+export function isJunkOfferLabel(value: string | undefined | null): boolean {
+  const text = (value ?? '').replace(/\s+/g, ' ').trim()
+  if (!text) return true
+  if (/^Screenshot\b/i.test(text)) return true
+  if (/\bwww\.bing\.com\b/i.test(text)) return true
+  if (/^Image\s*\(\d+\)\s*$/i.test(text)) return true
+  if (/^www$/i.test(text)) return true
+  return false
+}
+
+/**
+ * Prefer a human title; fall back to description / merchant when scrapers
+ * promoted screenshot filenames into `title`.
+ */
+export function getDisplayTitle(offer: Offer): string {
+  const title = decodeHtmlEntities(offer.title || '').trim()
+  if (title && !isJunkOfferLabel(title)) return title
+
+  const description = decodeHtmlEntities(offer.description || '').trim()
+  if (description) {
+    const first = description.split(/(?<=[.!?])\s+|Offer valid on /i)[0]?.trim() ?? ''
+    if (first && !isJunkOfferLabel(first)) {
+      return first.length <= 140 ? first : `${first.slice(0, 137).trim()}…`
+    }
+  }
+
+  const merchant = getMerchantName(offer)
+  return merchant !== 'Unknown merchant' ? `Offer at ${merchant}` : 'Bank card offer'
 }
 
 export function sortOffers(offers: Offer[], sortBy: string): Offer[] {

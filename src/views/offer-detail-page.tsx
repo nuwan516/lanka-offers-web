@@ -41,7 +41,7 @@ import {
   getAreaOnlyLabel,
   extractPhoneNumbers,
   cleanLocationText,
-  decodeHtmlEntities,
+  getDisplayTitle,
   displayMerchantLocation,
   splitTermsText,
   presentOfferDescription,
@@ -122,7 +122,8 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
 
   const saved = isSaved(offer.id)
   const merchant = getMerchantName(offer)
-  const dealMeta = { title: offer.title, merchantName: merchant }
+  const title = getDisplayTitle(offer)
+  const dealMeta = { title, merchantName: merchant }
   const discount = getDiscountPresentation(offer)
   const geoLocations = getConfirmedBranches(offer)
   const areaOnly = getAreaOnlyLabel(offer)
@@ -135,7 +136,6 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
   const phones = extractPhoneNumbers(
     [offer.merchant_location, offer.booking_phone, offer.terms].filter(Boolean).join(' ')
   )
-  const title = decodeHtmlEntities(offer.title)
   const installmentPlans =
     offer.installment_plans && offer.installment_plans.length > 0
       ? offer.installment_plans

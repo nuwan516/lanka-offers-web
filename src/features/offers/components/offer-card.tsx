@@ -16,6 +16,7 @@ import {
   getAreaOnlyLabel,
   getConciseLocationLabel,
   hasConfirmedBranch,
+  getDisplayTitle,
   getMerchantName,
   isExpired,
 } from '@/lib/offers'
@@ -33,8 +34,9 @@ export function OfferCard({ offer, className }: OfferCardProps) {
   const { isSaved, toggleSave } = useSavedOffers()
   const saved = isSaved(offer.id)
   const merchant = getMerchantName(offer)
+  const displayTitle = getDisplayTitle(offer)
   const onToggleSave = () =>
-    toggleSave(offer.id, { title: offer.title, merchantName: merchant })
+    toggleSave(offer.id, { title: displayTitle, merchantName: merchant })
   const expired = isExpired(offer.valid_to)
   const remaining = daysLeft(offer.valid_to)
   const locationLabel = getConciseLocationLabel(offer)
@@ -58,7 +60,7 @@ export function OfferCard({ offer, className }: OfferCardProps) {
     <DiscoveryCard
       href={`/offers/${offer.id}`}
       title={merchant}
-      subtitle={decodeHtmlEntities(offer.title)}
+      subtitle={displayTitle}
       className={className}
       expired={expired}
       saved={saved}
