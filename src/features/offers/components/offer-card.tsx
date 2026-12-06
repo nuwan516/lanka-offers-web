@@ -44,9 +44,13 @@ export function OfferCard({ offer, className }: OfferCardProps) {
     ? t('offer.expired')
     : remaining === 0
       ? t('offer.lastDay')
-      : offer.valid_to
-        ? `${t('offer.validUntil')} ${formatDate(offer.valid_to, lang)}`
-        : null
+      : offer.valid_from && offer.valid_to
+        ? `${formatDate(offer.valid_from, lang)} – ${formatDate(offer.valid_to, lang)}`
+        : offer.valid_to
+          ? `${t('offer.validUntil')} ${formatDate(offer.valid_to, lang)}`
+          : offer.valid_from
+            ? `${t('offer.validFrom')} ${formatDate(offer.valid_from, lang)}`
+            : null
 
   return (
     <DiscoveryCard

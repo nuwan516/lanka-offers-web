@@ -149,16 +149,43 @@ export function displayMerchantLocation(offer: Offer): string | null {
   return cleanLocationText(offer.merchant_location) || null
 }
 
+function isMarkedTermChunk(text: string): boolean {
+  // No \b after "Eg." — period is non-word so \b fails before a space.
+  return /^(?:Eg\.|IMPORTANT\b|NOTE\b)/i.test(text)
+}
+
 export function splitTermsText(terms?: string | null): string[] {
   if (!terms?.trim()) return []
   const cleaned = terms
+    .replace(/^HNB\s+INSTALLMENT\s+PROMOTION\s+TERMS(?:\s+AND\s+CONDITIONS)?\s*:?\s*/i, '')
     .replace(/^[A-Z][A-Z\s/&.-]{8,80}:\s*/u, '')
     .trim()
+  // Split marked blocks first so "Eg." / "IMPORTANT" stay whole, then sentence-split the rest.
   const parts = cleaned
-    .split(/(?<=\.)\s+(?=[A-Z])|(?=\bIMPORTANT\b)|\n+/)
-    .map((p) => p.trim())
-    .filter(Boolean)
-  return parts.length > 1 ? parts : [cleaned]
+    .split(/(?=\bIMPORTANT\b)|(?=Eg\.)|(?=\bNOTE\b)/i)
+    .flatMap((chunk) => {
+      const trimmed = chunk.replace(/^[\s\-–—]+/, '').trim()
+      if (!trimmed) return []
+      if (isMarkedTermChunk(trimmed)) return [trimmed]
+      return trimmed
+        .split(/(?<=\.)\s+(?=[A-Z])|\n+/)
+        .map((p) => p.trim())
+        .filter((p) => p.length > 8)
+    })
+  return parts.length > 0 ? parts : [cleaned]
+}
+
+/** Keep Details to the short offer summary — strip Period/Eligibility/Installment dumps. */
+export function presentOfferDescription(description?: string | null): string {
+  if (!description?.trim()) return ''
+  const text = decodeHtmlEntities(description).trim()
+  const cut = text.split(
+    /\n?\s*(?:Period|Eligibility|Locations?|Website|Special\s+Terms|General\s+Terms|HNB\s+INSTALLMENT)\s*:/i,
+  )[0]
+  const summary = (cut || '').trim()
+  // Descriptions that are only Period/Eligibility metadata should not render as Details.
+  if (!summary || /^(?:Period|Eligibility|Locations?|Website)\b/i.test(summary)) return ''
+  return summary
 }
 
 export function formatInstallmentPlan(plan: {

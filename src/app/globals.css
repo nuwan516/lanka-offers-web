@@ -83,35 +83,36 @@
 }
 
 .dark {
-  --background: #160f0e;
-  --surface: #211715;
-  --foreground: #fff7f2;
-  --card: #241816;
-  --card-foreground: #fff7f2;
-  --popover: #2c1d1a;
-  --popover-foreground: #fff7f2;
-  --primary: #f0717d;
-  --primary-strong: #ff8a93;
-  --primary-foreground: #1a0c0c;
-  --primary-soft: #3f1a1f;
-  --secondary: #2c1d1a;
-  --secondary-foreground: #fff7f2;
-  --muted: #2c1d1a;
-  --muted-foreground: #c4b0a8;
-  --accent: #f5c518;
-  --accent-foreground: #1a1210;
-  --accent-soft: #3f2f08;
+  /* True night palette — keep crimson accents, kill washed gray surfaces */
+  --background: #050304;
+  --surface: #0b0708;
+  --foreground: #f3e7e2;
+  --card: #0e0a0b;
+  --card-foreground: #f3e7e2;
+  --popover: #12100f;
+  --popover-foreground: #f3e7e2;
+  --primary: #f06a76;
+  --primary-strong: #ff7a86;
+  --primary-foreground: #120607;
+  --primary-soft: #241015;
+  --secondary: #12100f;
+  --secondary-foreground: #f3e7e2;
+  --muted: #151011;
+  --muted-foreground: #a89891;
+  --accent: #e6b60f;
+  --accent-foreground: #120c06;
+  --accent-soft: #221a06;
   --destructive: #f87171;
-  --destructive-foreground: #1a0c0c;
+  --destructive-foreground: #120607;
   --warning: #fbbf24;
-  --warning-soft: #422006;
-  --success: #4ade80;
-  --success-soft: #14532d;
-  --border: rgb(255 247 242 / 12%);
-  --input: rgb(255 247 242 / 18%);
-  --ring: #f0717d;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%), 0 12px 28px rgb(0 0 0 / 40%);
-  --shadow-elevated: 0 12px 36px rgb(0 0 0 / 45%);
+  --warning-soft: #231706;
+  --success: #34d399;
+  --success-soft: #07180f;
+  --border: rgb(243 231 226 / 9%);
+  --input: rgb(243 231 226 / 12%);
+  --ring: #f06a76;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 70%), 0 14px 32px rgb(0 0 0 / 65%);
+  --shadow-elevated: 0 18px 44px rgb(0 0 0 / 72%);
 }
 
 @layer base {
@@ -127,8 +128,8 @@
   }
   .dark body {
     background-image:
-      radial-gradient(ellipse 80% 45% at 50% -18%, rgb(240 113 125 / 14%), transparent 55%),
-      radial-gradient(ellipse 45% 35% at 100% 0%, rgb(245 197 24 / 8%), transparent 45%);
+      radial-gradient(ellipse 65% 36% at 50% -22%, rgb(200 16 46 / 7%), transparent 58%),
+      radial-gradient(ellipse 36% 26% at 100% 0%, rgb(224 180 16 / 3%), transparent 48%);
   }
   ::selection {
     background: var(--primary-soft);
