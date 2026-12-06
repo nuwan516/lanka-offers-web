@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { ArrowLeft, Store } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -14,8 +14,11 @@ import { EmptyState } from '@/components/shared/empty-state'
 import { BankBadge } from '@/components/shared/bank-badge'
 import { useI18n } from '@/i18n'
 import { usePagedOffers } from '@/hooks/use-paged-offers'
+import { useReferenceData } from '@/hooks/use-reference-data'
 import { LoadMore } from '@/components/shared/load-more'
 import { fetchMerchant } from '@/services/api/merchants'
+import { isUsableLogoUrl } from '@/lib/banks'
+import { dedupeMerchantOffers } from '@/lib/merchant-offers'
 import type { Merchant } from '@/types'
 
 export function MerchantDetailPage({ params }: { params?: { merchant?: string } }) {
@@ -25,10 +28,24 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
   const decoded = decodeURIComponent(merchantSlug || '')
 
   const [merchantInfo, setMerchantInfo] = useState<Merchant | null>(null)
+  const { banks } = useReferenceData()
 
-  const { offers, loading, error, refetch, total, hasMore, loadingMore, moreError, loadMore } = usePagedOffers({
-    merchant: decoded,
-  })
+  const bankLogoByCode = useMemo(() => {
+    const map = new Map<string, string | null>()
+    for (const b of banks) {
+      const code = (b.code || '').toLowerCase()
+      if (!code) continue
+      map.set(code, b.logo_url ?? b.logoUrl ?? null)
+    }
+    return map
+  }, [banks])
+
+  const { offers, loading, error, refetch, total, hasMore, loadingMore, moreError, loadMore } =
+    usePagedOffers({
+      merchant: decoded,
+    })
+
+  const uniqueOffers = useMemo(() => dedupeMerchantOffers(offers), [offers])
 
   useEffect(() => {
     if (!decoded) return
@@ -43,6 +60,12 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
     }
   }, [decoded])
 
+  const avatarSrc =
+    (isUsableLogoUrl(merchantInfo?.logo_url) && merchantInfo?.logo_url) ||
+    (isUsableLogoUrl(merchantInfo?.cover_image_url) && merchantInfo?.cover_image_url) ||
+    (isUsableLogoUrl(uniqueOffers[0]?.image_url) && uniqueOffers[0]?.image_url) ||
+    null
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
       <Button variant="ghost" size="sm" asChild className="mb-4">
@@ -55,9 +78,7 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
       <div className="mb-8 rounded-xl border bg-card p-6 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Store className="size-7" />
-            </div>
+            <MerchantHeroImage src={avatarSrc} />
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                 {merchantInfo?.name || decoded}
@@ -78,17 +99,22 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className="text-xs px-3 py-1 font-medium bg-muted/40">
-              {loading ? '…' : total} {total === 1 ? 'Active Offer' : 'Active Offers'}
+            <Badge variant="outline" className="bg-muted/40 px-3 py-1 text-xs font-medium">
+              {loading ? '…' : uniqueOffers.length || total}{' '}
+              {(uniqueOffers.length || total) === 1 ? 'Active Offer' : 'Active Offers'}
             </Badge>
           </div>
         </div>
 
         {merchantInfo?.banks && merchantInfo.banks.length > 0 && (
-          <div className="mt-4 pt-4 border-t flex flex-wrap items-center gap-2">
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4">
             <span className="text-xs font-medium text-muted-foreground">Available with cards from:</span>
             {merchantInfo.banks.map((b) => (
-              <BankBadge key={b} bankName={b} />
+              <BankBadge
+                key={b}
+                bankName={b}
+                logoUrl={bankLogoByCode.get(b.toLowerCase())}
+              />
             ))}
           </div>
         )}
@@ -102,22 +128,22 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
         <OfferGridSkeleton count={6} />
       ) : error ? (
         <ErrorState onRetry={refetch} />
-      ) : offers.length === 0 ? (
+      ) : uniqueOffers.length === 0 ? (
         <EmptyState
           title={t('search.noResults')}
           hint={t('search.noResultsHint')}
           actionLabel="Browse all merchants"
-          onAction={() => window.location.href = '/merchants'}
+          onAction={() => (window.location.href = '/merchants')}
         />
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {offers.map((offer) => (
+            {uniqueOffers.map((offer) => (
               <OfferCard key={offer.id} offer={offer} />
             ))}
           </div>
           <LoadMore
-            shown={offers.length}
+            shown={uniqueOffers.length}
             total={total}
             hasMore={hasMore}
             loading={loadingMore}
@@ -127,5 +153,27 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
         </>
       )}
     </div>
+  )
+}
+
+function MerchantHeroImage({ src }: { src: string | null }) {
+  const [broken, setBroken] = useState(false)
+
+  if (!src || broken) {
+    return (
+      <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <Store className="size-7" />
+      </div>
+    )
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      className="size-14 shrink-0 rounded-xl object-cover bg-muted"
+      onError={() => setBroken(true)}
+    />
   )
 }

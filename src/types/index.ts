@@ -103,6 +103,8 @@ export interface Merchant {
   slug?: string | null
   name: string
   logo_url?: string | null
+  /** First published offer image (API); used when merchant has no logo_url. */
+  cover_image_url?: string | null
   canonical_merchant?: string
   category?: string | null
   offer_count?: number
@@ -117,7 +119,9 @@ export interface Bank {
   id?: string
   name: string
   code?: string
-  logo_url?: string
+  logo_url?: string | null
+  /** Public `/api/banks` returns camelCase. */
+  logoUrl?: string | null
   slug?: string
   activeOfferCount?: number
 }

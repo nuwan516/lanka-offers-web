@@ -1,10 +1,11 @@
 'use client'
 
 import { Percent } from 'lucide-react'
+import { useState } from 'react'
 
 import { BankMonogram } from '@/components/shared/bank-badge'
 import { resolveOfferCardBadge } from '@/lib/offer-badge'
-import { getBankInfo, getBankName } from '@/lib/banks'
+import { getBankInfo, getBankName, isUsableLogoUrl, resolveBankLogoSrc } from '@/lib/banks'
 import { cn } from '@/lib/utils'
 import type { Offer } from '@/types'
 import { getMerchantName } from '@/lib/offers'
@@ -19,23 +20,26 @@ interface OfferEntityBadgeProps {
 export function OfferEntityBadge({ offer, className, showLabel = false }: OfferEntityBadgeProps) {
   const merchantName = getMerchantName(offer)
   const bankInfo = getBankInfo(offer.bank)
+  const bankLogo = resolveBankLogoSrc(offer.bank, offer.bank_logo_url)
   const badge = resolveOfferCardBadge({
-    merchantLogoUrl: offer.merchant_logo_url,
+    merchantLogoUrl: isUsableLogoUrl(offer.merchant_logo_url) ? offer.merchant_logo_url : null,
     merchantName,
-    bankLogoUrl: offer.bank_logo_url,
+    bankLogoUrl: bankLogo,
     bankCode: offer.bank,
     bankName: getBankName(offer.bank),
   })
+  const [broken, setBroken] = useState(false)
 
   const mark =
-    badge.logoUrl ? (
+    badge.logoUrl && !broken ? (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={badge.logoUrl}
         alt=""
         className="size-6 rounded-md object-contain bg-card"
+        onError={() => setBroken(true)}
       />
-    ) : badge.kind === 'bank' ? (
+    ) : badge.kind === 'bank' || broken ? (
       <BankMonogram bankName={badge.bankCode || offer.bank || ''} className="h-6 min-w-9" />
     ) : (
       <span

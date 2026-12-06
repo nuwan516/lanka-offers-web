@@ -9,24 +9,37 @@ import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ErrorState } from '@/components/shared/error-state'
 import { EmptyState } from '@/components/shared/empty-state'
+import { BankBadge } from '@/components/shared/bank-badge'
 import { useI18n } from '@/i18n'
 import { useReferenceData } from '@/hooks/use-reference-data'
+import { isUsableLogoUrl } from '@/lib/banks'
 import type { Merchant } from '@/types'
 
 export function MerchantsPage() {
   const { t } = useI18n()
   const [search, setSearch] = useState('')
 
-  const { merchants, loading, error } = useReferenceData()
+  const { merchants, banks, loading, error } = useReferenceData()
+
+  const bankLogoByCode = useMemo(() => {
+    const map = new Map<string, string | null>()
+    for (const b of banks) {
+      const code = (b.code || '').toLowerCase()
+      if (!code) continue
+      map.set(code, b.logo_url ?? b.logoUrl ?? null)
+    }
+    return map
+  }, [banks])
 
   const filtered = useMemo(() => {
     if (!search) return merchants
     const q = search.toLowerCase()
-    return merchants.filter((m) =>
-      (m.name || '').toLowerCase().includes(q) ||
-      (m.canonical_merchant || '').toLowerCase().includes(q) ||
-      (m.category || '').toLowerCase().includes(q) ||
-      (m.aliases || []).some((a) => a.toLowerCase().includes(q))
+    return merchants.filter(
+      (m) =>
+        (m.name || '').toLowerCase().includes(q) ||
+        (m.canonical_merchant || '').toLowerCase().includes(q) ||
+        (m.category || '').toLowerCase().includes(q) ||
+        (m.aliases || []).some((a) => a.toLowerCase().includes(q))
     )
   }, [merchants, search])
 
@@ -44,7 +57,10 @@ export function MerchantsPage() {
       </div>
 
       <div className="relative mb-6 max-w-md" role="search">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <Search
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
         <Input
           type="search"
           value={search}
@@ -74,12 +90,15 @@ export function MerchantsPage() {
       ) : error ? (
         <ErrorState onRetry={() => window.location.reload()} />
       ) : filtered.length === 0 ? (
-
         <EmptyState title={t('merchants.noResults')} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {filtered.map((m) => (
-            <MerchantCard key={m.canonical_merchant || m.name} merchant={m} />
+            <MerchantCard
+              key={m.id || m.slug || m.canonical_merchant || m.name}
+              merchant={m}
+              bankLogoByCode={bankLogoByCode}
+            />
           ))}
         </div>
       )}
@@ -87,17 +106,48 @@ export function MerchantsPage() {
   )
 }
 
-function MerchantCard({ merchant }: { merchant: Merchant }) {
+function MerchantAvatar({ merchant }: { merchant: Merchant }) {
+  const src =
+    (isUsableLogoUrl(merchant.logo_url) && merchant.logo_url) ||
+    (isUsableLogoUrl(merchant.cover_image_url) && merchant.cover_image_url) ||
+    null
+  const [broken, setBroken] = useState(false)
+
+  if (!src || broken) {
+    return (
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <Store className="size-5" />
+      </div>
+    )
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      className="size-10 shrink-0 rounded-lg object-cover bg-muted"
+      onError={() => setBroken(true)}
+    />
+  )
+}
+
+function MerchantCard({
+  merchant,
+  bankLogoByCode,
+}: {
+  merchant: Merchant
+  bankLogoByCode: Map<string, string | null>
+}) {
   const { t } = useI18n()
-  const slug = merchant.canonical_merchant || merchant.name
+  const slug = merchant.slug || merchant.canonical_merchant || merchant.name
+  const bankCodes = merchant.banks ?? []
 
   return (
     <Link href={`/merchants/${encodeURIComponent(slug)}`}>
       <Card className="group flex h-full flex-col justify-between p-4 transition-all duration-200 hover:border-primary/40 hover:shadow-md">
         <div className="flex items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <Store className="size-5" />
-          </div>
+          <MerchantAvatar merchant={merchant} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold text-foreground transition-colors group-hover:text-primary">
               {merchant.name}
@@ -117,11 +167,21 @@ function MerchantCard({ merchant }: { merchant: Merchant }) {
               {t('merchants.activeOffers', { count: merchant.offer_count ?? 0 })}
             </span>
           )}
-          {merchant.banks && merchant.banks.length > 0 && (
-            <span className="text-[11px] text-muted-foreground">
-              {t('merchants.acrossBanks', { count: merchant.banks.length })}
+          {bankCodes.length > 0 ? (
+            <span className="inline-flex max-w-[55%] flex-wrap items-center justify-end gap-1">
+              {bankCodes.slice(0, 4).map((code) => (
+                <BankBadge
+                  key={code}
+                  bankName={code}
+                  logoUrl={bankLogoByCode.get(code.toLowerCase())}
+                  compact
+                />
+              ))}
+              {bankCodes.length > 4 ? (
+                <span className="text-[11px]">+{bankCodes.length - 4}</span>
+              ) : null}
             </span>
-          )}
+          ) : null}
         </div>
       </Card>
     </Link>

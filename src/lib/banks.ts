@@ -24,6 +24,9 @@ export const BANKS: readonly BankInfo[] = [
 
 const BY_CODE = new Map(BANKS.map((b) => [b.code, b]))
 
+/** Dead / unusable remote logo hosts (Clearbit logo API is gone). */
+const UNUSABLE_LOGO_HOST = /clearbit\.com/i
+
 export function getBankInfo(codeOrName?: string | null): BankInfo | null {
   if (!codeOrName) return null
   const key = codeOrName.trim().toLowerCase()
@@ -33,6 +36,28 @@ export function getBankInfo(codeOrName?: string | null): BankInfo | null {
 export function getBankName(codeOrName?: string | null): string {
   if (!codeOrName) return ''
   return getBankInfo(codeOrName)?.name ?? codeOrName
+}
+
+/** Bundled favicon-sized mark under `/public/banks/{code}.png`. */
+export function getLocalBankLogoSrc(codeOrName?: string | null): string | null {
+  const info = getBankInfo(codeOrName)
+  return info ? `/banks/${info.code}.png` : null
+}
+
+/** Prefer a usable remote URL; otherwise the bundled bank mark. */
+export function resolveBankLogoSrc(
+  codeOrName?: string | null,
+  remoteUrl?: string | null
+): string | null {
+  if (isUsableLogoUrl(remoteUrl)) return remoteUrl!.trim()
+  return getLocalBankLogoSrc(codeOrName)
+}
+
+export function isUsableLogoUrl(url?: string | null): boolean {
+  const trimmed = url?.trim()
+  if (!trimmed) return false
+  if (UNUSABLE_LOGO_HOST.test(trimmed)) return false
+  return /^https?:\/\//i.test(trimmed) || trimmed.startsWith('/')
 }
 
 /** Stable 0–7 tint for a monogram. Not an official bank colour. */
