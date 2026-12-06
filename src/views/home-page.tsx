@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowRight, MapPin, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
+
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { OfferCard } from '@/features/offers'
@@ -16,7 +17,7 @@ import { useI18n } from '@/i18n'
 import { useCategories } from '@/hooks/use-categories'
 import { usePagedOffers } from '@/hooks/use-paged-offers'
 import { useReferenceData } from '@/hooks/use-reference-data'
-import { BANKS } from '@/lib/banks'
+import { BANKS, resolveBankLogoSrc } from '@/lib/banks'
 import { isExpired } from '@/lib/offers'
 import { slugify } from '@/lib/slugs'
 import { cn } from '@/lib/utils'
@@ -35,8 +36,17 @@ export function HomePage() {
   const categories = useMemo(() => allCategories.slice(0, 10), [allCategories])
 
   const bankRows = useMemo(() => {
-    const counts = new Map(banks.map((b) => [(b.code ?? b.name).toLowerCase(), b.activeOfferCount]))
-    return BANKS.map((b) => ({ ...b, count: counts.get(b.code) }))
+    const byCode = new Map(
+      banks.map((b) => [(b.code ?? b.name).toLowerCase(), b] as const)
+    )
+    return BANKS.map((b) => {
+      const api = byCode.get(b.code)
+      return {
+        ...b,
+        count: api?.activeOfferCount,
+        logoSrc: resolveBankLogoSrc(b.code, api?.logo_url ?? api?.logoUrl),
+      }
+    })
   }, [banks])
 
   const handleSearch = (e: React.FormEvent) => {
@@ -117,12 +127,7 @@ export function HomePage() {
               const hasOffers = b.count === undefined || b.count > 0
               const body = (
                 <>
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-8 min-w-11 items-center justify-center rounded-lg bg-primary-soft px-2 text-xs font-bold tracking-wide text-primary"
-                  >
-                    {b.short}
-                  </span>
+                  <BankHomeMark short={b.short} logoSrc={b.logoSrc} />
                   <span className="mt-2.5 block text-sm font-semibold leading-snug text-foreground">{b.name}</span>
                   <span className="mt-0.5 block text-xs text-muted-foreground">
                     {b.count === undefined
@@ -196,6 +201,30 @@ interface OfferSectionProps {
   emptyHint: string
   viewAll: string
   href: string
+}
+
+function BankHomeMark({ short, logoSrc }: { short: string; logoSrc: string | null }) {
+  const [broken, setBroken] = useState(false)
+  if (logoSrc && !broken) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={logoSrc}
+        alt=""
+        aria-hidden="true"
+        className="h-8 w-11 rounded-lg object-contain bg-card"
+        onError={() => setBroken(true)}
+      />
+    )
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex h-8 min-w-11 items-center justify-center rounded-lg bg-primary-soft px-2 text-xs font-bold tracking-wide text-primary"
+    >
+      {short}
+    </span>
+  )
 }
 
 function OfferSection({

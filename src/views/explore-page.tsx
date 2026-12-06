@@ -38,6 +38,8 @@ export function ExplorePage() {
   const search = searchParams?.get('search') || ''
   const category = searchParams?.get('category') || ''
   const cardType = searchParams?.get('cardType') || ''
+  const activeFrom = searchParams?.get('activeFrom') || ''
+  const activeTo = searchParams?.get('activeTo') || ''
   const sortParam = searchParams?.get('sortBy') || 'newest'
   const sortBy = (SORTS as readonly string[]).includes(sortParam) ? sortParam : 'newest'
 
@@ -49,12 +51,17 @@ export function ExplorePage() {
     bank: bank || undefined,
     category: category || undefined,
     search: search || undefined,
+    activeFrom: activeFrom || undefined,
+    activeTo: activeTo || undefined,
   }
   const paged = usePagedOffers(query, { enabled: !needsAll })
   const all = useOffers(query, needsAll)
   const categories = useCategories()
 
-  useEffect(() => setVisible(PAGE_SIZE), [bank, search, category, cardType, sortBy])
+  useEffect(
+    () => setVisible(PAGE_SIZE),
+    [bank, search, category, cardType, activeFrom, activeTo, sortBy]
+  )
 
   const allMatches = useMemo(
     () =>
@@ -77,22 +84,36 @@ export function ExplorePage() {
   const refreshing = (loading || searchPending) && list.length > 0 && !error
   const busy = loading || searchPending
 
-  const updateParam = (key: string, value: string) => {
+  const updateParams = (patch: Record<string, string>) => {
     const next = new URLSearchParams(searchParams ? searchParams.toString() : '')
-    if (value) next.set(key, value)
-    else next.delete(key)
+    for (const [key, value] of Object.entries(patch)) {
+      if (value) next.set(key, value)
+      else next.delete(key)
+    }
     const qs = next.toString()
     router.push(qs ? `${pathname}?${qs}` : pathname)
   }
 
+  const updateParam = (key: string, value: string) => updateParams({ [key]: value })
+
   const clearFilters = () => router.push(pathname)
+
+  const dateChipLabel =
+    activeFrom || activeTo
+      ? [activeFrom || '…', activeTo || '…'].join(' → ')
+      : ''
 
   const chips = [
     bank && { key: 'bank', label: getBankName(bank) },
     category && { key: 'category', label: category },
     cardType && { key: 'cardType', label: cardType },
+    dateChipLabel && {
+      key: 'dateRange',
+      label: dateChipLabel,
+      clear: () => updateParams({ activeFrom: '', activeTo: '' }),
+    },
     search && { key: 'search', label: `“${search}”` },
-  ].filter(Boolean) as { key: string; label: string }[]
+  ].filter(Boolean) as { key: string; label: string; clear?: () => void }[]
 
   const filterFields = (
     <div className="space-y-5">
@@ -110,6 +131,33 @@ export function ExplorePage() {
         onChange={(v) => updateParam('cardType', v)}
         options={CARD_TYPES.map((c) => ({ value: c, label: c }))}
       />
+      <div className="space-y-1.5">
+        <span className="text-sm font-medium">{t('filters.dateRange')}</span>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="space-y-1 text-xs text-muted-foreground">
+            <span>{t('filters.dateFrom')}</span>
+            <input
+              type="date"
+              value={activeFrom}
+              max={activeTo || undefined}
+              onChange={(e) => updateParam('activeFrom', e.target.value)}
+              className="h-10 w-full rounded-xl border border-border/80 bg-background px-3 text-sm text-foreground"
+              aria-label={t('filters.dateFrom')}
+            />
+          </label>
+          <label className="space-y-1 text-xs text-muted-foreground">
+            <span>{t('filters.dateTo')}</span>
+            <input
+              type="date"
+              value={activeTo}
+              min={activeFrom || undefined}
+              onChange={(e) => updateParam('activeTo', e.target.value)}
+              className="h-10 w-full rounded-xl border border-border/80 bg-background px-3 text-sm text-foreground"
+              aria-label={t('filters.dateTo')}
+            />
+          </label>
+        </div>
+      </div>
       {chips.length > 0 && (
         <Button variant="outline" size="sm" onClick={clearFilters} className="w-full">
           <X className="size-3.5" aria-hidden="true" />
@@ -180,7 +228,7 @@ export function ExplorePage() {
             <li key={c.key} className="motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95">
               <button
                 type="button"
-                onClick={() => updateParam(c.key, '')}
+                onClick={() => (c.clear ? c.clear() : updateParam(c.key, ''))}
                 className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary-soft px-3 py-1 text-sm text-primary transition-colors hover:border-primary/40"
               >
                 <span className="truncate">{c.label}</span>
