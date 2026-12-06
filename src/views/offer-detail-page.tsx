@@ -187,7 +187,9 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           </div>
         </div>
         <div className="space-y-3 p-5 sm:p-6">
-          {offer.bank ? <BankBadge bankName={offer.bank} /> : null}
+          {offer.bank ? (
+            <BankBadge bankName={offer.bank} logoUrl={offer.bank_logo_url} />
+          ) : null}
           <div className="space-y-1">
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
               {merchant}
