@@ -136,10 +136,12 @@ export function getValidGeoLocations(offer: Offer): NonNullable<Offer['geo_locat
     .filter((loc): loc is NonNullable<typeof loc> => loc != null)
 }
 
-/** Long T&C dumps sometimes land in merchant_location. */
+/** Long T&C dumps / screenshot filenames sometimes land in merchant_location. */
 export function isPollutedLocationText(value?: string | null): boolean {
   if (!value) return false
-  const text = value.trim()
+  const text = value.replace(/\s+/g, ' ').trim()
+  if (!text) return false
+  if (isJunkOfferLabel(text)) return true
   if (text.length < 100) return false
   return /terms\s*(and|&)\s*conditions|installment\s+plan|promotional\s+period|card\s+member/i.test(text)
 }
@@ -254,7 +256,7 @@ export function getConfirmedBranches(offer: Offer): NonNullable<Offer['geo_locat
   if (offer.location_precision === 'ONLINE' || offer.location_precision === 'NATIONWIDE') {
     return []
   }
-  if (offer.location_scope === 'ONLINE' || offer.location_scope === 'NATIONWIDE') {
+  if (offer.location_scope && UNPINNABLE_SCOPES.has(offer.location_scope)) {
     return []
   }
   // Prefer street-level coords even when API stamps AREA from unnormalized geos.
@@ -266,16 +268,21 @@ export function hasConfirmedBranch(offer: Offer): boolean {
   if (offer.location_precision === 'ONLINE' || offer.location_precision === 'NATIONWIDE') {
     return false
   }
+  if (offer.location_scope && UNPINNABLE_SCOPES.has(offer.location_scope)) {
+    return false
+  }
   if (getConfirmedBranches(offer).length > 0) return true
   if (offer.location_precision === 'BRANCH') return getValidGeoLocations(offer).length > 0
   if (offer.location_precision === 'AREA') return false
-  if (offer.location_scope && UNPINNABLE_SCOPES.has(offer.location_scope)) return false
   return false
 }
 
 /** The area-only place name (without the country), or null if there is a branch. */
 export function getAreaOnlyLabel(offer: Offer): string | null {
   if (offer.location_precision === 'ONLINE' || offer.location_precision === 'NATIONWIDE') {
+    return null
+  }
+  if (offer.location_scope && UNPINNABLE_SCOPES.has(offer.location_scope)) {
     return null
   }
   if (getConfirmedBranches(offer).length > 0) return null
