@@ -38,14 +38,21 @@ export function EngagementDrawer() {
 
   useEffect(() => {
     const controller = new AbortController()
+    let revealTimer: number | undefined
     fetchSubmitOfferPrompt(controller.signal).then((data) => {
       if (controller.signal.aborted) return
       if (!data.show) return
       if (isSubmitPromptInCooldown(data.cooldownDays)) return
       setPrompt(data)
-      setBarVisible(true)
+      // Wait briefly so visitors browse offers before seeing the floating feedback bar
+      revealTimer = window.setTimeout(() => {
+        if (!controller.signal.aborted) setBarVisible(true)
+      }, 8000)
     })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      if (revealTimer !== undefined) window.clearTimeout(revealTimer)
+    }
   }, [])
 
   const dismiss = () => {
