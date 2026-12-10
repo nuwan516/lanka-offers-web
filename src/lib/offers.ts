@@ -335,6 +335,21 @@ export function getConciseLocationLabel(offer: Offer): { text: string; isOnline:
 
   const merchantPlace = displayMerchantLocation(offer)
   if (merchantPlace) {
+    // Multi-outlet lists use ; | or newline, while a single street address uses commas
+    // (e.g. "No 49/16, Iceland Building, Galle Road, Colombo 03").
+    const isStreetAddress =
+      /^(?:no\.?\s*\d|#\s*\d|\d+[a-z]?[\s/,-])/i.test(merchantPlace) ||
+      /\b(?:road|rd|street|st|avenue|ave|lane|ln|mawatha|building|plaza|floor|level|tower)\b/i.test(merchantPlace)
+
+    if (isStreetAddress) {
+      const addrParts = merchantPlace
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => s && !/^sri\s+lanka$/i.test(s))
+      const city = addrParts.length > 1 ? addrParts[addrParts.length - 1] : addrParts[0] || merchantPlace
+      return { text: city.slice(0, 22), isOnline: false, isNationwide: false }
+    }
+
     const parts = merchantPlace.split(/[,;\n|]/).map((s) => s.trim()).filter(Boolean)
     if (parts.length > 0) {
       const primary = parts[0]
