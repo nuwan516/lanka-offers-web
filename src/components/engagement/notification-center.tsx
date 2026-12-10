@@ -16,7 +16,7 @@ import {
 import { useNotifications, useUnreadNotificationCount } from '@/hooks/use-notifications'
 import { useI18n } from '@/i18n'
 import type { LocalNotification } from '@/lib/notifications'
-import { enableWebPush } from '@/lib/push-notifications'
+import { canPromptWebPush, enableWebPush, syncExistingWebPush } from '@/lib/push-notifications'
 import { cn } from '@/lib/utils'
 
 function formatRelativeTime(iso: string, locale: string): string {
@@ -87,12 +87,24 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
   const { t, lang } = useI18n()
   const { items, unreadCount, markRead, markAllRead, dismiss, dismissAll, refreshRemote } =
     useNotifications()
+  const [pushOptInVisible, setPushOptInVisible] = useState(() => canPromptWebPush())
+  const [enablingPush, setEnablingPush] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
     void refreshRemote(controller.signal)
     return () => controller.abort()
   }, [refreshRemote])
+
+  const onEnablePush = async () => {
+    setEnablingPush(true)
+    try {
+      await enableWebPush()
+      setPushOptInVisible(canPromptWebPush())
+    } finally {
+      setEnablingPush(false)
+    }
+  }
 
   const onOpenItem = (n: LocalNotification) => {
     if (!n.read) markRead(n.id)
@@ -134,6 +146,23 @@ return (
       </SheetHeader>
 
       <div className="flex-1 space-y-2 overflow-y-auto px-4 py-4">
+        {pushOptInVisible ? (
+          <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-primary/20 bg-primary-soft/50 p-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-foreground">Get instant offer alerts</p>
+              <p className="text-xs text-muted-foreground">Receive top bank deals directly on this device.</p>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              className="shrink-0 rounded-full"
+              disabled={enablingPush}
+              onClick={() => void onEnablePush()}
+            >
+              {enablingPush ? 'Enabling…' : 'Enable'}
+            </Button>
+          </div>
+        ) : null}
         {items.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 px-4 py-16 text-center">
             <Bell className="size-8 text-muted-foreground/50" aria-hidden="true" />
@@ -225,7 +254,7 @@ export function NotificationCenter() {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    void enableWebPush().catch(() => null)
+    void syncExistingWebPush().catch(() => null)
   }, [])
 
   return <NotificationBell open={open} onOpenChange={setOpen} />

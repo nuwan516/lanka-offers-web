@@ -20,8 +20,24 @@ export function buildTopicsFromLocalPrefs(): string[] {
   return ['audience_all']
 }
 
+export function canPromptWebPush(): boolean {
+  if (typeof window === 'undefined' || !('Notification' in window)) return false
+  if (!FIREBASE_VAPID_KEY) return false
+  return Notification.permission === 'default'
+}
+
 /**
- * Soft-ask for notification permission and register the FCM token.
+ * Silently refresh FCM registration only if the user already granted permission.
+ * Never triggers a browser permission popup on page load.
+ */
+export async function syncExistingWebPush(): Promise<string | null> {
+  if (typeof window === 'undefined' || !('Notification' in window)) return null
+  if (!FIREBASE_VAPID_KEY || Notification.permission !== 'granted') return null
+  return enableWebPush()
+}
+
+/**
+ * User-initiated opt-in for push notifications (call from a button click).
  * Never blocks browsing — returns null when unsupported or denied.
  */
 export async function enableWebPush(): Promise<string | null> {
