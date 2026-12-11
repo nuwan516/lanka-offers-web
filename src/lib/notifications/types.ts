@@ -13,6 +13,8 @@ export interface LocalNotification {
   type: LocalNotificationType
   title: string
   message: string
+  /** Optional rich offer / flyer image URL. */
+  imageUrl?: string | null
   /** Linked offer when this is a deal alert. */
   offerId: string | null
   /** In-app path, e.g. `/offers/{id}`. */
@@ -27,6 +29,7 @@ export interface CreateLocalNotificationInput {
   type?: LocalNotificationType
   title: string
   message: string
+  imageUrl?: string | null
   offerId?: string | null
   href?: string | null
   source?: NotificationSource

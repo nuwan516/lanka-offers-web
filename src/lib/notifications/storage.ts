@@ -111,6 +111,7 @@ export function createNotification(input: CreateLocalNotificationInput): LocalNo
       ...existing,
       title: input.title,
       message: input.message,
+      imageUrl: input.imageUrl ?? existing.imageUrl ?? null,
       offerId: input.offerId ?? existing.offerId,
       href: input.href ?? existing.href,
       type: input.type ?? existing.type,
@@ -128,6 +129,7 @@ export function createNotification(input: CreateLocalNotificationInput): LocalNo
     type: input.type ?? 'deal_alert',
     title: input.title,
     message: input.message,
+    imageUrl: input.imageUrl ?? null,
     offerId: input.offerId ?? null,
     href: input.href ?? null,
     createdAt: new Date().toISOString(),
@@ -201,15 +203,27 @@ export function dismissAllNotifications(): void {
   if (changed) writeStore(store)
 }
 
+function normalizeWebDeepLink(raw: string | null): { href: string | null; offerId: string | null } {
+  if (!raw) return { href: null, offerId: null }
+  const trimmed = raw.trim()
+  if (!trimmed) return { href: null, offerId: null }
+  const offerMatch = trimmed.match(/^\/offers?\/([^/?#]+)/i)
+  if (offerMatch) {
+    return { href: `/offers/${offerMatch[1]}`, offerId: offerMatch[1] }
+  }
+  return { href: trimmed.startsWith('/') ? trimmed : `/${trimmed}`, offerId: null }
+}
+
 /**
  * Merge admin/push notifications into local store.
- * Preserves local read/dismiss; adds new remote rows as unread system alerts.
+ * Preserves local read/dismiss; adds new remote rows as unread alerts (or updates imageUrl).
  */
 export function mergeRemoteNotifications(
   remote: Array<{
     id: string
     title: string
     body: string
+    imageUrl?: string | null
     deepLink: string | null
     sentAt: string | null
   }>
@@ -220,14 +234,23 @@ export function mergeRemoteNotifications(
   let changed = false
 
   for (const r of remote) {
-    if (byId.has(r.id)) continue
+    const existing = byId.get(r.id)
+    if (existing) {
+      if (!existing.imageUrl && r.imageUrl) {
+        existing.imageUrl = r.imageUrl
+        changed = true
+      }
+      continue
+    }
+    const { href, offerId } = normalizeWebDeepLink(r.deepLink)
     const item: LocalNotification = {
       id: r.id,
-      type: 'system',
+      type: offerId ? 'deal_alert' : 'system',
       title: r.title,
       message: r.body,
-      offerId: null,
-      href: r.deepLink && r.deepLink.startsWith('/') ? r.deepLink : r.deepLink,
+      imageUrl: r.imageUrl ?? null,
+      offerId,
+      href,
       createdAt: r.sentAt ?? new Date().toISOString(),
       read: false,
       dismissed: false,
