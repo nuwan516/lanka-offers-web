@@ -5,6 +5,7 @@ import Link from 'next/link'
 
 import { DiscoveryCard } from '@/components/discovery/discovery-card'
 import { OfferEntityBadge } from '@/components/shared/offer-entity-badge'
+import { CategoryPillBadge } from '@/components/shared/category-badge'
 import { DiscountLabel } from '@/components/shared/discount-badge'
 import { useI18n } from '@/i18n'
 import { useSavedOffers } from '@/hooks/use-saved-offers'
@@ -77,9 +78,10 @@ export function OfferCard({ offer, className }: OfferCardProps) {
       badge={<DiscountLabel offer={offer} variant="ribbon" />}
       mediaFooter={
         offer.category ? (
-          <span className="absolute bottom-3 left-3 z-10 max-w-[75%] truncate rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur-sm">
-            {offer.category}
-          </span>
+          <CategoryPillBadge
+            category={offer.category}
+            className="absolute bottom-3 left-3 z-10 max-w-[75%]"
+          />
         ) : null
       }
       eyebrow={<OfferEntityBadge offer={offer} />}

@@ -25,6 +25,7 @@ export function Header() {
     { href: '/explore', label: t('nav.explore') },
     { href: '/nearby', label: t('nav.nearby') },
     { href: '/merchants', label: t('nav.merchants') },
+    { href: '/about', label: t('nav.about') },
   ]
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
@@ -64,7 +65,7 @@ export function Header() {
       >
         {t('nav.skip')}
       </a>
-      <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center gap-3 px-4 sm:gap-4">
+      <div className="mx-auto flex h-[4.25rem] max-w-[1440px] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label={t('app.name')}>
           <BrandLogo size={34} className="transition-transform group-hover:scale-105" />
           <span className="leading-tight">
@@ -134,7 +135,7 @@ export function Header() {
 
       {menuOpen && (
         <div className="border-t border-border/70 md:hidden">
-          <div className="mx-auto max-w-6xl space-y-3 px-4 py-3">
+          <div className="mx-auto max-w-[1440px] space-y-3 px-4 py-3 sm:px-6">
             {searchForm}
             <nav className="flex flex-col gap-1" aria-label="Mobile">
               {[...navItems, { href: '/saved', label: t('nav.saved') }].map((item) => (

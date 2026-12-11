@@ -102,7 +102,7 @@ export function NearbyPage() {
   ) : null
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 lg:py-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 sm:px-6 lg:px-8 lg:py-8">
       <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">

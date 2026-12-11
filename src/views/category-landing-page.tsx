@@ -32,7 +32,7 @@ export function CategoryLandingPage({ slug }: CategoryLandingPageProps) {
   const live = useMemo(() => paged.offers.filter((o) => !isExpired(o.valid_to)), [paged.offers])
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+    <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-8 sm:px-6 lg:px-8">
       <header className="space-y-2">
         <p className="text-sm text-muted-foreground">
           <Link href="/" className="hover:text-foreground">

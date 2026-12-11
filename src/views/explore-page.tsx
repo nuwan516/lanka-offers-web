@@ -168,7 +168,7 @@ export function ExplorePage() {
   )
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <div className="mb-6 space-y-5 rounded-[1.5rem] border border-border/70 bg-card p-5 shadow-card sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>

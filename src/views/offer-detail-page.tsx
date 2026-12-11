@@ -99,7 +99,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl space-y-4 px-4 py-6">
+      <div className="mx-auto max-w-7xl space-y-4 px-4 py-6 sm:px-6 lg:px-8">
         <Skeleton className="h-5 w-32" />
         <Skeleton className="aspect-[16/9] w-full rounded-2xl" />
         <Skeleton className="h-8 w-64" />
@@ -165,7 +165,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
     ) : null
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 pb-28 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 lg:pb-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 pb-28 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 sm:px-6 lg:px-8 lg:pb-6">
       <nav aria-label={t('nav.breadcrumb')} className="mb-4 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
         <Link href="/explore" className="shrink-0 hover:text-foreground">
           {t('nav.explore')}
@@ -443,7 +443,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
       </div>
 
       <div className="fixed inset-x-0 bottom-[3.75rem] z-30 border-t border-border/70 bg-background/95 p-3 shadow-elevated backdrop-blur-xl md:bottom-0 lg:hidden">
-        <div className="mx-auto flex max-w-5xl items-center gap-2">
+        <div className="mx-auto flex max-w-7xl items-center gap-2">
           <Button
             variant={saved ? 'default' : 'outline'}
             onClick={() => toggleSave(offer.id, dealMeta)}
