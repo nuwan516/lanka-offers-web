@@ -19,7 +19,7 @@ import type {
   PublicSiteEffect,
 } from '@/types'
 
-const MAX_SLIDES = 5
+const MAX_SLIDES = 6
 const AUTO_MS = 5500
 
 type PromoSlide = {
@@ -43,13 +43,24 @@ interface HeroCarouselProps {
   showFallback?: boolean
 }
 
-/** Expand admin banners into carousel slides (promo = 1, featured = N offers). */
+/** Expand admin banners into carousel slides (promo = 1, featured = N offers, mixed = promo first then N offers). */
 export function buildHeroSlides(banners: PublicBanner[], max = MAX_SLIDES): HeroSlide[] {
   const slides: HeroSlide[] = []
   for (const banner of banners) {
     if (slides.length >= max) break
     const type = banner.bannerType ?? 'PROMOTIONAL'
-    if (type === 'FEATURED_OFFERS') {
+    if (type === 'MIXED') {
+      slides.push({ kind: 'promotional', key: `${banner.id}:promo`, banner })
+      for (const offer of banner.offers ?? []) {
+        if (slides.length >= max) break
+        slides.push({
+          kind: 'featured_offer',
+          key: `${banner.id}:${offer.id}`,
+          banner,
+          offer,
+        })
+      }
+    } else if (type === 'FEATURED_OFFERS') {
       for (const offer of banner.offers ?? []) {
         if (slides.length >= max) break
         slides.push({
@@ -145,7 +156,19 @@ export function HeroCarousel({
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false)
       }}
     >
-      <div className="relative min-h-[16rem] bg-gradient-to-br from-[#8f0a22] via-primary to-[#e85d04] text-primary-foreground sm:min-h-[18rem]">
+      <div
+        className="relative min-h-[16rem] bg-gradient-to-br from-[#8f0a22] via-primary to-[#e85d04] text-primary-foreground sm:min-h-[18rem]"
+        style={
+          active?.banner.backgroundColor || active?.banner.textColor
+            ? {
+                ...(active.banner.backgroundColor
+                  ? { background: active.banner.backgroundColor }
+                  : {}),
+                ...(active.banner.textColor ? { color: active.banner.textColor } : {}),
+              }
+            : undefined
+        }
+      >
         <BannerAtmosphere festive={showFestiveMotifs} />
 
         {active?.kind === 'featured_offer' ? (
@@ -243,68 +266,87 @@ function PromotionalSlide({
   const external = Boolean(banner?.ctaUrl && /^https?:\/\//i.test(banner.ctaUrl))
 
   return (
-    <div className="relative z-10 grid gap-8 p-6 sm:grid-cols-[1.2fr_auto] sm:items-center sm:gap-10 sm:p-9 lg:p-11">
-      <div className="space-y-5">
-        <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/15 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-white/90 uppercase backdrop-blur-sm">
-          <Sparkles className="size-3.5 text-accent" aria-hidden="true" />
-          {eyebrow}
-        </p>
+    <div className="relative min-h-[16rem] sm:min-h-[18rem]">
+      {imageSrc ? (
+        <>
+          {/* Full-bleed promotional hero image with dark gradient scrim for readable copy */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imageSrc}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+            loading="eager"
+            decoding="async"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/25"
+          />
+        </>
+      ) : null}
 
-        <div className="space-y-3">
-          <h2 className="font-display max-w-xl text-3xl font-extrabold tracking-tight text-balance text-white sm:text-4xl lg:text-5xl">
-            {title}
-          </h2>
-          {subtitle ? (
-            <p className="max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">{subtitle}</p>
-          ) : null}
+      <div
+        className={cn(
+          'relative z-10 grid gap-8 p-6 sm:items-center sm:gap-10 sm:p-9 lg:p-11',
+          imageSrc ? 'sm:grid-cols-1' : 'sm:grid-cols-[1.2fr_auto]'
+        )}
+      >
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/20 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-white/95 uppercase backdrop-blur-sm">
+              <Sparkles className="size-3.5 text-accent" aria-hidden="true" />
+              {eyebrow}
+            </p>
+            {imageSrc && banner?.badgeText ? (
+              <span className="inline-flex items-center rounded-full bg-accent px-3 py-1 text-[11px] font-extrabold tracking-wide text-accent-foreground uppercase shadow-sm">
+                {banner.badgeText}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="space-y-3">
+            <h2 className="font-display max-w-xl text-3xl font-extrabold tracking-tight text-balance text-white sm:text-4xl lg:text-5xl">
+              {title}
+            </h2>
+            {subtitle ? (
+              <p className="max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">{subtitle}</p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {external ? (
+              <Button asChild size="lg" variant="accent" className="rounded-full px-7 font-bold">
+                <a href={ctaHref} target="_blank" rel="noopener noreferrer">
+                  {ctaText}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </a>
+              </Button>
+            ) : (
+              <Button asChild size="lg" variant="accent" className="rounded-full px-7 font-bold">
+                <Link href={ctaHref}>
+                  {ctaText}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </Button>
+            )}
+            <p className="text-xs text-white/75 sm:text-sm">{ctaHint}</p>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          {external ? (
-            <Button asChild size="lg" variant="accent" className="rounded-full px-7 font-bold">
-              <a href={ctaHref} target="_blank" rel="noopener noreferrer">
-                {ctaText}
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </a>
-            </Button>
-          ) : (
-            <Button asChild size="lg" variant="accent" className="rounded-full px-7 font-bold">
-              <Link href={ctaHref}>
-                {ctaText}
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          )}
-          <p className="text-xs text-white/75 sm:text-sm">{ctaHint}</p>
-        </div>
-      </div>
-
-      <div className="relative mx-auto flex w-full max-w-[12rem] flex-col items-center justify-center sm:mx-0 sm:max-w-[14rem]">
-        {imageSrc ? (
-          <div className="overflow-hidden rounded-2xl border border-white/20 shadow-elevated">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={imageSrc}
-              alt=""
-              className="aspect-square w-full object-cover"
-              loading="eager"
-              decoding="async"
-            />
+        {!imageSrc ? (
+          <div className="relative mx-auto flex w-full max-w-[12rem] flex-col items-center justify-center sm:mx-0 sm:max-w-[14rem]">
+            <div className="relative flex size-36 flex-col items-center justify-center rounded-full bg-accent text-center shadow-elevated ring-4 ring-white/30 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-700 sm:size-44">
+              <span className="px-3 font-display text-lg leading-tight font-black tracking-tight text-accent-foreground uppercase sm:text-xl">
+                {badgeText}
+              </span>
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 -right-1 size-4 rounded-full bg-white/90 shadow"
+              />
+            </div>
+            <p className="mt-3 text-center text-xs font-medium text-white/80">{limited}</p>
           </div>
-        ) : (
-          <div className="relative flex size-36 flex-col items-center justify-center rounded-full bg-accent text-center shadow-elevated ring-4 ring-white/30 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-700 sm:size-44">
-            <span className="px-3 font-display text-lg leading-tight font-black tracking-tight text-accent-foreground uppercase sm:text-xl">
-              {badgeText}
-            </span>
-            <span
-              aria-hidden="true"
-              className="absolute -top-1 -right-1 size-4 rounded-full bg-white/90 shadow"
-            />
-          </div>
-        )}
-        {!imageSrc && (
-          <p className="mt-3 text-center text-xs font-medium text-white/80">{limited}</p>
-        )}
+        ) : null}
       </div>
     </div>
   )
