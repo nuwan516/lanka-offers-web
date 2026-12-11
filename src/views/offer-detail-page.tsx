@@ -640,6 +640,15 @@ function LocationSection({
   }
 
   if (merchantPlace) {
+    const outletChips =
+      offer.location_scope === 'MULTIPLE_BRANCHES' || offer.location_scope === 'SELECTED_OUTLETS'
+        ? merchantPlace
+            .split(/(?:\r?\n|,\s*|•|;)+/)
+            .map((s) => s.trim())
+            .filter((s) => s.length > 1)
+        : []
+    const showAsChips = outletChips.length >= 2 && outletChips.every((s) => s.length <= 60)
+
     return (
       <section className="rounded-2xl border bg-card p-4 shadow-sm">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -649,13 +658,27 @@ function LocationSection({
           </h2>
           {offer.location_scope && <LocationScopeBadge scope={offer.location_scope} />}
         </div>
-        <div className="rounded-xl bg-muted/40 p-3 text-sm leading-relaxed text-foreground">
-          <p className="font-medium whitespace-pre-line">{merchantPlace}</p>
-        </div>
+        {showAsChips ? (
+          <ul className="flex flex-wrap gap-2">
+            {outletChips.map((outlet, i) => (
+              <li
+                key={`${outlet}-${i}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 px-3 py-1.5 text-xs font-medium text-foreground sm:text-sm"
+              >
+                <MapPin className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+                {outlet}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="rounded-xl bg-muted/40 p-3 text-sm leading-relaxed text-foreground">
+            <p className="font-medium whitespace-pre-line">{merchantPlace}</p>
+          </div>
+        )}
         <PhoneList phones={phones} />
         <Button variant="outline" size="sm" asChild className="mt-3">
           <a
-            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(merchant + ' ' + merchantPlace + ' Sri Lanka')}`}
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(merchant + ' ' + (showAsChips ? outletChips[0] : merchantPlace) + ' Sri Lanka')}`}
             target="_blank"
             rel="noopener noreferrer"
             className="gap-1.5"
