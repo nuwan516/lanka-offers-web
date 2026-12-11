@@ -154,8 +154,8 @@ export type BannerPlacement =
   | 'offers-list'
   | 'offer-detail'
 
-export type BannerType = 'PROMOTIONAL' | 'FEATURED_OFFERS'
-export type FeaturedMode = 'MANUAL' | 'HIGHEST_DISCOUNT' | 'RECENTLY_PUBLISHED'
+export type BannerType = 'PROMOTIONAL' | 'FEATURED_OFFERS' | 'MIXED'
+export type FeaturedMode = 'MANUAL' | 'HIGHEST_DISCOUNT' | 'RECENTLY_PUBLISHED' | 'NEARBY'
 
 /** Compact offer on FEATURED_OFFERS banners (snake_case matches public offers). */
 export interface BannerFeaturedOffer {
@@ -192,6 +192,8 @@ export interface PublicBanner {
   badgeText?: string | null
   featuredMode?: FeaturedMode | null
   featuredLimit?: number
+  backgroundColor?: string | null
+  textColor?: string | null
   offers?: BannerFeaturedOffer[]
   activeFrom?: string | null
   activeTo?: string | null
