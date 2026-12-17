@@ -352,7 +352,7 @@ function PromotionalSlide({
       >
         <div className="space-y-4 sm:space-y-5">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-white/95 uppercase backdrop-blur-sm">
+            <p className="glass inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-white/95 uppercase">
               <Sparkles className="size-3.5 text-accent" aria-hidden="true" />
               {eyebrow}
             </p>
@@ -467,7 +467,7 @@ function FeaturedOfferSlide({
       )}
     >
       <div className="space-y-4 sm:space-y-5">
-        <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-white/95 uppercase backdrop-blur-sm">
+        <p className="glass inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-white/95 uppercase">
           <Sparkles className="size-3.5 text-accent" aria-hidden="true" />
           {slide.banner.title || t('home.hero.eyebrow')}
         </p>

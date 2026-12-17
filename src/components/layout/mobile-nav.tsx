@@ -33,17 +33,19 @@ export function MobileNav() {
               href={item.href}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'relative flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold transition-colors',
+                'relative flex flex-col items-center gap-0.5 py-2 text-[10px] font-semibold transition-colors',
                 isActive ? 'text-primary' : 'text-muted-foreground'
               )}
             >
-              {isActive ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-0 h-0.5 w-8 rounded-full bg-primary"
-                />
-              ) : null}
-              <item.icon className={cn('size-5', isActive && 'stroke-[2.35]')} />
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'flex size-8 items-center justify-center rounded-full transition-all duration-200',
+                  isActive ? 'bg-primary-soft' : 'bg-transparent'
+                )}
+              >
+                <item.icon className={cn('size-5', isActive && 'stroke-[2.35]')} />
+              </span>
               {item.label}
             </Link>
           )

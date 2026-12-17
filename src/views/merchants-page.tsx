@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Search, ChevronRight, Store, X } from 'lucide-react'
+import { Search, ChevronRight, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { Input } from '@/components/ui/input'
@@ -114,9 +114,10 @@ function MerchantAvatar({ merchant }: { merchant: Merchant }) {
   const [broken, setBroken] = useState(false)
 
   if (!src || broken) {
+    const initial = (merchant.name || '?').trim().charAt(0).toUpperCase()
     return (
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        <Store className="size-5" />
+      <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary-strong font-display text-lg font-extrabold text-primary-foreground shadow-sm">
+        {initial}
       </div>
     )
   }
@@ -126,7 +127,7 @@ function MerchantAvatar({ merchant }: { merchant: Merchant }) {
     <img
       src={src}
       alt=""
-      className="size-10 shrink-0 rounded-lg object-cover bg-muted"
+      className="size-12 shrink-0 rounded-xl bg-muted object-cover ring-1 ring-border/80"
       onError={() => setBroken(true)}
     />
   )
@@ -145,7 +146,11 @@ function MerchantCard({
 
   return (
     <Link href={`/merchants/${encodeURIComponent(slug)}`}>
-      <Card className="group flex h-full flex-col justify-between p-4 transition-all duration-200 hover:border-primary/40 hover:shadow-md">
+      <Card className="group relative flex h-full flex-col justify-between overflow-hidden p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-elevated">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-primary via-[#ea580c] to-accent opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+        />
         <div className="flex items-start gap-3">
           <MerchantAvatar merchant={merchant} />
           <div className="min-w-0 flex-1">
@@ -158,12 +163,12 @@ function MerchantCard({
               </Badge>
             )}
           </div>
-          <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primary" />
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs text-muted-foreground">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 text-xs text-muted-foreground">
           {merchant.offer_count != null && (
-            <span className="font-medium text-foreground">
+            <span className="font-semibold text-foreground">
               {t('merchants.activeOffers', { count: merchant.offer_count ?? 0 })}
             </span>
           )}
@@ -178,7 +183,9 @@ function MerchantCard({
                 />
               ))}
               {bankCodes.length > 4 ? (
-                <span className="text-[11px]">+{bankCodes.length - 4}</span>
+                <span className="rounded-full border border-border/80 bg-muted/50 px-1.5 py-0.5 text-[11px] font-semibold">
+                  +{bankCodes.length - 4}
+                </span>
               ) : null}
             </span>
           ) : null}

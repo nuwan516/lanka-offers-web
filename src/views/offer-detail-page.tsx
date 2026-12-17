@@ -182,6 +182,10 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
             priority
             className="rounded-none aspect-[16/9] sm:aspect-[21/9]"
           />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/25 to-transparent"
+          />
           <div className="absolute top-4 right-4">
             <DiscountLabel offer={offer} size="lg" variant="badge" />
           </div>
@@ -197,7 +201,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
             <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{title}</p>
           </div>
           {discount ? (
-            <DiscountLabel offer={offer} size="lg" variant="text" />
+            <DiscountLabel offer={offer} size="lg" variant="text" className="text-gradient-brand" />
           ) : null}
           {(offer.valid_from || offer.valid_to || offer.recurrence?.days?.length || offer.recurrence?.description) && (
             <div className="space-y-1 text-sm text-muted-foreground">

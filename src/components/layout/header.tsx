@@ -50,7 +50,7 @@ export function Header() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('search.placeholder')}
-          className="h-10 rounded-full border-border/80 bg-card pl-10 shadow-sm"
+          className="h-10 rounded-full border-border/80 bg-card pl-10 shadow-sm transition-shadow focus-visible:ring-2 focus-visible:ring-ring/30"
           aria-label={t('search.placeholder')}
         />
       </div>
@@ -79,26 +79,20 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 rounded-full border border-border/60 bg-muted/50 p-1 lg:flex" aria-label="Primary">
           {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
               className={cn(
-                'relative rounded-full px-3.5 py-2 text-sm font-semibold transition-colors',
+                'relative rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all duration-200',
                 isActive(item.href)
-                  ? 'text-primary'
-                  : 'text-foreground/75 hover:bg-primary-soft hover:text-primary'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-foreground/75 hover:bg-card hover:text-primary'
               )}
             >
               {item.label}
-              {isActive(item.href) ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-primary"
-                />
-              ) : null}
             </Link>
           ))}
         </nav>
