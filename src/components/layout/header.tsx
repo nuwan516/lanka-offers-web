@@ -25,6 +25,7 @@ export function Header() {
     { href: '/explore', label: t('nav.explore') },
     { href: '/nearby', label: t('nav.nearby') },
     { href: '/merchants', label: t('nav.merchants') },
+    { href: '/about', label: t('nav.about') },
   ]
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
@@ -49,7 +50,7 @@ export function Header() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('search.placeholder')}
-          className="h-10 rounded-full border-border/80 bg-card pl-10 shadow-sm"
+          className="h-10 rounded-full border-border/80 bg-card pl-10 shadow-sm transition-shadow focus-visible:ring-2 focus-visible:ring-ring/30"
           aria-label={t('search.placeholder')}
         />
       </div>
@@ -64,7 +65,7 @@ export function Header() {
       >
         {t('nav.skip')}
       </a>
-      <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center gap-3 px-4 sm:gap-4">
+      <div className="mx-auto flex h-[4.25rem] max-w-[1440px] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label={t('app.name')}>
           <BrandLogo size={34} className="transition-transform group-hover:scale-105" />
           <span className="leading-tight">
@@ -78,26 +79,20 @@ export function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-1 rounded-full border border-border/60 bg-muted/50 p-1 lg:flex" aria-label="Primary">
           {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
               className={cn(
-                'relative rounded-full px-3.5 py-2 text-sm font-semibold transition-colors',
+                'relative rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all duration-200',
                 isActive(item.href)
-                  ? 'text-primary'
-                  : 'text-foreground/75 hover:bg-primary-soft hover:text-primary'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-foreground/75 hover:bg-card hover:text-primary'
               )}
             >
               {item.label}
-              {isActive(item.href) ? (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-primary"
-                />
-              ) : null}
             </Link>
           ))}
         </nav>
@@ -134,7 +129,7 @@ export function Header() {
 
       {menuOpen && (
         <div className="border-t border-border/70 md:hidden">
-          <div className="mx-auto max-w-6xl space-y-3 px-4 py-3">
+          <div className="mx-auto max-w-[1440px] space-y-3 px-4 py-3 sm:px-6">
             {searchForm}
             <nav className="flex flex-col gap-1" aria-label="Mobile">
               {[...navItems, { href: '/saved', label: t('nav.saved') }].map((item) => (

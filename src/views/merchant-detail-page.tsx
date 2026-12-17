@@ -67,7 +67,7 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
     null
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
       <Button variant="ghost" size="sm" asChild className="mb-4">
         <Link href="/merchants">
           <ArrowLeft className="size-4" />

@@ -7,7 +7,7 @@ export function PrivacyPage() {
   const { t } = useI18n()
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8 px-4 py-10">
+    <div className="mx-auto max-w-4xl space-y-8 px-4 py-10 sm:px-6">
       <header className="space-y-2">
         <p className="text-sm font-medium text-muted-foreground">
           <Link href="/" className="hover:text-foreground">

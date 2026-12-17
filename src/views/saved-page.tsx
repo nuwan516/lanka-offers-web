@@ -50,7 +50,7 @@ export function SavedPage() {
   }, [idsKey, nonce])
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 motion-safe:animate-in motion-safe:fade-in lg:py-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-6 motion-safe:animate-in motion-safe:fade-in sm:px-6 lg:px-8 lg:py-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('saved.title')}</h1>
