@@ -5,7 +5,7 @@ import { buildPageMetadata } from '@/lib/seo'
 export const metadata: Metadata = buildPageMetadata({
   title: 'About Us',
   description:
-    'Lanka Offers brings active credit and debit card offers from Sri Lankan banks into one place, with honest discounts, verified locations and links to the official bank source.',
+    'Learn how Lanka Offers brings verified Sri Lankan credit and debit card offers together in one fast, privacy-first platform.',
   path: '/about',
 })
 

@@ -14,12 +14,55 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging()
 
+function normalizeTargetPath(raw) {
+  if (!raw || typeof raw !== 'string') return '/'
+  const trimmed = raw.trim()
+  if (!trimmed) return '/'
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed
+  const offerMatch = trimmed.match(/^\/offers?\/([^/?#]+)/i)
+  if (offerMatch) return `/offers/${offerMatch[1]}`
+  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
+}
+
 messaging.onBackgroundMessage((payload) => {
   const title = payload.notification?.title || 'Lanka Offers'
+  const image = payload.notification?.image || payload.data?.imageUrl || undefined
+  const deepLink = normalizeTargetPath(payload.data?.deepLink || payload.fcmOptions?.link || '/')
   const options = {
     body: payload.notification?.body || '',
     icon: '/logo.svg',
-    data: payload.data || {},
+    badge: '/logo.svg',
+    ...(image ? { image } : {}),
+    data: {
+      ...(payload.data || {}),
+      deepLink,
+    },
   }
   self.registration.showNotification(title, options)
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const targetPath = normalizeTargetPath(event.notification?.data?.deepLink || '/')
+  const targetUrl = targetPath.startsWith('http')
+    ? targetPath
+    : new URL(targetPath, self.location.origin).href
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (const client of windowClients) {
+        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+          client.focus()
+          if ('navigate' in client) {
+            return client.navigate(targetUrl)
+          }
+          return client
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl)
+      }
+      return undefined
+    })
+  )
 })

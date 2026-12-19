@@ -66,6 +66,7 @@ export function DiscoveryCard({
     >
       <div className="relative overflow-hidden">
         <div className="transition-transform duration-500 ease-out group-hover:scale-[1.04]">{media}</div>
+        <div aria-hidden="true" className="media-shine" />
         {badge}
         {mediaFooter}
         {onToggleSave ? (

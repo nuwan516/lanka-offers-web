@@ -89,6 +89,7 @@ export function useNotifications() {
           id: n.id,
           title: n.title,
           body: n.body,
+          imageUrl: n.imageUrl,
           deepLink: n.deepLink,
           sentAt: n.sentAt,
         }))
