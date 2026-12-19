@@ -4,18 +4,25 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Lanka Offers design tokens
-  - Neutral warm-grey surfaces, one deep-teal brand colour.
-  - `warning` is reserved for expiry; `success` for verified facts.
-  - Bank brand colours are never used for chrome, only for identification chips.
+  Lanka Offers design system
+  - Brand crimson (#C8102E) + gold (#F5C518) — Sri Lankan energy without kitsch
+  - Clean white surfaces, soft warm page wash
+  - Accent gold for discount badges and primary CTAs
+  - Warning reserved for expiry; success for verified location facts
+
+  Two crimson roles, so both themes stay readable:
+  - primary / primary-strong: text and icon accents (links, prices, active states)
+  - primary-fill: solid fills (buttons, selected chips, pins) with their own
+    foreground, so a filled button never reuses the lighter text tint
 */
 
 @theme inline {
-  --font-sans: var(--font-inter), var(--font-sinhala), var(--font-tamil), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --radius-sm: calc(var(--radius) - 2px);
+  --font-sans: var(--font-plus-jakarta), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
   --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -26,12 +33,17 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-fill: var(--primary-fill);
+  --color-primary-fill-hover: var(--primary-fill-hover);
+  --color-primary-fill-foreground: var(--primary-fill-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-warning: var(--warning);
@@ -41,63 +53,84 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --shadow-card: var(--shadow-card);
+  --shadow-elevated: var(--shadow-elevated);
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(0.985 0.003 95);
-  --surface: oklch(0.965 0.005 95);
-  --foreground: oklch(0.21 0.015 200);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.015 200);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.015 200);
-  --primary: oklch(0.42 0.085 190);
-  --primary-foreground: oklch(0.99 0.003 95);
-  --primary-soft: oklch(0.95 0.025 190);
-  --secondary: oklch(0.955 0.006 95);
-  --secondary-foreground: oklch(0.28 0.02 200);
-  --muted: oklch(0.955 0.006 95);
-  --muted-foreground: oklch(0.47 0.015 200);
-  --accent: oklch(0.945 0.012 190);
-  --accent-foreground: oklch(0.28 0.04 190);
-  --destructive: oklch(0.52 0.19 27);
-  --destructive-foreground: oklch(0.99 0 0);
-  --warning: oklch(0.5 0.12 65);
-  --warning-soft: oklch(0.96 0.04 85);
-  --success: oklch(0.45 0.1 155);
-  --success-soft: oklch(0.955 0.035 155);
-  --border: oklch(0.9 0.008 95);
-  --input: oklch(0.86 0.01 95);
-  --ring: oklch(0.55 0.1 190);
+  color-scheme: light;
+  --radius: 1rem;
+  --background: #fffaf7;
+  --surface: #fff3ec;
+  --foreground: #1a1210;
+  --card: #ffffff;
+  --card-foreground: #1a1210;
+  --popover: #ffffff;
+  --popover-foreground: #1a1210;
+  --primary: #c8102e;
+  --primary-strong: #9f0c24;
+  --primary-foreground: #ffffff;
+  --primary-soft: #ffe4e8;
+  --primary-fill: #c8102e;
+  --primary-fill-hover: #9f0c24;
+  --primary-fill-foreground: #ffffff;
+  --secondary: #fff1e6;
+  --secondary-foreground: #3b2520;
+  --muted: #f7efe8;
+  --muted-foreground: #6b5b55;
+  --accent: #f5c518;
+  --accent-foreground: #3b1d0f;
+  --accent-soft: #fff4c2;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --border: #eddcd2;
+  --input: #e2cfc4;
+  --ring: #c8102e;
+  --shadow-card: 0 1px 2px rgb(155 28 40 / 5%), 0 10px 28px rgb(40 20 16 / 7%);
+  --shadow-elevated: 0 8px 30px rgb(155 28 40 / 14%);
 }
 
 .dark {
-  --background: oklch(0.17 0.01 200);
-  --surface: oklch(0.2 0.012 200);
-  --foreground: oklch(0.95 0.005 95);
-  --card: oklch(0.22 0.012 200);
-  --card-foreground: oklch(0.95 0.005 95);
-  --popover: oklch(0.24 0.012 200);
-  --popover-foreground: oklch(0.95 0.005 95);
-  --primary: oklch(0.74 0.1 185);
-  --primary-foreground: oklch(0.18 0.02 200);
-  --primary-soft: oklch(0.28 0.04 190);
-  --secondary: oklch(0.27 0.012 200);
-  --secondary-foreground: oklch(0.95 0.005 95);
-  --muted: oklch(0.27 0.012 200);
-  --muted-foreground: oklch(0.72 0.012 200);
-  --accent: oklch(0.3 0.025 190);
-  --accent-foreground: oklch(0.95 0.005 95);
-  --destructive: oklch(0.7 0.17 22);
-  --destructive-foreground: oklch(0.15 0 0);
-  --warning: oklch(0.82 0.12 85);
-  --warning-soft: oklch(0.3 0.05 75);
-  --success: oklch(0.78 0.12 155);
-  --success-soft: oklch(0.28 0.05 155);
-  --border: oklch(1 0 0 / 11%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.65 0.1 185);
+  /* Warm layered night palette: each surface one step lighter than the one behind it,
+     so cards, popovers and inputs separate without harsh outlines. */
+  color-scheme: dark;
+  --radius: 1rem;
+  --background: #0f0c0d;
+  --surface: #171213;
+  --foreground: #f6eeea;
+  --card: #1a1516;
+  --card-foreground: #f6eeea;
+  --popover: #211a1b;
+  --popover-foreground: #f6eeea;
+  --primary: #ff6b7e;
+  --primary-strong: #ff8494;
+  --primary-foreground: #1a0508;
+  --primary-soft: #2e161b;
+  --primary-fill: #d8183a;
+  --primary-fill-hover: #ef2b4c;
+  --primary-fill-foreground: #ffffff;
+  --secondary: #251d1e;
+  --secondary-foreground: #f6eeea;
+  --muted: #231c1d;
+  --muted-foreground: #c4b5af;
+  --accent: #f6c915;
+  --accent-foreground: #1a1103;
+  --accent-soft: #2a2108;
+  --destructive: #f87171;
+  --destructive-foreground: #120607;
+  --warning: #fbbf24;
+  --warning-soft: #2a1d07;
+  --success: #4ade80;
+  --success-soft: #0a1f16;
+  --border: rgb(246 238 234 / 10%);
+  --input: rgb(246 238 234 / 15%);
+  --ring: #ff6b7e;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 50%), 0 12px 32px rgb(0 0 0 / 38%);
+  --shadow-elevated: 0 18px 44px rgb(0 0 0 / 58%);
 }
 
 @layer base {
@@ -107,9 +140,19 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-sans);
-    font-feature-settings: "tnum" 0;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgb(200 16 46 / 10%), transparent 55%),
+      radial-gradient(ellipse 50% 40% at 100% 0%, rgb(245 197 24 / 12%), transparent 45%);
   }
-  /* Sinhala and Tamil glyphs have tall ascenders/descenders: give them room. */
+  .dark body {
+    background-image:
+      radial-gradient(ellipse 70% 42% at 50% -12%, rgb(216 24 58 / 18%), transparent 62%),
+      radial-gradient(ellipse 42% 30% at 100% 0%, rgb(247 201 21 / 7%), transparent 52%);
+  }
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--foreground);
+  }
   html[lang="si"] body,
   html[lang="ta"] body {
     line-height: 1.7;
@@ -118,11 +161,300 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-  .leaflet-popup-content a {
-    color: inherit;
+  /* Native date pickers and scrollbars follow the active theme. */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.65;
+    cursor: pointer;
   }
-  .leaflet-container {
-    font-family: var(--font-sans);
+}
+
+@layer components {
+  /* Shared page shell: header, footer and every view use the same gutters. */
+  .container-page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 80rem;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .container-page {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Small uppercase label above a heading. */
+  .eyebrow-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .text-gradient-brand {
+    background-image: linear-gradient(100deg, var(--primary-fill), #e85d04 55%, var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Frosted bars (header, mobile dock) that sit over scrolling content. */
+  .glass-bar {
+    background: color-mix(in srgb, var(--background) 78%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+  }
+
+  /* Hairline card used for panels and filter groups. */
+  .surface-panel {
+    border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+    border-radius: 1.375rem;
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Soft brand banner behind page headers. */
+  .page-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+    background:
+      radial-gradient(ellipse 60% 90% at 88% -10%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 60%),
+      radial-gradient(ellipse 70% 100% at 0% 120%, color-mix(in srgb, var(--primary-fill) 16%, transparent), transparent 62%),
+      var(--card);
+    box-shadow: var(--shadow-card);
+  }
+
+  /*
+   * Stable 0–7 tint for a bank monogram or card. Not an official bank colour.
+   * Light: pastel fill with a dark label. Dark: deep fill with a light label.
+   */
+  .bank-tone-0 { --tone-bg: #ffe4e8; --tone-fg: #9f0c24; }
+  .bank-tone-1 { --tone-bg: #fff1cc; --tone-fg: #8a5a00; }
+  .bank-tone-2 { --tone-bg: #d9f5e5; --tone-fg: #0f6b45; }
+  .bank-tone-3 { --tone-bg: #dbeefe; --tone-fg: #0b5a9e; }
+  .bank-tone-4 { --tone-bg: #ece4ff; --tone-fg: #5b2bb8; }
+  .bank-tone-5 { --tone-bg: #d7f3f3; --tone-fg: #0f6b6b; }
+  .bank-tone-6 { --tone-bg: #ffe8d9; --tone-fg: #a4460a; }
+  .bank-tone-7 { --tone-bg: #e9eef4; --tone-fg: #3b4a5a; }
+  .dark .bank-tone-0 { --tone-bg: #2e161b; --tone-fg: #ff9aa8; }
+  .dark .bank-tone-1 { --tone-bg: #2a2108; --tone-fg: #f6c915; }
+  .dark .bank-tone-2 { --tone-bg: #0f2a20; --tone-fg: #6ee7b7; }
+  .dark .bank-tone-3 { --tone-bg: #102436; --tone-fg: #7cc4ff; }
+  .dark .bank-tone-4 { --tone-bg: #1e1630; --tone-fg: #c4b5fd; }
+  .dark .bank-tone-5 { --tone-bg: #0e2626; --tone-fg: #5eead4; }
+  .dark .bank-tone-6 { --tone-bg: #2a1a0e; --tone-fg: #fdba74; }
+  .dark .bank-tone-7 { --tone-bg: #1b2129; --tone-fg: #cbd5e1; }
+  .bank-tone {
+    background: var(--tone-bg);
+    color: var(--tone-fg);
+  }
+  /* Card with the tone colour washing in from the bottom corner. */
+  .bank-tint {
+    background-image: linear-gradient(
+      155deg,
+      transparent 55%,
+      color-mix(in srgb, var(--tone-bg) 75%, transparent)
+    );
+  }
+
+  /* Sheen that sweeps across card media on hover (parent needs .group). */
+  .media-shine {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .media-shine::after {
+    content: '';
+    position: absolute;
+    inset: -20% -60%;
+    background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.28) 50%, transparent 58%);
+    transform: translateX(-100%);
+  }
+  .group:hover .media-shine::after {
+    transform: translateX(100%);
+    transition: transform 0.9s ease;
+  }
+}
+
+@layer utilities {
+  .shadow-card {
+    box-shadow: var(--shadow-card);
+  }
+  .shadow-elevated {
+    box-shadow: var(--shadow-elevated);
+  }
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/*
+ * Leaflet ships an unlayered stylesheet, and unlayered CSS beats anything inside a
+ * cascade layer. These overrides therefore sit outside the layers and are scoped to
+ * the map container, so they win on specificity in both themes.
+ */
+.offer-map.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--surface);
+}
+/* OSM standard tiles are light. Invert them for dark mode rather than adding a second tile host. */
+.dark .offer-map .leaflet-tile {
+  filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(0.92) saturate(0.6);
+}
+.offer-map .leaflet-bar {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-card);
+}
+.offer-map .leaflet-bar a,
+.offer-map .leaflet-bar a:hover,
+.offer-map .leaflet-bar a:focus {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+.offer-map .leaflet-bar a:hover {
+  background: var(--muted);
+}
+.offer-map.leaflet-container .leaflet-control-attribution {
+  padding: 2px 6px;
+  border: 0;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  color: var(--muted-foreground);
+  text-shadow: none;
+}
+.offer-map .leaflet-control-attribution a,
+.offer-map .leaflet-control-attribution a:hover,
+.offer-map .leaflet-control-attribution a:focus {
+  color: var(--primary);
+}
+.offer-map .leaflet-popup-content-wrapper,
+.offer-map .leaflet-popup-tip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+}
+.offer-map .leaflet-popup-content-wrapper {
+  border-radius: 0.875rem;
+  box-shadow: var(--shadow-elevated);
+}
+.offer-map .leaflet-popup-content {
+  margin: 12px 14px;
+}
+.offer-map .leaflet-popup-content a {
+  color: inherit;
+}
+.offer-map.leaflet-container a.leaflet-popup-close-button,
+.offer-map.leaflet-container a.leaflet-popup-close-button:hover,
+.offer-map.leaflet-container a.leaflet-popup-close-button:focus {
+  color: var(--muted-foreground);
+}
+.offer-map .offer-pin-wrap,
+.offer-map .user-pin-wrap {
+  background: transparent;
+  border: none;
+}
+.offer-map .offer-pin,
+.offer-map .user-pin {
+  display: block;
+  border-radius: 999px;
+}
+.offer-map .offer-pin {
+  width: 16px;
+  height: 16px;
+  margin: 6px;
+  background: var(--primary-fill);
+  border: 3px solid var(--card);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+  transition: transform 160ms ease;
+}
+.offer-map .offer-pin.is-selected {
+  transform: scale(1.35);
+  background: var(--accent);
+  border-color: var(--foreground);
+}
+.offer-map .user-pin {
+  width: 14px;
+  height: 14px;
+  background: #2563eb;
+  border: 3px solid var(--card);
+  box-shadow: 0 0 0 6px rgb(37 99 235 / 0.28);
+}
+.offer-map .offer-popup {
+  min-width: 11rem;
+  max-width: 15rem;
+}
+.offer-map .offer-popup-title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.offer-map .offer-popup-discount {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.offer-map .offer-popup-meta {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+}
+.offer-map .offer-popup-link {
+  display: block;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: var(--primary-fill);
+  color: var(--primary-fill-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+/* Calmer loading state than solid brand-yellow blocks. Lives in the components
+   layer so utility classes on a skeleton (e.g. rounded-none) still win. */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@layer components {
+  [data-slot="skeleton"] {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  }
+  [data-slot="skeleton"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--foreground) 6%, transparent), transparent);
+    animation: shimmer 1.6s infinite;
   }
 }
 

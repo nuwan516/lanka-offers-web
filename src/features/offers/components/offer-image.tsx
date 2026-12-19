@@ -1,8 +1,9 @@
 'use client'
 
-import { ImageOff } from 'lucide-react'
+import { ImageOff, Percent } from 'lucide-react'
 import { useState } from 'react'
 import { API_BASE_URL } from '@/services/api/client'
+import { resolveImageUrl } from '@/lib/image-url'
 import { cn } from '@/lib/utils'
 
 interface OfferImageProps {
@@ -12,25 +13,19 @@ interface OfferImageProps {
   priority?: boolean
 }
 
-function resolveImageUrl(value?: string | null): string | null {
-  if (!value) return null
-  try {
-    const resolved = new URL(value, `${API_BASE_URL.replace(/\/$/, '')}/`)
-    return resolved.protocol === 'http:' || resolved.protocol === 'https:' ? resolved.toString() : null
-  } catch {
-    return null
-  }
-}
-
 export function OfferImage({ imageUrl, alt, className, priority = false }: OfferImageProps) {
   const [failed, setFailed] = useState(false)
-  const src = failed ? null : resolveImageUrl(imageUrl)
+  const src = failed ? null : resolveImageUrl(imageUrl, API_BASE_URL)
 
   return (
-    <div className={cn('relative aspect-[16/9] overflow-hidden rounded-md bg-muted', className)}>
+    <div
+      className={cn(
+        'relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-primary-soft via-muted to-accent-soft',
+        className
+      )}
+    >
       {src ? (
         // Native image is intentional: approved assets can be served by the separately deployed public API.
-        // Dimensions/aspect ratio are reserved by the wrapper to prevent layout shift.
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src}
@@ -41,8 +36,15 @@ export function OfferImage({ imageUrl, alt, className, priority = false }: Offer
           onError={() => setFailed(true)}
         />
       ) : (
-        <div role="img" aria-label={`${alt} image unavailable`} className="flex h-full items-center justify-center text-muted-foreground">
-          <ImageOff className="size-7" aria-hidden="true" />
+        <div
+          role="img"
+          aria-label={`${alt} image unavailable`}
+          className="flex h-full flex-col items-center justify-center gap-2 text-primary/50"
+        >
+          <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-card/70 shadow-sm backdrop-blur-sm">
+            <Percent className="size-6" aria-hidden="true" />
+          </span>
+          <ImageOff className="size-4 opacity-50" aria-hidden="true" />
         </div>
       )}
     </div>

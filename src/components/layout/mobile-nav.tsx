@@ -19,28 +19,39 @@ export function MobileNav() {
   ]
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t bg-background md:hidden">
-      <div className="grid grid-cols-4">
-        {items.map((item) => {
-          const currentPath = pathname || ''
-          const isActive =
-            item.href === '/'
-              ? currentPath === '/'
-              : currentPath === item.href || currentPath.startsWith(`${item.href}/`)
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                'flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium transition-colors',
-                isActive ? 'text-foreground' : 'text-muted-foreground'
-              )}
-            >
-              <item.icon className="size-5" />
-              {item.label}
-            </Link>
-          )
-        })}
+    // `nav.fixed` is also used by the e2e suite to find the bottom navigation.
+    <nav className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">
+      <div className="container-page pb-2">
+        <div className="glass-bar grid grid-cols-4 gap-1 rounded-full border border-border/70 p-1.5 shadow-elevated">
+          {items.map((item) => {
+            const currentPath = pathname || ''
+            const isActive =
+              item.href === '/'
+                ? currentPath === '/'
+                : currentPath === item.href || currentPath.startsWith(`${item.href}/`)
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'flex min-w-0 flex-col items-center gap-1 rounded-full px-1 py-1.5 text-[10px] font-semibold transition-colors',
+                  isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <span
+                  className={cn(
+                    'flex size-9 items-center justify-center rounded-full transition-all duration-200',
+                    isActive ? 'bg-primary-fill text-primary-fill-foreground shadow-sm' : 'bg-transparent'
+                  )}
+                >
+                  <item.icon className={cn('size-5', isActive && 'stroke-[2.35]')} aria-hidden="true" />
+                </span>
+                <span className="max-w-full truncate">{item.label}</span>
+              </Link>
+            )
+          })}
+        </div>
       </div>
     </nav>
   )

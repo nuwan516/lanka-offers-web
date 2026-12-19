@@ -1,21 +1,28 @@
 'use client'
 
 import { useI18n } from '@/i18n'
-import { getDiscountPresentation } from '@/lib/offers'
+import { formatDiscount, getDiscountPresentation } from '@/lib/offers'
 import { cn } from '@/lib/utils'
 import type { Offer } from '@/types'
 
 interface DiscountLabelProps {
   offer: Offer
-  size?: 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg'
   className?: string
+  /** Pill on card media, circular seal on detail, or text-only. */
+  variant?: 'ribbon' | 'badge' | 'text'
 }
 
 /**
  * Renders the discount exactly as the source states it: "Up to 30% off" only
- * when the bank's own wording says "up to", otherwise "30% off".
+ * when the bank's own wording / API qualifier says "up to", otherwise "30% off".
  */
-export function DiscountLabel({ offer, size = 'md', className }: DiscountLabelProps) {
+export function DiscountLabel({
+  offer,
+  size = 'md',
+  className,
+  variant = 'ribbon',
+}: DiscountLabelProps) {
   const { t } = useI18n()
   const discount = getDiscountPresentation(offer)
   if (!discount) return null
@@ -23,16 +30,53 @@ export function DiscountLabel({ offer, size = 'md', className }: DiscountLabelPr
   const text = t(discount.isUpTo ? 'offer.discountUpTo' : 'offer.discountFixed', {
     value: discount.value,
   })
+  const compact = formatDiscount(offer.discount_percentage)
+  const shortLabel = discount.isUpTo
+    ? t('offer.discountBadgeUpTo', { value: compact ?? discount.value })
+    : t('offer.discountBadge', { value: compact ?? discount.value })
 
+  if (variant === 'text') {
+    return (
+      <p
+        className={cn(
+          'font-display font-extrabold tracking-tight text-primary',
+          size === 'lg' ? 'text-3xl sm:text-4xl' : 'text-xl',
+          className
+        )}
+      >
+        {text}
+      </p>
+    )
+  }
+
+  if (variant === 'badge') {
+    return (
+      <span
+        className={cn(
+          'inline-flex aspect-square flex-col items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#eab308] text-center font-black tracking-tight text-accent-foreground shadow-elevated ring-4 ring-white/90 dark:ring-background',
+          size === 'lg' ? 'size-[5.5rem] text-xs leading-tight sm:size-24 sm:text-sm' : 'size-14 text-[10px] leading-tight',
+          className
+        )}
+        title={text}
+      >
+        <span className="max-w-[4.2rem] px-1 uppercase">{shortLabel}</span>
+      </span>
+    )
+  }
+
+  // Card pill. It spells the discount out in words, in the bank's own
+  // qualifier, so a card never reduces "Up to 35% off" to a bare "35% OFF".
   return (
-    <p
+    <span
       className={cn(
-        'font-semibold tracking-tight text-primary',
-        size === 'lg' ? 'text-3xl' : 'text-xl',
+        'pointer-events-none absolute top-3 left-3 z-10 inline-flex max-w-[calc(100%-3.25rem)] items-center rounded-full bg-primary-fill px-3 py-1 font-display text-xs font-extrabold tracking-tight text-primary-fill-foreground shadow-md',
+        size === 'lg' && 'px-4 py-1.5 text-sm',
+        size === 'sm' && 'px-2.5 py-0.5 text-[11px]',
         className
       )}
+      title={text}
     >
       {text}
-    </p>
+    </span>
   )
 }

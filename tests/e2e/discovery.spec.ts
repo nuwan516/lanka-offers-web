@@ -46,6 +46,14 @@ test.describe('Navigation', () => {
     await expect(page).toHaveURL(/\/nearby$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nearby offers')
   })
+
+  test('a bank card on Home opens that bank\'s own page', async ({ page }) => {
+    await page.goto('/')
+
+    await page.getByRole('region', { name: 'Banks' }).getByRole('link', { name: /Bank of Ceylon/ }).click()
+    await expect(page).toHaveURL(/\/banks\/boc$/)
+    await expect(page.getByRole('heading', { name: 'Oak Ray Colombo City Hotel' })).toBeVisible()
+  })
 })
 
 test.describe('Search', () => {
@@ -74,11 +82,12 @@ test.describe('Search', () => {
 })
 
 test.describe('Explore filters', () => {
-  test('choosing a bank from Home filters the list and shows a removable chip', async ({ page, api }) => {
-    await page.goto('/')
-    await page.getByRole('region', { name: 'Banks' }).getByRole('link', { name: /Bank of Ceylon/ }).click()
+  test('choosing a bank in Explore filters the list and shows a removable chip', async ({ page, api }) => {
+    // Home bank cards open each bank's own landing page; the list filter lives in Explore.
+    await page.goto('/explore')
+    await page.getByRole('listbox', { name: 'Bank' }).getByRole('option', { name: 'Bank of Ceylon' }).click()
 
-    await expect(page).toHaveURL(/\/explore\?bank=boc/)
+    await expect(page).toHaveURL(/\/explore\?bank=boc$/)
     await expect(page.getByRole('heading', { name: 'Oak Ray Colombo City Hotel' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Pizza Hut' })).toHaveCount(0)
     expect(api.requests.some((u) => u.pathname === '/api/offers' && u.searchParams.get('bank') === 'boc')).toBe(true)

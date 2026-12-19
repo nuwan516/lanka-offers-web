@@ -1,13 +1,21 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Noto_Sans_Sinhala, Noto_Sans_Tamil } from 'next/font/google'
+import { Plus_Jakarta_Sans, Noto_Sans_Sinhala, Noto_Sans_Tamil } from 'next/font/google'
 import './globals.css'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { MobileNav } from '@/components/layout/mobile-nav'
+import { EngagementDrawer } from '@/components/engagement/engagement-drawer'
+import { TopBarBanner } from '@/components/engagement/top-bar-banner'
 import { I18nProvider } from '@/i18n'
 import { ThemeProvider } from '@/components/theme-provider'
+import { InlineScript } from '@/components/inline-script'
+import { THEME_INIT_SCRIPT } from '@/lib/theme-init'
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
+const display = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-plus-jakarta',
+  display: 'swap',
+})
 const sinhala = Noto_Sans_Sinhala({
   subsets: ['sinhala'],
   variable: '--font-sinhala',
@@ -16,6 +24,9 @@ const sinhala = Noto_Sans_Sinhala({
 const tamil = Noto_Sans_Tamil({ subsets: ['tamil'], variable: '--font-tamil', display: 'swap' })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, '') || 'https://lanka-offers.me'
+  ),
   title: {
     default: 'Lanka Offers - Sri Lanka Bank Card Offers',
     template: '%s | Lanka Offers',
@@ -27,6 +38,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // Native scrollbars, date pickers and form controls follow the active theme.
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fffaf7' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f0c0d' },
+  ],
 }
 
 export default function RootLayout({
@@ -38,18 +55,21 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${sinhala.variable} ${tamil.variable}`}
+      className={`${display.variable} ${sinhala.variable} ${tamil.variable}`}
     >
       <body className="min-h-svh bg-background font-sans text-foreground antialiased">
+        <InlineScript html={THEME_INIT_SCRIPT} />
         <ThemeProvider>
           <I18nProvider>
             <div className="flex min-h-svh flex-col">
+              <TopBarBanner />
               <Header />
-              <main id="main" className="flex-1 pb-20 md:pb-0">
+              <main id="main" className="flex-1 scroll-mt-16 pb-24 md:pb-0">
                 {children}
               </main>
               <Footer />
               <MobileNav />
+              <EngagementDrawer />
             </div>
           </I18nProvider>
         </ThemeProvider>

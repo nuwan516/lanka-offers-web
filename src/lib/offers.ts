@@ -23,17 +23,20 @@ export interface DiscountPresentation {
 }
 
 /**
- * The API exposes a single discount_percentage with no "up to" flag, so the
- * qualifier is taken from the bank's own wording and never assumed.
+ * Prefer API `discount_qualifier` when present; otherwise infer from bank wording.
+ * Never invent "up to" without evidence.
  */
 export function getDiscountPresentation(offer: Offer): DiscountPresentation | null {
   const value = formatDiscount(offer.discount_percentage)
   if (!value) return null
+  if (offer.discount_qualifier === 'UP_TO') return { value, isUpTo: true }
+  if (offer.discount_qualifier === 'EXACT') return { value, isUpTo: false }
+
   const text = `${offer.title ?? ''} ${offer.description ?? ''}`
   const target = Math.round(parseDiscount(offer.discount_percentage) ?? -1)
-  // "Up to 50%" counts only when the percentage after it is this offer's discount;
-  // "Up to 12 months 0% installments" must not turn a plain discount into "up to".
-  const isUpTo = Array.from(text.matchAll(UP_TO_PERCENT)).some((m) => Math.round(parseFloat(m[1])) === target)
+  const isUpTo = Array.from(text.matchAll(UP_TO_PERCENT)).some(
+    (m) => Math.round(parseFloat(m[1])) === target
+  )
   return { value, isUpTo }
 }
 
@@ -95,17 +98,142 @@ export function hasPhysicalLocations(offer: Offer): boolean {
   if (offer.location_scope === 'ONLINE') return false
   const validGeos = getValidGeoLocations(offer)
   if (validGeos.length > 0) return true
-  if (offer.merchant_location && offer.merchant_location.trim().length > 0) return true
+  if (displayMerchantLocation(offer)) return true
   if (offer.location_scope && PHYSICAL_SCOPES.includes(offer.location_scope)) return true
   return false
 }
 
+function asFiniteNumber(value: unknown): number | undefined {
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  if (typeof value === 'string' && value.trim()) {
+    const n = Number(value)
+    return Number.isFinite(n) ? n : undefined
+  }
+  return undefined
+}
+
+/** Normalize admin geo keys (latitude/formattedAddress) to public lat/address. */
+export function normalizeGeoLocation(loc: NonNullable<Offer['geo_locations']>[number]): NonNullable<Offer['geo_locations']>[number] | null {
+  const lat = asFiniteNumber(loc.lat ?? loc.latitude)
+  const lng = asFiniteNumber(loc.lng ?? loc.longitude)
+  if (lat === undefined || lng === undefined) return null
+  const name = (loc.name || loc.branchName || loc.city || loc.district || '').trim() || undefined
+  const address =
+    (loc.address || loc.formattedAddress || loc.originalAddress || '').trim() || undefined
+  return {
+    ...loc,
+    lat,
+    lng,
+    name,
+    address,
+  }
+}
+
 export function getValidGeoLocations(offer: Offer): NonNullable<Offer['geo_locations']> {
   if (!offer.geo_locations) return []
-  return offer.geo_locations.filter(
-    (loc): loc is NonNullable<typeof loc> =>
-      typeof loc.lat === 'number' && typeof loc.lng === 'number' && !isNaN(loc.lat) && !isNaN(loc.lng)
-  )
+  return offer.geo_locations
+    .map(normalizeGeoLocation)
+    .filter((loc): loc is NonNullable<typeof loc> => loc != null)
+}
+
+/** Long T&C dumps / screenshot filenames sometimes land in merchant_location. */
+export function isPollutedLocationText(value?: string | null): boolean {
+  if (!value) return false
+  const text = value.replace(/\s+/g, ' ').trim()
+  if (!text) return false
+  if (isJunkOfferLabel(text)) return true
+  if (text.length < 100) return false
+  return /terms\s*(and|&)\s*conditions|installment\s+plan|promotional\s+period|card\s+member/i.test(text)
+}
+
+export function displayMerchantLocation(offer: Offer): string | null {
+  if (!offer.merchant_location || isPollutedLocationText(offer.merchant_location)) return null
+  return cleanLocationText(offer.merchant_location) || null
+}
+
+function isMarkedTermChunk(text: string): boolean {
+  // No \b after "Eg." — period is non-word so \b fails before a space.
+  return /^(?:Eg\.|IMPORTANT\b|NOTE\b)/i.test(text)
+}
+
+export function splitTermsText(terms?: string | null): string[] {
+  if (!terms?.trim()) return []
+  const cleaned = terms
+    .replace(/^HNB\s+INSTALLMENT\s+PROMOTION\s+TERMS(?:\s+AND\s+CONDITIONS)?\s*:?\s*/i, '')
+    .replace(/^[A-Z][A-Z\s/&.-]{8,80}:\s*/u, '')
+    .trim()
+  // Split marked blocks first so "Eg." / "IMPORTANT" stay whole, then sentence-split the rest.
+  const parts = cleaned
+    .split(/(?=\bIMPORTANT\b)|(?=Eg\.)|(?=\bNOTE\b)/i)
+    .flatMap((chunk) => {
+      const trimmed = chunk.replace(/^[\s\-–—]+/, '').trim()
+      if (!trimmed) return []
+      if (isMarkedTermChunk(trimmed)) return [trimmed]
+      return trimmed
+        .split(/(?<=\.)\s+(?=[A-Z])|\n+/)
+        .map((p) => p.trim())
+        .filter((p) => p.length > 8)
+    })
+  return parts.length > 0 ? parts : [cleaned]
+}
+
+/** Keep Details to the short offer summary — strip Period/Eligibility/Installment dumps. */
+export function presentOfferDescription(description?: string | null): string {
+  if (!description?.trim()) return ''
+  const text = decodeHtmlEntities(description).trim()
+  const cut = text.split(
+    /\n?\s*(?:Period|Eligibility|Locations?|Website|Special\s+Terms|General\s+Terms|HNB\s+INSTALLMENT)\s*:/i,
+  )[0]
+  const summary = (cut || '').trim()
+  // Descriptions that are only Period/Eligibility metadata, or only punctuation ("…"),
+  // have nothing to show and should not render an empty-looking Details card.
+  if (!summary || /^(?:Period|Eligibility|Locations?|Website)\b/i.test(summary)) return ''
+  if (!/[\p{L}\p{N}]/u.test(summary)) return ''
+  return summary
+}
+
+export function formatInstallmentPlan(plan: {
+  months: number
+  interestRate?: number
+  description?: string
+}): string {
+  if (plan.description?.trim()) return plan.description.trim()
+  const rate = plan.interestRate ?? 0
+  return rate === 0
+    ? `${plan.months} months 0% installments`
+    : `${plan.months} months at ${rate}%`
+}
+
+/** Recover installment months from title/description when structured plans are empty. */
+export function deriveInstallmentPlansFromText(
+  ...texts: Array<string | null | undefined>
+): Array<{ months: number; interestRate: number; description: string }> {
+  const blob = texts.filter(Boolean).join(' ')
+  if (!blob.trim()) return []
+  const zeroInterest = /\b0\s*%/.test(blob) || /\binterest[\s-]?free\b/i.test(blob)
+  const months = new Set<number>()
+  const patterns = [
+    /\bup\s*to\s*0?(\d{1,2})\s*months?\b/gi,
+    /\b0?(\d{1,2})\s*(?:&\s*|,\s*|\/\s*|and\s+)?0?(\d{1,2})?\s*months?\b/gi,
+    /\b0?(\d{1,2})\s*[-\/]\s*0?(\d{1,2})\s*months?\b/gi,
+  ]
+  for (const re of patterns) {
+    for (const match of blob.matchAll(re)) {
+      for (let i = 1; i < match.length; i++) {
+        const n = Number(match[i])
+        if (Number.isFinite(n) && n >= 2 && n <= 60) months.add(n)
+      }
+    }
+  }
+  return [...months]
+    .sort((a, b) => a - b)
+    .map((m) => ({
+      months: m,
+      interestRate: zeroInterest ? 0 : 0,
+      description: zeroInterest
+        ? `${m} months 0% installments`
+        : `${m} months installments`,
+    }))
 }
 
 const UNPINNABLE_SCOPES = new Set(['ONLINE', 'NATIONWIDE', 'SELECTED_OUTLETS', 'UNRESOLVED'])
@@ -127,19 +255,41 @@ export function isAreaLevelLocation(loc: { address?: string; name?: string }): b
 
 /** Locations that are a real branch address rather than just an area. */
 export function getConfirmedBranches(offer: Offer): NonNullable<Offer['geo_locations']> {
+  if (offer.location_precision === 'ONLINE' || offer.location_precision === 'NATIONWIDE') {
+    return []
+  }
+  if (offer.location_scope && UNPINNABLE_SCOPES.has(offer.location_scope)) {
+    return []
+  }
+  // Prefer street-level coords even when API stamps AREA from unnormalized geos.
   return getValidGeoLocations(offer).filter((loc) => !isAreaLevelLocation(loc))
 }
 
 /** Only offers with a confirmed branch may be pinned or given a distance. */
 export function hasConfirmedBranch(offer: Offer): boolean {
-  if (offer.location_scope && UNPINNABLE_SCOPES.has(offer.location_scope)) return false
-  return getConfirmedBranches(offer).length > 0
+  if (offer.location_precision === 'ONLINE' || offer.location_precision === 'NATIONWIDE') {
+    return false
+  }
+  if (offer.location_scope && UNPINNABLE_SCOPES.has(offer.location_scope)) {
+    return false
+  }
+  if (getConfirmedBranches(offer).length > 0) return true
+  if (offer.location_precision === 'BRANCH') return getValidGeoLocations(offer).length > 0
+  if (offer.location_precision === 'AREA') return false
+  return false
 }
 
 /** The area-only place name (without the country), or null if there is a branch. */
 export function getAreaOnlyLabel(offer: Offer): string | null {
+  if (offer.location_precision === 'ONLINE' || offer.location_precision === 'NATIONWIDE') {
+    return null
+  }
+  if (offer.location_scope && UNPINNABLE_SCOPES.has(offer.location_scope)) {
+    return null
+  }
+  if (getConfirmedBranches(offer).length > 0) return null
   const geos = getValidGeoLocations(offer)
-  if (geos.length === 0 || getConfirmedBranches(offer).length > 0) return null
+  if (geos.length === 0) return null
   const first = geos[0]
   return (first.address || first.name || '').replace(/,?\s*sri\s*lanka\s*$/i, '').trim() || null
 }
@@ -185,17 +335,30 @@ export function getConciseLocationLabel(offer: Offer): { text: string; isOnline:
     }
   }
 
-  if (offer.merchant_location) {
-    const cleaned = cleanLocationText(offer.merchant_location)
-    if (cleaned) {
-      const parts = cleaned.split(/[,;\n|]/).map((s) => s.trim()).filter(Boolean)
-      if (parts.length > 0) {
-        const primary = parts[0]
-        if (parts.length > 1) {
-          return { text: `${primary.slice(0, 16)} +${parts.length - 1}`, isOnline: false, isNationwide: false }
-        }
-        return { text: primary.slice(0, 22), isOnline: false, isNationwide: false }
+  const merchantPlace = displayMerchantLocation(offer)
+  if (merchantPlace) {
+    // Multi-outlet lists use ; | or newline, while a single street address uses commas
+    // (e.g. "No 49/16, Iceland Building, Galle Road, Colombo 03").
+    const isStreetAddress =
+      /^(?:no\.?\s*\d|#\s*\d|\d+[a-z]?[\s/,-])/i.test(merchantPlace) ||
+      /\b(?:road|rd|street|st|avenue|ave|lane|ln|mawatha|building|plaza|floor|level|tower)\b/i.test(merchantPlace)
+
+    if (isStreetAddress) {
+      const addrParts = merchantPlace
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => s && !/^sri\s+lanka$/i.test(s))
+      const city = addrParts.length > 1 ? addrParts[addrParts.length - 1] : addrParts[0] || merchantPlace
+      return { text: city.slice(0, 22), isOnline: false, isNationwide: false }
+    }
+
+    const parts = merchantPlace.split(/[,;\n|]/).map((s) => s.trim()).filter(Boolean)
+    if (parts.length > 0) {
+      const primary = parts[0]
+      if (parts.length > 1) {
+        return { text: `${primary.slice(0, 16)} +${parts.length - 1}`, isOnline: false, isNationwide: false }
       }
+      return { text: primary.slice(0, 22), isOnline: false, isNationwide: false }
     }
   }
 
@@ -316,7 +479,42 @@ export function decodeHtmlEntities(text: string): string {
 }
 
 export function getMerchantName(offer: Offer): string {
-  return decodeHtmlEntities(offer.merchant_name || offer.canonical_merchant || 'Unknown merchant')
+  const raw = decodeHtmlEntities(offer.merchant_name || offer.canonical_merchant || 'Unknown merchant')
+  if (isJunkOfferLabel(raw)) {
+    return decodeHtmlEntities(offer.canonical_merchant || 'Unknown merchant')
+  }
+  return raw
+}
+
+/** CMS screenshot filenames / Bing alts that should never be shown as titles. */
+export function isJunkOfferLabel(value: string | undefined | null): boolean {
+  const text = (value ?? '').replace(/\s+/g, ' ').trim()
+  if (!text) return true
+  if (/^Screenshot\b/i.test(text)) return true
+  if (/\bwww\.bing\.com\b/i.test(text)) return true
+  if (/^Image\s*\(\d+\)\s*$/i.test(text)) return true
+  if (/^www$/i.test(text)) return true
+  return false
+}
+
+/**
+ * Prefer a human title; fall back to description / merchant when scrapers
+ * promoted screenshot filenames into `title`.
+ */
+export function getDisplayTitle(offer: Offer): string {
+  const title = decodeHtmlEntities(offer.title || '').trim()
+  if (title && !isJunkOfferLabel(title)) return title
+
+  const description = decodeHtmlEntities(offer.description || '').trim()
+  if (description) {
+    const first = description.split(/(?<=[.!?])\s+|Offer valid on /i)[0]?.trim() ?? ''
+    if (first && !isJunkOfferLabel(first)) {
+      return first.length <= 140 ? first : `${first.slice(0, 137).trim()}…`
+    }
+  }
+
+  const merchant = getMerchantName(offer)
+  return merchant !== 'Unknown merchant' ? `Offer at ${merchant}` : 'Bank card offer'
 }
 
 export function sortOffers(offers: Offer[], sortBy: string): Offer[] {
