@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -79,7 +79,7 @@ export function buildHeroSlides(banners: PublicBanner[], max = MAX_SLIDES): Hero
 
 /**
  * Admin-driven homepage hero carousel: promotional campaigns + featured offers.
- * Caps at 5 slides; auto-plays with pause-on-hover and manual controls.
+ * Caps at 6 slides; auto-plays with pause-on-hover and manual controls.
  */
 export function HeroCarousel({
   placement = 'homepage-hero',
@@ -94,12 +94,21 @@ export function HeroCarousel({
 
   useEffect(() => {
     const controller = new AbortController()
-    fetchBanners(placement, controller.signal).then((items) => {
-      if (!controller.signal.aborted) setBanners(items)
-    })
-    fetchSiteEffects(controller.signal).then((effect) => {
-      if (!controller.signal.aborted) setSiteEffect(effect)
-    })
+    // Each request is cancelled on unmount (Strict Mode also replays this in development),
+    // so a cancelled or failed request settles quietly instead of an unhandled rejection.
+    fetchBanners(placement, controller.signal)
+      .then((items) => {
+        if (!controller.signal.aborted) setBanners(items)
+      })
+      .catch(() => {
+        // No banners reachable: show the default slide rather than an endless skeleton.
+        if (!controller.signal.aborted) setBanners([])
+      })
+    fetchSiteEffects(controller.signal)
+      .then((effect) => {
+        if (!controller.signal.aborted) setSiteEffect(effect)
+      })
+      .catch(() => {})
     return () => controller.abort()
   }, [placement])
 
@@ -127,7 +136,7 @@ export function HeroCarousel({
   if (banners === undefined) {
     return (
       <div
-        className={cn('h-56 animate-pulse rounded-[1.75rem] bg-primary/15 sm:h-64', className)}
+        className={cn('min-h-[19rem] animate-pulse rounded-[1.75rem] bg-primary/15 sm:min-h-[23rem] sm:rounded-[2rem] lg:min-h-[26rem]', className)}
         aria-hidden="true"
       />
     )
@@ -141,12 +150,19 @@ export function HeroCarousel({
       ? active.offer.merchant_name || active.offer.title
       : active?.banner.title || t('home.hero.title')
 
+  // An admin may choose a custom background and/or text colour for a banner.
+  const heroStyle: React.CSSProperties & Record<`--${string}`, string> = {}
+  if (active?.banner.backgroundColor) heroStyle.backgroundColor = active.banner.backgroundColor
+  if (active?.banner.textColor) heroStyle['--hero-fg'] = active.banner.textColor
+  const activeImage =
+    active?.kind === 'promotional' ? resolveImageUrl(active.banner.imageUrl, API_BASE_URL) : null
+
   return (
     <section
       aria-roledescription="carousel"
       aria-label={t('home.hero.title')}
       className={cn(
-        'relative overflow-hidden rounded-[1.75rem] shadow-elevated motion-safe:animate-in motion-safe:fade-in motion-safe:duration-700',
+        'relative overflow-hidden rounded-[1.75rem] shadow-elevated motion-safe:animate-in motion-safe:fade-in motion-safe:duration-700 sm:rounded-[2rem]',
         className
       )}
       onMouseEnter={() => setPaused(true)}
@@ -157,62 +173,75 @@ export function HeroCarousel({
       }}
     >
       <div
-        className="relative min-h-[16rem] bg-gradient-to-br from-[#8f0a22] via-primary to-[#e85d04] text-primary-foreground sm:min-h-[18rem]"
-        style={
-          active?.banner.backgroundColor || active?.banner.textColor
-            ? {
-                ...(active.banner.backgroundColor
-                  ? { background: active.banner.backgroundColor }
-                  : {}),
-                ...(active.banner.textColor ? { color: active.banner.textColor } : {}),
-              }
-            : undefined
-        }
+        className="relative min-h-[19rem] bg-[linear-gradient(115deg,#4a0510_0%,var(--primary-fill)_46%,#e85d04_100%)] text-[var(--hero-fg,#ffffff)] sm:min-h-[23rem] lg:min-h-[26rem]"
+        style={heroStyle}
       >
         <BannerAtmosphere festive={showFestiveMotifs} />
 
-        {active?.kind === 'featured_offer' ? (
-          <FeaturedOfferSlide slide={active} />
-        ) : (
-          <PromotionalSlide
-            banner={active?.banner}
-            fallbackTitle={t('home.hero.title')}
-            fallbackSubtitle={t('home.hero.subtitle')}
-            fallbackCta={t('home.hero.cta')}
-            fallbackBadge={t('home.hero.badge')}
-            eyebrow={t('home.hero.eyebrow')}
-            ctaHint={t('home.hero.ctaHint')}
-            limited={t('home.hero.limited')}
-          />
-        )}
+        {activeImage ? (
+          <>
+            {/* Full-bleed promotional image with a scrim so the copy stays readable. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={activeImage}
+              src={activeImage}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover motion-safe:animate-in motion-safe:fade-in motion-safe:duration-700"
+              loading="eager"
+              decoding="async"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/30"
+            />
+          </>
+        ) : null}
+
+        {/* Keyed by slide so each change fades and lifts the new content in. */}
+        <div
+          key={active?.key ?? 'fallback'}
+          className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-500"
+        >
+          {active?.kind === 'featured_offer' ? (
+            <FeaturedOfferSlide slide={active} />
+          ) : (
+            <PromotionalSlide
+              banner={active?.banner}
+              hasImage={Boolean(activeImage)}
+              fallbackTitle={t('home.hero.title')}
+              fallbackSubtitle={t('home.hero.subtitle')}
+              fallbackCta={t('home.hero.cta')}
+              fallbackBadge={t('home.hero.badge')}
+              eyebrow={t('home.hero.eyebrow')}
+              ctaHint={t('home.hero.ctaHint')}
+              limited={t('home.hero.limited')}
+            />
+          )}
+        </div>
 
         {slides.length > 1 ? (
           <>
-            <div className="absolute inset-y-0 left-0 z-20 flex items-center pl-2 sm:pl-3">
+            <div className="absolute inset-y-0 left-0 z-20 flex items-center pl-2 sm:pl-4">
               <button
                 type="button"
                 onClick={() => go(-1)}
-                className="rounded-full bg-black/25 p-2 text-white backdrop-blur-sm transition hover:bg-black/40"
+                className="inline-flex size-9 items-center justify-center rounded-full border border-current/20 bg-black/20 text-current backdrop-blur-md transition-all hover:scale-105 hover:bg-black/35 sm:size-10"
                 aria-label="Previous slide"
               >
                 <ArrowLeft className="size-4" aria-hidden="true" />
               </button>
             </div>
-            <div className="absolute inset-y-0 right-0 z-20 flex items-center pr-2 sm:pr-3">
+            <div className="absolute inset-y-0 right-0 z-20 flex items-center pr-2 sm:pr-4">
               <button
                 type="button"
                 onClick={() => go(1)}
-                className="rounded-full bg-black/25 p-2 text-white backdrop-blur-sm transition hover:bg-black/40"
+                className="inline-flex size-9 items-center justify-center rounded-full border border-current/20 bg-black/20 text-current backdrop-blur-md transition-all hover:scale-105 hover:bg-black/35 sm:size-10"
                 aria-label="Next slide"
               >
                 <ArrowRight className="size-4" aria-hidden="true" />
               </button>
             </div>
-            <div
-              className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1.5"
-              role="tablist"
-              aria-label="Hero slides"
-            >
+            <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-1.5" role="tablist" aria-label="Hero slides">
               {slides.map((slide, i) => (
                 <button
                   key={slide.key}
@@ -222,12 +251,15 @@ export function HeroCarousel({
                   aria-label={`Slide ${i + 1}`}
                   onClick={() => setIndex(i)}
                   className={cn(
-                    'h-1.5 rounded-full transition-all',
-                    i === index ? 'w-6 bg-white' : 'w-1.5 bg-white/45 hover:bg-white/70'
+                    'h-1.5 cursor-pointer rounded-full transition-all duration-300',
+                    i === index ? 'w-8 bg-current' : 'w-1.5 bg-current/40 hover:bg-current/70'
                   )}
                 />
               ))}
             </div>
+            <p className="absolute right-4 bottom-3.5 z-20 hidden font-display text-xs font-bold tracking-wide tabular-nums opacity-70 sm:block" aria-hidden="true">
+              {index + 1} / {slides.length}
+            </p>
           </>
         ) : null}
       </div>
@@ -238,8 +270,35 @@ export function HeroCarousel({
   )
 }
 
+/** Small label above the slide title. */
+function HeroEyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="inline-flex items-center gap-2 rounded-full border border-current/20 bg-black/20 px-3 py-1 text-[11px] font-bold tracking-[0.14em] uppercase backdrop-blur-sm">
+      <Sparkles className="size-3.5 text-accent" aria-hidden="true" />
+      {children}
+    </p>
+  )
+}
+
+const TRUST_CHIPS = ['deals', 'trusted', 'islandwide'] as const
+
+function TrustChips() {
+  const { t } = useI18n()
+  return (
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium opacity-85">
+      {TRUST_CHIPS.map((chip) => (
+        <li key={chip} className="inline-flex items-center gap-1.5">
+          <Check className="size-3.5 text-accent" aria-hidden="true" strokeWidth={3} />
+          {t(`home.hero.chip.${chip}`)}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function PromotionalSlide({
   banner,
+  hasImage,
   fallbackTitle,
   fallbackSubtitle,
   fallbackCta,
@@ -249,6 +308,8 @@ function PromotionalSlide({
   limited,
 }: {
   banner?: PublicBanner
+  /** The banner image is rendered behind this slide by the carousel. */
+  hasImage: boolean
   fallbackTitle: string
   fallbackSubtitle: string
   fallbackCta: string
@@ -257,96 +318,88 @@ function PromotionalSlide({
   ctaHint: string
   limited: string
 }) {
+  const { t } = useI18n()
   const title = banner?.title || fallbackTitle
   const subtitle = banner?.subtitle || fallbackSubtitle
   const ctaText = banner?.ctaText || fallbackCta
   const ctaHref = banner?.ctaUrl || '/explore'
   const badgeText = banner?.badgeText || fallbackBadge
-  const imageSrc = resolveImageUrl(banner?.imageUrl, API_BASE_URL)
   const external = Boolean(banner?.ctaUrl && /^https?:\/\//i.test(banner.ctaUrl))
 
-  return (
-    <div className="relative min-h-[16rem] sm:min-h-[18rem]">
-      {imageSrc ? (
-        <>
-          {/* Full-bleed promotional hero image with dark gradient scrim for readable copy */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={imageSrc}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover"
-            loading="eager"
-            decoding="async"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/55 to-black/25"
-          />
-        </>
-      ) : null}
+  const cta = external ? (
+    <Button asChild size="lg" variant="accent" className="font-bold">
+      <a href={ctaHref} target="_blank" rel="noopener noreferrer">
+        {ctaText}
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </a>
+    </Button>
+  ) : (
+    <Button asChild size="lg" variant="accent" className="font-bold">
+      <Link href={ctaHref}>
+        {ctaText}
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
+    </Button>
+  )
 
-      <div
-        className={cn(
-          'relative z-10 grid gap-8 p-6 sm:items-center sm:gap-10 sm:p-9 lg:p-11',
-          imageSrc ? 'sm:grid-cols-1' : 'sm:grid-cols-[1.2fr_auto]'
-        )}
-      >
-        <div className="space-y-5">
+  return (
+    <div className="relative z-10 p-6 pb-12 sm:p-10 sm:pb-14 lg:p-14">
+      {hasImage ? (
+        // Over a photo: single column of copy on the left, no coupon card.
+        <div className="max-w-xl space-y-5">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/20 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-white/95 uppercase backdrop-blur-sm">
-              <Sparkles className="size-3.5 text-accent" aria-hidden="true" />
-              {eyebrow}
-            </p>
-            {imageSrc && banner?.badgeText ? (
+            <HeroEyebrow>{banner ? eyebrow : t('home.eyebrow')}</HeroEyebrow>
+            {banner?.badgeText ? (
               <span className="inline-flex items-center rounded-full bg-accent px-3 py-1 text-[11px] font-extrabold tracking-wide text-accent-foreground uppercase shadow-sm">
                 {banner.badgeText}
               </span>
             ) : null}
           </div>
-
           <div className="space-y-3">
-            <h2 className="font-display max-w-xl text-3xl font-extrabold tracking-tight text-balance text-white sm:text-4xl lg:text-5xl">
+            <h2 className="font-display max-w-xl text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl">
               {title}
             </h2>
-            {subtitle ? (
-              <p className="max-w-lg text-base leading-relaxed text-white/90 sm:text-lg">{subtitle}</p>
-            ) : null}
+            {subtitle ? <p className="max-w-lg text-base leading-relaxed opacity-90 sm:text-lg">{subtitle}</p> : null}
           </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            {external ? (
-              <Button asChild size="lg" variant="accent" className="rounded-full px-7 font-bold">
-                <a href={ctaHref} target="_blank" rel="noopener noreferrer">
-                  {ctaText}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </a>
-              </Button>
-            ) : (
-              <Button asChild size="lg" variant="accent" className="rounded-full px-7 font-bold">
-                <Link href={ctaHref}>
-                  {ctaText}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
-              </Button>
-            )}
-            <p className="text-xs text-white/75 sm:text-sm">{ctaHint}</p>
+          <div className="flex flex-wrap items-center gap-4 pt-1">
+            {cta}
+            <TrustChips />
           </div>
         </div>
-
-        {!imageSrc ? (
-          <div className="relative mx-auto flex w-full max-w-[12rem] flex-col items-center justify-center sm:mx-0 sm:max-w-[14rem]">
-            <div className="relative flex size-36 flex-col items-center justify-center rounded-full bg-accent text-center shadow-elevated ring-4 ring-white/30 motion-safe:animate-in motion-safe:zoom-in-95 motion-safe:duration-700 sm:size-44">
-              <span className="px-3 font-display text-lg leading-tight font-black tracking-tight text-accent-foreground uppercase sm:text-xl">
-                {badgeText}
-              </span>
-              <span
-                aria-hidden="true"
-                className="absolute -top-1 -right-1 size-4 rounded-full bg-white/90 shadow"
-              />
+      ) : (
+        <div className="grid gap-8 sm:grid-cols-[1.25fr_auto] sm:items-center sm:gap-12">
+          <div className="max-w-xl space-y-5">
+            <HeroEyebrow>{banner ? eyebrow : t('home.eyebrow')}</HeroEyebrow>
+            <div className="space-y-3">
+              <h2 className="font-display text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+                {title}
+              </h2>
+              {subtitle ? <p className="max-w-lg text-base leading-relaxed opacity-90 sm:text-lg">{subtitle}</p> : null}
             </div>
-            <p className="mt-3 text-center text-xs font-medium text-white/80">{limited}</p>
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              {cta}
+              <TrustChips />
+            </div>
           </div>
-        ) : null}
+          <CouponCard badgeText={badgeText} limited={limited} hint={ctaHint} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Ticket-style card shown beside the copy when a banner has no image. */
+function CouponCard({ badgeText, limited, hint }: { badgeText: string; limited: string; hint: string }) {
+  return (
+    <div className="relative mx-auto w-full max-w-[15rem] sm:mx-0 sm:max-w-[17rem]">
+      <div className="relative -rotate-3 rounded-[1.375rem] bg-card p-5 text-card-foreground shadow-[0_24px_60px_-12px_rgb(0_0_0/55%)] ring-1 ring-white/40 transition-transform duration-500 motion-safe:hover:rotate-0 sm:p-6">
+        <p className="eyebrow-label">{limited}</p>
+        <p className="mt-2 font-display text-4xl font-black tracking-tight text-primary sm:text-5xl">{badgeText}</p>
+        <div className="relative my-4 border-t-2 border-dashed border-border">
+          <span aria-hidden="true" className="absolute -top-2.5 -left-7 size-5 rounded-full bg-primary-fill" />
+          <span aria-hidden="true" className="absolute -top-2.5 -right-7 size-5 rounded-full bg-primary-fill" />
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>
       </div>
     </div>
   )
@@ -373,45 +426,26 @@ function FeaturedOfferSlide({ slide }: { slide: FeaturedSlide }) {
       ? offer.bank || t('home.hero.eyebrow')
       : merchantRaw
   const imageSrc = resolveImageUrl(offer.image_url, API_BASE_URL)
-  const logoSrc = resolveImageUrl(
-    offer.merchant_logo_url || offer.bank_logo_url || null,
-    API_BASE_URL
-  )
+  const logoSrc = resolveImageUrl(offer.merchant_logo_url || offer.bank_logo_url || null, API_BASE_URL)
   const badgeFallback =
-    slide.banner.badgeText ||
-    (offer.discount_percentage ? `${offer.discount_percentage}%` : t('home.hero.badge'))
+    slide.banner.badgeText || (offer.discount_percentage ? `${offer.discount_percentage}%` : t('home.hero.badge'))
   const ctaText = slide.banner.ctaText || t('home.hero.cta')
   const href = `/offers/${offer.id}`
 
   return (
-    <div className="relative z-10 grid gap-8 p-6 pb-10 sm:grid-cols-[1.2fr_auto] sm:items-center sm:gap-10 sm:p-9 sm:pb-11 lg:p-11">
-      <div className="space-y-5">
-        <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/15 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-white/90 uppercase backdrop-blur-sm">
-          <Sparkles className="size-3.5 text-accent" aria-hidden="true" />
-          {slide.banner.title || t('home.hero.eyebrow')}
-        </p>
-
+    <div className="relative z-10 grid gap-8 p-6 pb-12 sm:grid-cols-[1.25fr_auto] sm:items-center sm:gap-12 sm:p-10 sm:pb-14 lg:p-14">
+      <div className="max-w-xl space-y-5">
+        <HeroEyebrow>{slide.banner.title || t('home.hero.eyebrow')}</HeroEyebrow>
         <div className="space-y-3">
-          <h2 className="font-display max-w-xl text-3xl font-extrabold tracking-tight text-balance text-white sm:text-4xl lg:text-5xl">
+          <h2 className="font-display text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
             {merchant}
           </h2>
-          <p className="max-w-lg text-base leading-relaxed text-white/90 sm:text-lg line-clamp-2">
-            {title}
-          </p>
-          {slide.banner.subtitle ? (
-            <p className="text-sm text-white/75">{slide.banner.subtitle}</p>
-          ) : null}
+          <p className="max-w-lg text-base leading-relaxed opacity-90 sm:text-lg">{title}</p>
+          {slide.banner.subtitle ? <p className="text-sm opacity-75">{slide.banner.subtitle}</p> : null}
         </div>
-
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          {offer.discount_percentage ? (
-            <DiscountLabel offer={asOffer} variant="text" className="text-accent" />
-          ) : (
-            <span className="font-display text-lg font-extrabold tracking-tight text-accent">
-              {badgeFallback}
-            </span>
-          )}
-          <Button asChild size="lg" variant="accent" className="rounded-full px-7 font-bold">
+        <div className="flex flex-wrap items-center gap-4 pt-1">
+          <DiscountLabel offer={asOffer} variant="text" className="text-3xl text-accent sm:text-4xl" />
+          <Button asChild size="lg" variant="accent" className="font-bold">
             <Link href={href}>
               {ctaText}
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -420,34 +454,19 @@ function FeaturedOfferSlide({ slide }: { slide: FeaturedSlide }) {
         </div>
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[12rem] flex-col items-center justify-center sm:mx-0 sm:max-w-[14rem]">
+      <div className="relative mx-auto w-full max-w-[15rem] sm:mx-0 sm:max-w-[17rem]">
         {imageSrc ? (
-          <div className="overflow-hidden rounded-2xl border border-white/20 shadow-elevated">
+          <div className="rotate-2 overflow-hidden rounded-[1.375rem] bg-black/20 shadow-[0_24px_60px_-12px_rgb(0_0_0/55%)] ring-1 ring-white/30">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={imageSrc}
-              alt=""
-              className="aspect-square w-full object-cover"
-              loading="lazy"
-              decoding="async"
-            />
+            <img src={imageSrc} alt="" className="aspect-square w-full object-cover" loading="lazy" decoding="async" />
           </div>
         ) : logoSrc ? (
-          <div className="relative flex size-36 items-center justify-center overflow-hidden rounded-2xl bg-black/20 ring-2 ring-white/20 sm:size-44">
+          <div className="flex aspect-square rotate-2 items-center justify-center overflow-hidden rounded-[1.375rem] bg-card shadow-[0_24px_60px_-12px_rgb(0_0_0/55%)] ring-1 ring-white/30">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={logoSrc}
-              alt=""
-              className="max-h-[60%] max-w-[60%] object-contain"
-              loading="lazy"
-            />
+            <img src={logoSrc} alt="" className="max-h-[55%] max-w-[55%] object-contain" loading="lazy" />
           </div>
         ) : (
-          <div className="relative flex size-36 flex-col items-center justify-center rounded-full bg-accent text-center shadow-elevated ring-4 ring-white/30 sm:size-44">
-            <span className="px-3 font-display text-lg leading-tight font-black tracking-tight text-accent-foreground uppercase sm:text-xl">
-              {badgeFallback}
-            </span>
-          </div>
+          <CouponCard badgeText={badgeFallback} limited={t('home.hero.limited')} hint={t('home.hero.ctaHint')} />
         )}
       </div>
     </div>
@@ -457,8 +476,10 @@ function FeaturedOfferSlide({ slide }: { slide: FeaturedSlide }) {
 function BannerAtmosphere({ festive }: { festive: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div className="absolute -top-20 -right-12 size-64 rounded-full bg-accent/25 blur-3xl" />
-      <div className="absolute -bottom-24 -left-14 size-72 rounded-full bg-rose-950/45 blur-3xl" />
+      <div className="absolute -top-24 -right-16 size-80 rounded-full bg-accent/25 blur-3xl" />
+      <div className="absolute -bottom-32 -left-20 size-96 rounded-full bg-black/30 blur-3xl" />
+      {/* Fine dot grid for texture; invisible on busy images because of the scrim. */}
+      <div className="absolute inset-0 opacity-[0.12] [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:22px_22px]" />
       {festive ? (
         <>
           <div className="absolute top-8 right-[16%] size-2 rounded-full bg-accent/90" />

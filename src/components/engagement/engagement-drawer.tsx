@@ -39,16 +39,20 @@ export function EngagementDrawer() {
   useEffect(() => {
     const controller = new AbortController()
     let revealTimer: number | undefined
-    fetchSubmitOfferPrompt(controller.signal).then((data) => {
-      if (controller.signal.aborted) return
-      if (!data.show) return
-      if (isSubmitPromptInCooldown(data.cooldownDays)) return
-      setPrompt(data)
-      // Wait briefly so visitors browse offers before seeing the floating feedback bar
-      revealTimer = window.setTimeout(() => {
-        if (!controller.signal.aborted) setBarVisible(true)
-      }, 8000)
-    })
+    fetchSubmitOfferPrompt(controller.signal)
+      .then((data) => {
+        if (controller.signal.aborted) return
+        if (!data.show) return
+        if (isSubmitPromptInCooldown(data.cooldownDays)) return
+        setPrompt(data)
+        // Wait briefly so visitors browse offers before seeing the floating feedback bar
+        revealTimer = window.setTimeout(() => {
+          if (!controller.signal.aborted) setBarVisible(true)
+        }, 8000)
+      })
+      .catch(() => {
+        /* cancelled on unmount, or the request failed: no prompt */
+      })
     return () => {
       controller.abort()
       if (revealTimer !== undefined) window.clearTimeout(revealTimer)
@@ -84,14 +88,15 @@ export function EngagementDrawer() {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-40 px-3 md:bottom-4">
-        <div className="pointer-events-auto mx-auto flex max-w-4xl items-center gap-3 rounded-2xl bg-primary-strong px-3 py-3 text-primary-foreground shadow-[0_10px_30px_rgb(185_28_28/35%)] sm:gap-4 sm:px-5">
+      {/* Full-width bar above the phone dock; a compact card in the corner on larger screens. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 px-3 md:inset-x-auto md:right-6 md:bottom-6 md:w-[27rem] md:px-0">
+        <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/15 bg-primary-fill px-3 py-3 text-primary-fill-foreground shadow-elevated sm:gap-3 sm:px-4">
           <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm">
             <MessageSquareHeart className="size-5" aria-hidden="true" />
           </span>
-          <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpen(true)}>
+          <button type="button" className="min-w-0 flex-1 rounded-lg text-left" onClick={() => setOpen(true)}>
             <p className="truncate text-sm font-semibold">{prompt.title || t('engagement.feedback.title')}</p>
-            <p className="truncate text-xs text-white/80">
+            <p className="truncate text-xs text-primary-fill-foreground/80">
               {prompt.body || t('engagement.feedback.hint')}
             </p>
           </button>
@@ -112,7 +117,7 @@ export function EngagementDrawer() {
           </button>
           <button
             type="button"
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-primary-fill-foreground/70 hover:bg-white/15 hover:text-primary-fill-foreground"
             onClick={dismiss}
             aria-label={t('common.close')}
           >
@@ -160,12 +165,13 @@ export function EngagementDrawer() {
                           <button
                             key={opt.id}
                             type="button"
+                            aria-pressed={selected}
                             onClick={() => setAnswers((a) => ({ ...a, [q.id]: opt.id }))}
                             className={cn(
-                              'rounded-xl border px-3 py-2.5 text-left text-sm transition-colors',
+                              'rounded-xl border px-3.5 py-2.5 text-left text-sm transition-all duration-200',
                               selected
-                                ? 'border-primary bg-primary-soft font-semibold text-primary'
-                                : 'border-border/80 bg-card hover:border-primary/40'
+                                ? 'border-primary-fill bg-primary-soft font-semibold text-foreground ring-2 ring-primary/25'
+                                : 'border-border/80 bg-card hover:border-primary/40 hover:bg-muted dark:bg-secondary'
                             )}
                           >
                             {opt.label}
@@ -179,7 +185,7 @@ export function EngagementDrawer() {
                       maxLength={q.maxLength ?? 500}
                       rows={3}
                       onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
-                      className="w-full rounded-xl border border-border/80 bg-background px-3 py-2 text-sm"
+                      className="w-full rounded-xl border border-border/80 bg-background px-3.5 py-2.5 text-sm leading-relaxed focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 dark:bg-secondary"
                       placeholder={t('engagement.feedback.commentPlaceholder')}
                     />
                   )}

@@ -1,6 +1,6 @@
 'use client'
 
-import { MapPin, List, Map as MapIcon, Crosshair } from 'lucide-react'
+import { MapPin, List, Map as MapIcon, Crosshair, Navigation } from 'lucide-react'
 import { useState, useEffect, Suspense } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/shared/empty-state'
 import { OfferEntityBadge } from '@/components/shared/offer-entity-badge'
 import { DiscountLabel } from '@/components/shared/discount-badge'
 import { SearchInput } from '@/components/shared/search-input'
+import { PageHeader } from '@/components/shared/page-header'
 import { useI18n } from '@/i18n'
 import { useLocation } from '@/hooks/use-location'
 import { fetchNearbyOffers } from '@/services/api/offers'
@@ -101,106 +102,127 @@ export function NearbyPage() {
     <EmptyState title={t('nearby.noNearby')} hint={t('nearby.emptyHint')} />
   ) : null
 
+  const count = (
+    <p className="text-sm text-muted-foreground" aria-live="polite">
+      <span className="font-semibold text-foreground">{t('nearby.found', { count: offers.length, radius })}</span>
+    </p>
+  )
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 lg:py-8">
-      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
-            {t('nearby.title')}
-          </h1>
-          <p className="mt-1.5 text-sm text-pretty text-muted-foreground">{t('nearby.subtitle', { place })}</p>
-        </div>
+    <div className="container-page space-y-6 py-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 lg:py-8">
+      <PageHeader
+        eyebrow={t('home.eyebrow')}
+        title={t('nearby.title')}
+        subtitle={t('nearby.subtitle', { place })}
+        actions={
+          <div
+            className="flex gap-1 rounded-full border border-border/80 bg-card p-1 shadow-xs"
+            role="group"
+            aria-label={t('nearby.title')}
+          >
+            {(['list', 'map'] as const).map((v) => (
+              <Button
+                key={v}
+                variant={view === v ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setView(v)}
+                aria-pressed={view === v}
+                className="h-9 gap-1.5"
+              >
+                {v === 'list' ? (
+                  <List className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <MapIcon className="size-3.5" aria-hidden="true" />
+                )}
+                {t(v === 'list' ? 'nearby.viewList' : 'nearby.viewMap')}
+              </Button>
+            ))}
+          </div>
+        }
+      />
 
-        <div className="flex shrink-0 gap-1 self-start rounded-full border border-border/80 bg-card p-1 shadow-card" role="group" aria-label={t('nearby.title')}>
-          {(['list', 'map'] as const).map((v) => (
-            <Button
-              key={v}
-              variant={view === v ? 'default' : 'ghost'}
-              size="sm"
-              onClick={() => setView(v)}
-              aria-pressed={view === v}
-              className="h-9 gap-1.5 rounded-full"
-            >
-              {v === 'list' ? (
-                <List className="size-3.5" aria-hidden="true" />
-              ) : (
-                <MapIcon className="size-3.5" aria-hidden="true" />
-              )}
-              {t(v === 'list' ? 'nearby.viewList' : 'nearby.viewMap')}
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      <section aria-label={t('nearby.title')} className="mb-6 space-y-4 rounded-[1.5rem] border border-border/70 bg-card p-4 shadow-card sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <section aria-label={t('nearby.title')} className="surface-panel space-y-4 p-4 sm:p-5">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               variant={gpsActive ? 'default' : 'outline'}
               size="sm"
               onClick={handleUseGps}
-              className="gap-1.5 rounded-full"
+              aria-pressed={gpsActive}
+              className="gap-1.5"
             >
               <Crosshair className="size-3.5" aria-hidden="true" />
               {permission === 'requesting' ? t('nearby.requesting') : t('nearby.gps')}
             </Button>
             <span className="text-xs text-muted-foreground">{t('nearby.or')}</span>
-            {PRESET_CITIES.map((city) => {
-              const active = !gpsActive && selectedCity.name === city.name
-              return (
-                <Button
-                  key={city.name}
-                  variant={active ? 'secondary' : 'ghost'}
-                  size="sm"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setUseGps(false)
-                    setSelectedCity(city)
-                  }}
-                  className={cn('rounded-full', active && 'border font-semibold')}
-                >
-                  {city.name}
-                </Button>
-              )
-            })}
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('nearby.or')}>
+              {PRESET_CITIES.map((city) => {
+                const active = !gpsActive && selectedCity.name === city.name
+                return (
+                  <Button
+                    key={city.name}
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setUseGps(false)
+                      setSelectedCity(city)
+                    }}
+                    className={cn('h-9', !active && 'bg-transparent shadow-none')}
+                  >
+                    {city.name}
+                  </Button>
+                )
+              })}
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-xs whitespace-nowrap text-muted-foreground">{t('nearby.radius')}</span>
-            <div className="flex gap-1" role="group" aria-label={t('nearby.radius')}>
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('nearby.radius')}</span>
+            <div
+              className="flex gap-1 rounded-full border border-border/80 bg-surface p-1 dark:bg-secondary"
+              role="group"
+              aria-label={t('nearby.radius')}
+            >
               {RADIUS_OPTIONS.map((r) => (
-                <Button
+                <button
                   key={r}
-                  variant={radius === r ? 'default' : 'outline'}
-                  size="sm"
+                  type="button"
                   aria-pressed={radius === r}
                   onClick={() => setRadius(r)}
-                  className="h-8 rounded-full px-2.5 text-xs"
+                  className={cn(
+                    'h-8 cursor-pointer rounded-full px-3 text-xs font-semibold tabular-nums transition-all duration-200',
+                    radius === r
+                      ? 'bg-card text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
                 >
                   {r} km
-                </Button>
+                </button>
               ))}
             </div>
           </div>
         </div>
 
         {useGps && permission === 'denied' && (
-          <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {t('nearby.denied')}
           </p>
         )}
         {useGps && permission === 'unavailable' && (
-          <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {t('nearby.unavailable')}
           </p>
         )}
 
-        <SearchInput
-          value={searchFilter}
-          onChange={setSearchFilter}
-          placeholder={t('nearby.filterPlaceholder')}
-          ariaLabel={t('nearby.filterPlaceholder')}
-        />
+        <div role="search">
+          <SearchInput
+            value={searchFilter}
+            onChange={setSearchFilter}
+            placeholder={t('nearby.filterPlaceholder')}
+            ariaLabel={t('nearby.filterPlaceholder')}
+          />
+        </div>
         <p className="text-xs text-pretty text-muted-foreground">{t('nearby.permissionHint')}</p>
       </section>
 
@@ -208,12 +230,13 @@ export function NearbyPage() {
         results
       ) : view === 'map' ? (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-          <div className="order-2 min-w-0 space-y-3 lg:order-1 lg:max-h-[36rem] lg:overflow-y-auto lg:pr-1">
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              {t('nearby.found', { count: offers.length, radius })}
-              {' · '}
-              {t('nearby.mapCount', { count: pinned })}
-            </p>
+          <div className="order-2 min-w-0 space-y-3 lg:order-1 lg:max-h-[40rem] lg:overflow-y-auto lg:pr-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {count}
+              <p className="text-sm text-muted-foreground" aria-live="polite">
+                <span className="font-semibold text-foreground">{t('nearby.mapCount', { count: pinned })}</span>
+              </p>
+            </div>
             <ul className="space-y-3">
               {offers.map((offer) => (
                 <li key={offer.id}>
@@ -231,7 +254,7 @@ export function NearbyPage() {
             </ul>
             <p className="pt-1 text-xs text-pretty text-muted-foreground">{t('nearby.approxNote')}</p>
           </div>
-          <div className="order-1 h-80 min-w-0 overflow-hidden rounded-2xl border shadow-sm lg:order-2 lg:h-[36rem]">
+          <div className="order-1 h-80 min-w-0 overflow-hidden rounded-[1.375rem] border border-border/70 shadow-card lg:order-2 lg:h-[40rem]">
             <Suspense
               fallback={
                 <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
@@ -250,10 +273,8 @@ export function NearbyPage() {
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
-          <p className="text-sm text-muted-foreground" aria-live="polite">
-            {t('nearby.found', { count: offers.length, radius })}
-          </p>
+        <div className="space-y-4">
+          {count}
           <ul className="space-y-3">
             {offers.map((offer) => (
               <li key={offer.id}>
@@ -291,7 +312,7 @@ function NearbyOfferRow({
     <article
       data-selected={selected ? 'true' : undefined}
       className={cn(
-        'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all',
+        'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-300',
         selected
           ? 'border-primary ring-2 ring-primary/20'
           : 'hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-elevated'
@@ -326,16 +347,22 @@ function NearbyOfferRow({
       <div className="flex flex-col items-end gap-2">
         {hasDistance && (
           <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">
-            <MapPin className="size-3" aria-hidden="true" />
+            <Navigation className="size-3" aria-hidden="true" />
             {formatDistance(offer.distance_km as number)}
           </span>
         )}
         {onShowOnMap && (
-          <Button variant={selected ? 'default' : 'outline'} size="sm" onClick={onShowOnMap} aria-pressed={selected} className="rounded-full">
+          <Button
+            variant={selected ? 'default' : 'outline'}
+            size="sm"
+            onClick={onShowOnMap}
+            aria-pressed={selected}
+            className="h-8"
+          >
             {t('nearby.showOnMap')}
           </Button>
         )}
-        <Button variant="default" size="sm" className="rounded-full" asChild>
+        <Button variant="ghost" size="sm" asChild className="h-8 text-primary hover:bg-primary-soft hover:text-primary">
           <Link href={`/offers/${offer.id}`}>{t('offer.viewOffer')}</Link>
         </Button>
       </div>

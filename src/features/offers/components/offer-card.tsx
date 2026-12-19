@@ -1,7 +1,6 @@
 'use client'
 
 import { ArrowRight, Calendar, Globe, MapPin } from 'lucide-react'
-import Link from 'next/link'
 
 import { DiscoveryCard } from '@/components/discovery/discovery-card'
 import { OfferEntityBadge } from '@/components/shared/offer-entity-badge'
@@ -10,15 +9,14 @@ import { useI18n } from '@/i18n'
 import { useSavedOffers } from '@/hooks/use-saved-offers'
 import {
   daysLeft,
-  decodeHtmlEntities,
-  formatDate,
-  formatDistance,
   getAreaOnlyLabel,
   getConciseLocationLabel,
-  hasConfirmedBranch,
   getDisplayTitle,
   getMerchantName,
+  hasConfirmedBranch,
   isExpired,
+  formatDate,
+  formatDistance,
 } from '@/lib/offers'
 import { cn } from '@/lib/utils'
 import type { Offer } from '@/types'
@@ -77,14 +75,14 @@ export function OfferCard({ offer, className }: OfferCardProps) {
       badge={<DiscountLabel offer={offer} variant="ribbon" />}
       mediaFooter={
         offer.category ? (
-          <span className="absolute bottom-3 left-3 z-10 max-w-[75%] truncate rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur-sm">
+          <span className="absolute bottom-3 left-3 z-10 max-w-[75%] truncate rounded-full bg-background/85 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur-md">
             {offer.category}
           </span>
         ) : null
       }
       eyebrow={<OfferEntityBadge offer={offer} />}
       meta={
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted-foreground">
           {offer.card_type ? (
             <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground">
               {offer.card_type}
@@ -124,13 +122,12 @@ export function OfferCard({ offer, className }: OfferCardProps) {
         ) : null
       }
       action={
-        <Link
-          href={`/offers/${offer.id}`}
-          className="relative z-10 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-strong"
-        >
+        // Visual affordance only: the heading link already stretches over the card,
+        // so there is a single tab stop and one accessible name per card.
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition-all duration-200 group-hover:gap-1.5">
           {t('offer.viewOffer')}
           <ArrowRight className="size-3.5" aria-hidden="true" />
-        </Link>
+        </span>
       }
     />
   )

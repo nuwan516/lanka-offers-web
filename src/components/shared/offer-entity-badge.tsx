@@ -36,22 +36,29 @@ export function OfferEntityBadge({ offer, className, showLabel = false }: OfferE
       <img
         src={badge.logoUrl}
         alt=""
-        className="size-6 rounded-md object-contain bg-card"
+        className="size-6 rounded-md object-contain"
         onError={() => setBroken(true)}
       />
     ) : badge.kind === 'bank' || broken ? (
-      <BankMonogram bankName={badge.bankCode || offer.bank || ''} className="h-6 min-w-9" />
+      <BankMonogram bankName={badge.bankCode || offer.bank || ''} className="h-5 min-w-8" />
     ) : (
       <span
         aria-hidden="true"
-        className="inline-flex size-6 items-center justify-center rounded-md bg-primary-soft text-primary"
+        className="inline-flex size-6 items-center justify-center rounded-full bg-primary-soft text-primary"
       >
         <Percent className="size-3.5" />
       </span>
     )
 
   return (
-    <span className={cn('inline-flex min-w-0 items-center gap-2 text-xs text-muted-foreground', className)}>
+    <span
+      className={cn(
+        'inline-flex min-w-0 max-w-full shrink-0 items-center gap-1.5 rounded-full bg-muted',
+        // Cards show a compact mark-only tile; the detail page adds a text label.
+        showLabel ? 'py-1 pr-2.5 pl-1 text-xs text-muted-foreground' : 'p-1',
+        className
+      )}
+    >
       {mark}
       {showLabel ? (
         <span className="truncate font-medium text-foreground/80">

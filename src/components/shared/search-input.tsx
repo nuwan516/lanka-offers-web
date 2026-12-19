@@ -45,12 +45,12 @@ export function SearchInput({ value, onChange, placeholder, ariaLabel, onPending
     <div className="relative flex-1">
       {pending ? (
         <Loader2
-          className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-primary motion-safe:animate-spin"
+          className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-primary motion-safe:animate-spin"
           aria-hidden="true"
         />
       ) : (
         <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
       )}
@@ -65,7 +65,7 @@ export function SearchInput({ value, onChange, placeholder, ariaLabel, onPending
           focused.current = false
         }}
         placeholder={placeholder || t('search.placeholder')}
-        className="h-11 rounded-full border-border/80 bg-card pr-10 pl-9 shadow-sm"
+        className="h-11 border-transparent bg-surface pr-10 pl-10 shadow-xs dark:bg-secondary dark:hover:border-input dark:focus-visible:border-ring"
         aria-label={label}
         aria-busy={pending}
       />
@@ -76,7 +76,7 @@ export function SearchInput({ value, onChange, placeholder, ariaLabel, onPending
             setLocal('')
             onChangeRef.current('')
           }}
-          className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+          className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground dark:hover:bg-muted"
           aria-label={t('search.clear')}
         >
           <X className="size-4" />

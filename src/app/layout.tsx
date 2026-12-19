@@ -8,6 +8,8 @@ import { EngagementDrawer } from '@/components/engagement/engagement-drawer'
 import { TopBarBanner } from '@/components/engagement/top-bar-banner'
 import { I18nProvider } from '@/i18n'
 import { ThemeProvider } from '@/components/theme-provider'
+import { InlineScript } from '@/components/inline-script'
+import { THEME_INIT_SCRIPT } from '@/lib/theme-init'
 
 const display = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -36,6 +38,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // Native scrollbars, date pickers and form controls follow the active theme.
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fffaf7' },
+    { media: '(prefers-color-scheme: dark)', color: '#0f0c0d' },
+  ],
 }
 
 export default function RootLayout({
@@ -50,6 +58,7 @@ export default function RootLayout({
       className={`${display.variable} ${sinhala.variable} ${tamil.variable}`}
     >
       <body className="min-h-svh bg-background font-sans text-foreground antialiased">
+        <InlineScript html={THEME_INIT_SCRIPT} />
         <ThemeProvider>
           <I18nProvider>
             <div className="flex min-h-svh flex-col">

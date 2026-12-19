@@ -13,9 +13,9 @@ export function EmptyState({ title, hint, actionLabel, onAction }: EmptyStatePro
   return (
     <div
       role="status"
-      className="flex flex-col items-center justify-center gap-4 rounded-[1.5rem] border border-dashed border-primary/20 bg-gradient-to-b from-card to-primary-soft/30 px-6 py-14 text-center shadow-sm"
+      className="surface-panel flex flex-col items-center justify-center gap-4 border-dashed px-6 py-14 text-center"
     >
-      <span className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary shadow-sm">
+      <span className="flex size-14 items-center justify-center rounded-full bg-primary-soft text-primary">
         <SearchX className="size-6" aria-hidden="true" />
       </span>
       <div className="max-w-sm space-y-1.5">

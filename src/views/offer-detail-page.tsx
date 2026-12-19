@@ -99,7 +99,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl space-y-4 px-4 py-6">
+      <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6 sm:px-6 lg:py-8">
         <Skeleton className="h-5 w-32" />
         <Skeleton className="aspect-[16/9] w-full rounded-2xl" />
         <Skeleton className="h-8 w-64" />
@@ -110,7 +110,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
 
   if (error || !offer) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-6">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:py-8">
         <ErrorState
           title={t('offer.notFound')}
           hint={t('offer.notFoundHint')}
@@ -165,7 +165,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
     ) : null
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 pb-28 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 lg:pb-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 pb-28 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 sm:px-6 lg:py-8 lg:pb-8">
       <nav aria-label={t('nav.breadcrumb')} className="mb-4 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
         <Link href="/explore" className="shrink-0 hover:text-foreground">
           {t('nav.explore')}
@@ -240,8 +240,8 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           )}
 
           {presentOfferDescription(offer.description) && (
-            <section className="rounded-2xl border bg-card p-5 shadow-card">
-              <h2 className="mb-2 font-display text-sm font-bold">{t('offer.description')}</h2>
+            <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+              <h2 className="mb-2 font-display text-base font-bold">{t('offer.description')}</h2>
               <p className="text-sm leading-relaxed text-pretty whitespace-pre-line text-muted-foreground">
                 {presentOfferDescription(offer.description)}
               </p>
@@ -249,8 +249,8 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           )}
 
           {(hasSpendFacts || installmentPlans.length > 0) && (
-            <section className="rounded-2xl border bg-card p-5 shadow-card">
-              <h2 className="mb-3 font-display text-sm font-bold">{t('offer.conditions')}</h2>
+            <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+              <h2 className="mb-3 font-display text-base font-bold">{t('offer.conditions')}</h2>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 {offer.min_spend != null && (
                   <li>
@@ -275,8 +275,8 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           )}
 
           {hasEligibility && eligibility && (
-            <section className="rounded-2xl border bg-card p-5 shadow-card">
-              <h2 className="mb-3 flex items-center gap-2 font-display text-sm font-bold">
+            <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+              <h2 className="mb-3 flex items-center gap-2 font-display text-base font-bold">
                 <CreditCard className="size-4 text-primary" aria-hidden="true" />
                 {t('offer.eligibleCards')}
               </h2>
@@ -329,8 +329,8 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           />
 
           {termBullets.length > 0 && (
-            <section className="rounded-2xl border bg-card p-5 shadow-card">
-              <h2 className="mb-3 flex items-center gap-2 font-display text-sm font-bold">
+            <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+              <h2 className="mb-3 flex items-center gap-2 font-display text-base font-bold">
                 <FileText className="size-4 text-primary" aria-hidden="true" />
                 {t('offer.terms')}
               </h2>
@@ -385,7 +385,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           )}
         </div>
 
-        <aside className="hidden h-fit space-y-4 rounded-2xl border bg-card p-5 shadow-card lg:sticky lg:top-24 lg:block">
+        <aside className="hidden h-fit space-y-4 rounded-2xl border border-border/80 bg-card p-5 shadow-card lg:sticky lg:top-24 lg:block">
           {discount ? (
             <div className="flex flex-col items-start gap-2">
               <DiscountLabel offer={offer} size="lg" variant="badge" />
@@ -442,7 +442,8 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-[3.75rem] z-30 border-t border-border/70 bg-background/95 p-3 shadow-elevated backdrop-blur-xl md:bottom-0 lg:hidden">
+      {/* Sits just above the floating mobile dock (about 5.5rem tall on phones). */}
+      <div className="glass-bar fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 border-t border-border/70 p-3 shadow-elevated md:bottom-0 lg:hidden">
         <div className="mx-auto flex max-w-5xl items-center gap-2">
           <Button
             variant={saved ? 'default' : 'outline'}
@@ -521,8 +522,8 @@ function LocationSection({
 
   if (offer.location_scope === 'ONLINE') {
     return (
-      <section className="rounded-2xl border bg-card p-5 shadow-card">
-        <h2 className="mb-2 flex items-center gap-2 font-display text-sm font-bold">
+      <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+        <h2 className="mb-2 flex items-center gap-2 font-display text-base font-bold">
           <Globe className="size-4 text-primary" aria-hidden="true" />
           {t('location.online')}
         </h2>
@@ -541,9 +542,9 @@ function LocationSection({
 
   if (geoLocations.length > 0) {
     return (
-      <section className="rounded-2xl border bg-card p-5 shadow-card">
+      <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-display text-sm font-bold">
+          <h2 className="flex items-center gap-2 font-display text-base font-bold">
             <MapPin className="size-4 text-primary" aria-hidden="true" />
             {geoLocations.length === 1
               ? t('offer.branchOne')
@@ -594,9 +595,9 @@ function LocationSection({
 
   if (areaOnly) {
     return (
-      <section className="rounded-2xl border bg-card p-4 shadow-sm">
+      <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
+          <h2 className="flex items-center gap-2 font-display text-base font-bold">
             <MapPin className="size-4 text-primary" aria-hidden="true" />
             {t('location.areaOnly', { area: areaOnly })}
           </h2>
@@ -612,8 +613,8 @@ function LocationSection({
 
   if (offer.location_scope === 'NATIONWIDE') {
     return (
-      <section className="rounded-2xl border bg-card p-4 shadow-sm">
-        <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+      <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+        <h2 className="mb-2 flex items-center gap-2 font-display text-base font-bold">
           <Globe className="size-4 text-primary" aria-hidden="true" />
           {t('location.nationwide')}
         </h2>
@@ -641,9 +642,9 @@ function LocationSection({
 
   if (merchantPlace) {
     return (
-      <section className="rounded-2xl border bg-card p-4 shadow-sm">
+      <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
+          <h2 className="flex items-center gap-2 font-display text-base font-bold">
             <MapPin className="size-4 text-primary" aria-hidden="true" />
             {t('offer.participatingOutlets')}
           </h2>

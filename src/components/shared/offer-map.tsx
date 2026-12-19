@@ -14,6 +14,7 @@ import {
   cleanLocationText,
 } from '@/lib/offers'
 import { useI18n } from '@/i18n'
+import { cn } from '@/lib/utils'
 import { env } from '@/config/env'
 
 interface OfferMapProps {
@@ -163,7 +164,8 @@ export function OfferMap({ offers, userLocation, className, selectedOfferId, onS
   return (
     <div
       ref={containerRef}
-      className={className}
+      // `offer-map` scopes the theme overrides for Leaflet's own stylesheet in globals.css.
+      className={cn('offer-map', className)}
       role="region"
       aria-label={t('nearby.mapLabel')}
     />

@@ -9,6 +9,8 @@ import { OfferGridSkeleton } from '@/components/shared/skeletons'
 import { ErrorState } from '@/components/shared/error-state'
 import { EmptyState } from '@/components/shared/empty-state'
 import { LoadMore } from '@/components/shared/load-more'
+import { PageHeader } from '@/components/shared/page-header'
+import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import { useCategories } from '@/hooks/use-categories'
 import { PAGE_SIZE, usePagedOffers } from '@/hooks/use-paged-offers'
@@ -32,30 +34,34 @@ export function CategoryLandingPage({ slug }: CategoryLandingPageProps) {
   const live = useMemo(() => paged.offers.filter((o) => !isExpired(o.valid_to)), [paged.offers])
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <header className="space-y-2">
-        <p className="text-sm text-muted-foreground">
-          <Link href="/" className="hover:text-foreground">
-            {t('nav.home')}
-          </Link>
-          <span aria-hidden="true"> / </span>
-          <Link href="/explore" className="hover:text-foreground">
-            {t('nav.explore')}
-          </Link>
-          <span aria-hidden="true"> / </span>
-          {category}
-        </p>
-        <h1 className="text-3xl font-extrabold tracking-tight">{category}</h1>
-        <p className="text-muted-foreground">
-          {t('landing.categorySubtitle', { category })}
-        </p>
-        <Link
-          href={`/explore?category=${encodeURIComponent(category)}`}
-          className="text-sm font-semibold text-primary hover:underline"
-        >
-          {t('landing.openExplore')}
-        </Link>
-      </header>
+    <div className="container-page space-y-6 py-6 lg:py-8">
+      <PageHeader
+        title={category}
+        subtitle={
+          <>
+            <nav
+              aria-label={t('nav.breadcrumb')}
+              className="mb-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
+            >
+              <Link href="/" className="hover:text-foreground">
+                {t('nav.home')}
+              </Link>
+              <span aria-hidden="true">/</span>
+              <Link href="/explore" className="hover:text-foreground">
+                {t('nav.explore')}
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="font-medium text-foreground">{category}</span>
+            </nav>
+            <p>{t('landing.categorySubtitle', { category })}</p>
+          </>
+        }
+        actions={
+          <Button variant="outline" asChild>
+            <Link href={`/explore?category=${encodeURIComponent(category)}`}>{t('landing.openExplore')}</Link>
+          </Button>
+        }
+      />
 
       {paged.loading ? (
         <OfferGridSkeleton />

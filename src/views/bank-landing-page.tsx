@@ -9,6 +9,8 @@ import { OfferGridSkeleton } from '@/components/shared/skeletons'
 import { ErrorState } from '@/components/shared/error-state'
 import { EmptyState } from '@/components/shared/empty-state'
 import { LoadMore } from '@/components/shared/load-more'
+import { PageHeader } from '@/components/shared/page-header'
+import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import { PAGE_SIZE, usePagedOffers } from '@/hooks/use-paged-offers'
 import { getBankInfo, getBankName } from '@/lib/banks'
@@ -29,28 +31,34 @@ export function BankLandingPage({ code }: BankLandingPageProps) {
   const live = useMemo(() => paged.offers.filter((o) => !isExpired(o.valid_to)), [paged.offers])
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
-      <header className="space-y-2">
-        <p className="text-sm text-muted-foreground">
-          <Link href="/" className="hover:text-foreground">
-            {t('nav.home')}
-          </Link>
-          <span aria-hidden="true"> / </span>
-          <Link href="/explore" className="hover:text-foreground">
-            {t('nav.explore')}
-          </Link>
-          <span aria-hidden="true"> / </span>
-          {info?.short || name}
-        </p>
-        <h1 className="text-3xl font-extrabold tracking-tight">{name}</h1>
-        <p className="text-muted-foreground">{t('landing.bankSubtitle', { bank: name })}</p>
-        <Link
-          href={`/explore?bank=${encodeURIComponent(bankCode)}`}
-          className="text-sm font-semibold text-primary hover:underline"
-        >
-          {t('landing.openExplore')}
-        </Link>
-      </header>
+    <div className="container-page space-y-6 py-6 lg:py-8">
+      <PageHeader
+        title={name}
+        subtitle={
+          <>
+            <nav
+              aria-label={t('nav.breadcrumb')}
+              className="mb-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
+            >
+              <Link href="/" className="hover:text-foreground">
+                {t('nav.home')}
+              </Link>
+              <span aria-hidden="true">/</span>
+              <Link href="/explore" className="hover:text-foreground">
+                {t('nav.explore')}
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="font-medium text-foreground">{info?.short || name}</span>
+            </nav>
+            <p>{t('landing.bankSubtitle', { bank: name })}</p>
+          </>
+        }
+        actions={
+          <Button variant="outline" asChild>
+            <Link href={`/explore?bank=${encodeURIComponent(bankCode)}`}>{t('landing.openExplore')}</Link>
+          </Button>
+        }
+      />
 
       {paged.loading ? (
         <OfferGridSkeleton />
