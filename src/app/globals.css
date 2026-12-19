@@ -273,6 +273,25 @@
       color-mix(in srgb, var(--tone-bg) 75%, transparent)
     );
   }
+
+  /* Sheen that sweeps across card media on hover (parent needs .group). */
+  .media-shine {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .media-shine::after {
+    content: '';
+    position: absolute;
+    inset: -20% -60%;
+    background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.28) 50%, transparent 58%);
+    transform: translateX(-100%);
+  }
+  .group:hover .media-shine::after {
+    transform: translateX(100%);
+    transition: transform 0.9s ease;
+  }
 }
 
 @layer utilities {
