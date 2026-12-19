@@ -9,7 +9,7 @@ interface DiscountLabelProps {
   offer: Offer
   size?: 'sm' | 'md' | 'lg'
   className?: string
-  /** Ribbon on cards, circular seal on detail, or text-only. */
+  /** Pill on card media, circular seal on detail, or text-only. */
   variant?: 'ribbon' | 'badge' | 'text'
 }
 
@@ -53,7 +53,7 @@ export function DiscountLabel({
     return (
       <span
         className={cn(
-          'inline-flex aspect-square flex-col items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#eab308] text-center font-black tracking-tight text-accent-foreground shadow-elevated ring-4 ring-white/90',
+          'inline-flex aspect-square flex-col items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#eab308] text-center font-black tracking-tight text-accent-foreground shadow-elevated ring-4 ring-white/90 dark:ring-background',
           size === 'lg' ? 'size-[5.5rem] text-xs leading-tight sm:size-24 sm:text-sm' : 'size-14 text-[10px] leading-tight',
           className
         )}
@@ -64,19 +64,19 @@ export function DiscountLabel({
     )
   }
 
-  // Ribbon — primary card treatment from the design concepts
+  // Card pill. It spells the discount out in words, in the bank's own
+  // qualifier, so a card never reduces "Up to 35% off" to a bare "35% OFF".
   return (
     <span
       className={cn(
-        'pointer-events-none absolute top-0 left-0 z-10 inline-flex items-center rounded-br-2xl rounded-tl-[1.15rem] bg-gradient-to-r from-primary to-primary-strong px-3 py-1.5 font-display text-[11px] font-extrabold tracking-wide text-primary-foreground uppercase shadow-elevated',
-        'after:absolute after:right-0 after:bottom-0 after:left-0 after:h-0.5 after:bg-gradient-to-r after:from-transparent after:via-accent/80 after:to-accent',
-        size === 'lg' && 'px-4 py-2 text-sm',
-        size === 'sm' && 'px-2.5 py-1 text-[10px]',
+        'pointer-events-none absolute top-3 left-3 z-10 inline-flex max-w-[calc(100%-3.25rem)] items-center rounded-full bg-primary-fill px-3 py-1 font-display text-xs font-extrabold tracking-tight text-primary-fill-foreground shadow-md',
+        size === 'lg' && 'px-4 py-1.5 text-sm',
+        size === 'sm' && 'px-2.5 py-0.5 text-[11px]',
         className
       )}
       title={text}
     >
-      {shortLabel}
+      {text}
     </span>
   )
 }

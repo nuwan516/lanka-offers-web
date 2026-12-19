@@ -8,6 +8,8 @@ import { OfferCard } from '@/features/offers'
 import { OfferGridSkeleton } from '@/components/shared/skeletons'
 import { ErrorState } from '@/components/shared/error-state'
 import { EmptyState } from '@/components/shared/empty-state'
+import { PageHeader } from '@/components/shared/page-header'
+import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import { useSavedOffers } from '@/hooks/use-saved-offers'
 import { fetchOffersByIds } from '@/services/api/offers'
@@ -50,25 +52,22 @@ export function SavedPage() {
   }, [idsKey, nonce])
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 motion-safe:animate-in motion-safe:fade-in sm:px-6 lg:px-8 lg:py-8">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('saved.title')}</h1>
-          <p className="text-sm text-muted-foreground">
-            {loading
-              ? t('common.loading')
-              : savedOffers.length > 0
-                ? t('saved.onDevice', { count: savedOffers.length })
-                : t('saved.localNote')}
-          </p>
-        </div>
-        <Link
-          href="/preferences"
-          className="text-sm font-semibold text-primary hover:underline"
-        >
-          {t('nav.preferences')}
-        </Link>
-      </div>
+    <div className="container-page space-y-6 py-6 motion-safe:animate-in motion-safe:fade-in lg:py-8">
+      <PageHeader
+        title={t('saved.title')}
+        subtitle={
+          loading
+            ? t('common.loading')
+            : savedOffers.length > 0
+              ? t('saved.onDevice', { count: savedOffers.length })
+              : t('saved.localNote')
+        }
+        actions={
+          <Button variant="outline" asChild>
+            <Link href="/preferences">{t('nav.preferences')}</Link>
+          </Button>
+        }
+      />
       {loading ? (
         <OfferGridSkeleton />
       ) : error ? (

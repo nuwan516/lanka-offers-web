@@ -1,6 +1,9 @@
 'use client'
 
 import Link from 'next/link'
+import { ArrowRight, Hourglass } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 
 interface ComingSoonPageProps {
@@ -12,18 +15,23 @@ export function ComingSoonPage({ titleKey, bodyKey }: ComingSoonPageProps) {
   const { t } = useI18n()
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col items-start gap-4 px-4 py-16">
-      <p className="rounded-full border border-border/80 bg-card px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {t('comingSoon.badge')}
-      </p>
-      <h1 className="text-3xl font-extrabold tracking-tight">{t(titleKey)}</h1>
-      <p className="text-muted-foreground">{t(bodyKey)}</p>
-      <Link
-        href="/explore"
-        className="inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
-      >
-        {t('comingSoon.cta')}
-      </Link>
+    <div className="container-page py-10 lg:py-14">
+      <div className="page-hero mx-auto max-w-2xl space-y-4 p-6 sm:p-10">
+        <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-soft px-3 py-1 text-xs font-bold tracking-wide text-primary uppercase">
+          <Hourglass className="size-3.5" aria-hidden="true" />
+          {t('comingSoon.badge')}
+        </p>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
+          {t(titleKey)}
+        </h1>
+        <p className="max-w-xl text-base leading-relaxed text-pretty text-muted-foreground">{t(bodyKey)}</p>
+        <Button asChild variant="accent" size="lg" className="font-bold">
+          <Link href="/explore">
+            {t('comingSoon.cta')}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </Button>
+      </div>
     </div>
   )
 }

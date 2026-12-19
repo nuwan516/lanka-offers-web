@@ -77,19 +77,26 @@ export function useNotifications() {
   )
   const remoteStarted = useRef(false)
 
+  // Remote alerts are a bonus on top of the local inbox. A cancelled fetch (the panel
+  // closed), being offline, or an API without this endpoint leaves the local list as is
+  // instead of surfacing as an unhandled error.
   const refreshRemote = useCallback(async (signal?: AbortSignal) => {
-    const remote = await fetchNotifications(signal)
-    if (signal?.aborted) return
-    mergeRemoteNotifications(
-      remote.map((n) => ({
-        id: n.id,
-        title: n.title,
-        body: n.body,
-        imageUrl: n.imageUrl,
-        deepLink: n.deepLink,
-        sentAt: n.sentAt,
-      }))
-    )
+    try {
+      const remote = await fetchNotifications(signal)
+      if (signal?.aborted) return
+      mergeRemoteNotifications(
+        remote.map((n) => ({
+          id: n.id,
+          title: n.title,
+          body: n.body,
+          imageUrl: n.imageUrl,
+          deepLink: n.deepLink,
+          sentAt: n.sentAt,
+        }))
+      )
+    } catch {
+      /* best effort */
+    }
   }, [])
 
   useEffect(() => {

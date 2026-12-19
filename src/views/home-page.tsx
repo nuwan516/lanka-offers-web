@@ -2,25 +2,35 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, MapPin, Search } from 'lucide-react'
+import { ArrowUpRight, Calendar, CreditCard, MapPin, Percent, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { OfferCard } from '@/features/offers'
 import { OfferGridSkeleton } from '@/components/shared/skeletons'
 import { ErrorState } from '@/components/shared/error-state'
-import { CategoryGridCard, HeroCategoryBadge } from '@/components/shared/category-badge'
 import { HeroCarousel } from '@/components/engagement/hero-carousel'
 import { SeasonalOverlay } from '@/components/engagement/seasonal-overlay'
+import { SectionHeader } from '@/components/shared/section-header'
+import { BankMonogram } from '@/components/shared/bank-badge'
 import { useI18n } from '@/i18n'
 import { useCategories } from '@/hooks/use-categories'
 import { usePagedOffers } from '@/hooks/use-paged-offers'
 import { useReferenceData } from '@/hooks/use-reference-data'
-import { BANKS, resolveBankLogoSrc } from '@/lib/banks'
+import { BANKS, bankTone, resolveBankLogoSrc } from '@/lib/banks'
 import { isExpired } from '@/lib/offers'
+import { slugify } from '@/lib/slugs'
 import { cn } from '@/lib/utils'
 
-const FALLBACK_HERO_CATEGORIES = ['Dining', 'Shopping', 'Hotels', 'Travel', 'Supermarkets', 'Health']
+const GUIDE = [
+  { key: 'upTo', icon: Percent, tone: 'bank-tone-1' },
+  { key: 'cards', icon: CreditCard, tone: 'bank-tone-3' },
+  { key: 'dates', icon: Calendar, tone: 'bank-tone-2' },
+] as const
+
+const chipClass =
+  'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/80 bg-card px-3.5 py-1.5 text-sm font-medium text-foreground/85 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary-soft hover:text-primary dark:bg-secondary'
 
 export function HomePage() {
   const { t } = useI18n()
@@ -33,11 +43,7 @@ export function HomePage() {
 
   const live = useMemo(() => offers.filter((o) => !isExpired(o.valid_to)), [offers])
   const latest = useMemo(() => live.slice(0, 8), [live])
-  const heroCategories = useMemo(
-    () => (allCategories.length > 0 ? allCategories.slice(0, 6) : FALLBACK_HERO_CATEGORIES),
-    [allCategories]
-  )
-  const browseCategories = useMemo(() => allCategories.slice(0, 12), [allCategories])
+  const categories = useMemo(() => allCategories.slice(0, 8), [allCategories])
 
   const bankRows = useMemo(() => {
     const byCode = new Map(
@@ -59,60 +65,113 @@ export function HomePage() {
     if (q) router.push(`/explore?search=${encodeURIComponent(q)}`)
   }
 
-  const heroFooter = (
-    <div className="space-y-6">
-      <form
-        onSubmit={handleSearch}
-        role="search"
-        className="flex w-full max-w-2xl items-center gap-1.5 rounded-full bg-white p-1.5 shadow-elevated ring-1 ring-black/5"
-      >
-        <div className="relative flex flex-1 items-center">
-          <Search
-            className="pointer-events-none absolute left-3.5 size-4 text-slate-400 sm:left-4 sm:size-5"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('search.placeholder')}
-            aria-label={t('search.placeholder')}
-            className="h-10 w-full rounded-full bg-transparent pr-3 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none sm:h-11 sm:pl-12 sm:text-base"
-          />
-        </div>
-        <Button
-          type="submit"
-          className="h-10 shrink-0 rounded-full bg-[#c8102e] px-4 text-sm font-bold text-white shadow-sm hover:bg-[#9f0c24] sm:h-11 sm:px-6"
-        >
-          {t('search.button')}
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </Button>
-      </form>
-
-      <div className="space-y-2">
-        <div className="-mx-4 flex items-start gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:gap-4 sm:overflow-visible sm:px-0">
-          {heroCategories.map((c) => (
-            <HeroCategoryBadge key={c} category={c} />
-          ))}
-          <HeroCategoryBadge
-            category="More"
-            href="/explore"
-            label={t('home.categoriesMore')}
-            isMore
-          />
-        </div>
-      </div>
-    </div>
-  )
-
   return (
-    <div className="space-y-10 pb-6 sm:space-y-14 sm:pb-10">
+    <div className="pb-4 sm:pb-8">
       <SeasonalOverlay />
       <h1 className="sr-only">{t('app.tagline')}</h1>
 
-      <HeroCarousel placement="homepage-hero" fullBleed footerSlot={heroFooter} />
+      <section className="container-page pt-5 sm:pt-8">
+        <HeroCarousel placement="homepage-hero" />
+      </section>
 
-      <div className="mx-auto max-w-[1440px] space-y-12 px-4 sm:space-y-14 sm:px-6 lg:px-8">
+      <section aria-label={t('search.placeholder')} className="container-page mt-6 sm:mt-8">
+        <form
+          onSubmit={handleSearch}
+          role="search"
+          className="mx-auto flex max-w-3xl flex-col gap-2 sm:flex-row sm:items-center sm:rounded-full sm:border sm:border-border/80 sm:bg-card sm:p-1.5 sm:shadow-card sm:focus-within:border-primary/40 sm:focus-within:shadow-elevated"
+        >
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('search.placeholder')}
+              className="h-12 rounded-full bg-surface pl-10 text-base shadow-card sm:border-transparent sm:bg-transparent sm:text-sm sm:shadow-none dark:bg-secondary sm:dark:bg-transparent"
+              aria-label={t('search.placeholder')}
+            />
+          </div>
+          <Button type="submit" variant="accent" className="h-12 rounded-full px-7 text-base font-bold sm:h-11 sm:text-sm">
+            {t('search.button')}
+          </Button>
+        </form>
+
+        <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
+          <Link
+            href="/nearby"
+            className={cn(chipClass, 'border-primary/25 bg-primary-soft font-semibold text-primary hover:border-primary/40 hover:bg-primary-soft dark:bg-primary-soft/60 dark:text-primary dark:hover:bg-primary-soft')}
+          >
+            <MapPin className="size-4" aria-hidden="true" />
+            {t('home.nearbyCta')}
+          </Link>
+          <span className="sr-only">{t('home.categories')}</span>
+          {categories.map((c) => (
+            <Link key={c} href={`/categories/${slugify(c)}`} className={chipClass}>
+              {c}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="banks-heading" className="container-page mt-12 space-y-4 sm:mt-16 sm:space-y-5">
+        <SectionHeader
+          id="banks-heading"
+          eyebrow={t('home.eyebrow')}
+          title={t('bank.title')}
+          actionLabel={t('common.viewAll')}
+          actionHref="/explore"
+        />
+        <ul className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 md:grid-cols-3 lg:grid-cols-5">
+          {bankRows.map((b) => {
+            const hasOffers = b.count === undefined || b.count > 0
+            const body = (
+              <>
+                <span className="flex size-10 items-center justify-center overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-border/70">
+                  {b.logoSrc ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={b.logoSrc} alt="" className="h-7 w-9 object-contain" />
+                  ) : (
+                    <BankMonogram bankName={b.code} className="h-auto min-w-0 rounded-none bg-transparent text-foreground" />
+                  )}
+                </span>
+                <span className="block text-sm leading-snug font-bold text-foreground">{b.name}</span>
+                <span className="text-xs text-muted-foreground">
+                  {b.count === undefined
+                    ? ' '
+                    : b.count > 0
+                      ? t('bank.activeOffers', { count: b.count })
+                      : t('bank.noActive')}
+                </span>
+              </>
+            )
+            return (
+              <li key={b.code} className={cn('w-[10.5rem] shrink-0 sm:w-auto', `bank-tone-${bankTone(b.code)}`)}>
+                {hasOffers ? (
+                  <Link
+                    href={`/banks/${b.code}`}
+                    className="bank-tint group relative flex h-full flex-col gap-2.5 overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-elevated"
+                  >
+                    {body}
+                    <ArrowUpRight
+                      className="absolute top-3 right-3 size-4 text-primary opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ) : (
+                  <div className="flex h-full flex-col gap-2.5 rounded-2xl border border-dashed border-border bg-surface/50 p-4 opacity-80">
+                    {body}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+
+      <section aria-label={t('home.latest')} className="container-page mt-12 sm:mt-16">
         <OfferSection
           title={t('home.latest')}
           offers={latest}
@@ -124,152 +183,65 @@ export function HomePage() {
           viewAll={t('common.viewAll')}
           href="/explore"
         />
+      </section>
 
-        {browseCategories.length > 0 ? (
-          <section aria-labelledby="categories-heading" className="space-y-4">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 id="categories-heading" className="font-display text-xl font-bold tracking-tight sm:text-2xl">
-                {t('home.categories')}
-              </h2>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  asChild
-                  className="rounded-full border-primary/25 bg-card text-primary hover:bg-primary-soft"
-                >
-                  <Link href="/nearby">
-                    <MapPin className="size-4" aria-hidden="true" />
-                    {t('home.nearbyCta')}
-                  </Link>
-                </Button>
-                <Button variant="ghost" size="sm" asChild className="text-primary hover:bg-primary-soft">
-                  <Link href="/explore">
-                    {t('common.viewAll')}
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-              {browseCategories.map((category) => (
-                <CategoryGridCard key={category} category={category} />
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        <section aria-labelledby="banks-heading" className="space-y-4">
-          <div className="flex items-end justify-between gap-3">
-            <h2 id="banks-heading" className="font-display text-xl font-bold tracking-tight sm:text-2xl">
-              {t('bank.title')}
-            </h2>
-            <Button variant="ghost" size="sm" asChild className="text-primary hover:bg-primary-soft">
-              <Link href="/explore">
-                {t('common.viewAll')}
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-          <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 md:grid-cols-3 lg:grid-cols-5">
-            {bankRows.map((b) => {
-              const hasOffers = b.count === undefined || b.count > 0
-              const body = (
-                <>
-                  <BankHomeMark short={b.short} logoSrc={b.logoSrc} />
-                  <span className="mt-2.5 block text-sm leading-snug font-semibold text-foreground">{b.name}</span>
-                  <span className="mt-0.5 block text-xs text-muted-foreground">
-                    {b.count === undefined
-                      ? ' '
-                      : b.count > 0
-                        ? t('bank.activeOffers', { count: b.count })
-                        : t('bank.noActive')}
+      <section aria-labelledby="guide-heading" className="container-page mt-12 sm:mt-16">
+        <div className="space-y-5">
+          <SectionHeader
+            id="guide-heading"
+            title={t('home.guide.title')}
+            className="[&_h2]:sm:text-2xl lg:[&_h2]:sm:text-3xl]"
+          />
+          <dl className="grid gap-4 sm:grid-cols-3">
+            {GUIDE.map(({ key, icon: Icon, tone }) => (
+              <div
+                key={key}
+                className="surface-panel flex h-full flex-col gap-3 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated"
+              >
+                <dt className="flex items-center gap-3">
+                  <span className={cn('bank-tone inline-flex size-11 shrink-0 items-center justify-center rounded-2xl', tone)}>
+                    <Icon className="size-5" aria-hidden="true" />
                   </span>
-                </>
-              )
-              return (
-                <li key={b.code} className="w-[9.5rem] shrink-0 sm:w-auto">
-                  {hasOffers ? (
-                    <Link
-                      href={`/banks/${b.code}`}
-                      className="block h-full rounded-2xl border border-border/80 bg-card p-3.5 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-elevated"
-                    >
-                      {body}
-                    </Link>
-                  ) : (
-                    <div className={cn('h-full rounded-2xl border border-dashed bg-surface p-3.5')}>{body}</div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-
-        <section
-          aria-labelledby="guide-heading"
-          className="space-y-5 rounded-[1.5rem] border border-border/80 bg-card p-5 shadow-card sm:p-7"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="guide-heading" className="font-display text-xl font-bold tracking-tight sm:text-2xl">
-              {t('home.guide.title')}
-            </h2>
-            <Button variant="ghost" size="sm" asChild className="text-primary hover:bg-primary-soft">
-              <Link href="/about">
-                {t('nav.about')}
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-          <dl className="grid gap-5 sm:grid-cols-3">
-            {(['upTo', 'cards', 'dates'] as const).map((k) => (
-              <div key={k} className="space-y-1.5 rounded-2xl bg-surface/80 p-4">
-                <dt className="text-sm font-bold text-primary">{t(`home.guide.${k}.title`)}</dt>
-                <dd className="text-sm leading-6 text-pretty text-muted-foreground">
-                  {t(`home.guide.${k}.body`)}
+                  <span className="font-display text-base font-bold tracking-tight text-foreground">
+                    {t(`home.guide.${key}.title`)}
+                  </span>
+                </dt>
+                <dd className="text-sm leading-relaxed text-pretty text-muted-foreground">
+                  {t(`home.guide.${key}.body`)}
                 </dd>
               </div>
             ))}
           </dl>
-        </section>
-      </div>
+        </div>
+      </section>
+
+      <section className="container-page mt-12 sm:mt-16">
+        <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-primary-fill via-[#d81b3a] to-[#e85d04] p-6 text-white shadow-elevated sm:p-10 sm:rounded-[2rem]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 -right-16 size-80 rounded-full bg-accent/30 blur-3xl"
+          />
+          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-xl space-y-2">
+              <p className="eyebrow-label text-white/80">
+                <MapPin className="size-3.5 text-accent" aria-hidden="true" />
+                {t('nav.nearby')}
+              </p>
+              <h2 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
+                {t('nearby.permissionTitle')}
+              </h2>
+              <p className="text-sm leading-relaxed text-white/90 sm:text-base">{t('nearby.permissionHint')}</p>
+            </div>
+            <Button asChild size="lg" variant="accent" className="shrink-0 font-bold">
+              <Link href="/nearby">
+                {t('home.nearbyCta')}
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
     </div>
-  )
-}
-
-interface OfferSectionProps {
-  title: string
-  offers: Parameters<typeof OfferCard>[0]['offer'][]
-  loading: boolean
-  error: Error | null
-  onRetry: () => void
-  emptyTitle: string
-  emptyHint: string
-  viewAll: string
-  href: string
-}
-
-function BankHomeMark({ short, logoSrc }: { short: string; logoSrc: string | null }) {
-  const [broken, setBroken] = useState(false)
-  if (logoSrc && !broken) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={logoSrc}
-        alt=""
-        aria-hidden="true"
-        className="h-8 w-11 rounded-lg bg-card object-contain"
-        onError={() => setBroken(true)}
-      />
-    )
-  }
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-flex h-8 min-w-11 items-center justify-center rounded-lg bg-primary-soft px-2 text-xs font-bold tracking-wide text-primary"
-    >
-      {short}
-    </span>
   )
 }
 
@@ -283,18 +255,20 @@ function OfferSection({
   emptyHint,
   viewAll,
   href,
-}: OfferSectionProps) {
+}: {
+  title: string
+  offers: Parameters<typeof OfferCard>[0]['offer'][]
+  loading: boolean
+  error: Error | null
+  onRetry: () => void
+  emptyTitle: string
+  emptyHint: string
+  viewAll: string
+  href: string
+}) {
   return (
-    <section aria-label={title} className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
-        <Button variant="ghost" size="sm" asChild className="text-primary hover:bg-primary-soft hover:text-primary">
-          <Link href={href}>
-            {viewAll}
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </Button>
-      </div>
+    <div className="space-y-5">
+      <SectionHeader title={title} actionLabel={viewAll} actionHref={href} />
       {loading && offers.length === 0 ? (
         <OfferGridSkeleton count={8} className="lg:grid-cols-4" />
       ) : error ? (
@@ -308,6 +282,6 @@ function OfferSection({
           ))}
         </div>
       )}
-    </section>
+    </div>
   )
 }

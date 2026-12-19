@@ -13,7 +13,7 @@ export function ErrorState({ title, hint, onRetry }: ErrorStateProps) {
   const { t } = useI18n()
 
   return (
-    <div role="alert" className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
+    <div role="alert" className="surface-panel flex flex-col items-center justify-center gap-3 px-6 py-12 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
         <AlertCircle className="size-5" aria-hidden="true" />
       </span>

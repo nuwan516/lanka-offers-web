@@ -1,66 +1,80 @@
 'use client'
 
 import Link from 'next/link'
-import { BrandLogo } from '@/components/shared/brand-logo'
+
+import { BrandWordmark } from '@/components/shared/brand-wordmark'
 import { useI18n } from '@/i18n'
 
 export function Footer() {
   const { t } = useI18n()
+  const year = new Date().getFullYear()
+
+  const discover = [
+    { href: '/explore', label: t('nav.explore') },
+    { href: '/nearby', label: t('nav.nearby') },
+    { href: '/merchants', label: t('nav.merchants') },
+    { href: '/saved', label: t('nav.saved') },
+  ]
+  const company = [
+    { href: '/about', label: t('nav.about') },
+    { href: '/privacy', label: t('footer.privacy') },
+    { href: '/preferences', label: t('nav.preferences') },
+  ]
+
+  const linkClass =
+    'text-sm text-muted-foreground transition-colors hover:text-foreground'
 
   return (
-    <footer className="mt-10 border-t bg-surface/60">
-      <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="mt-16 border-t border-border/70 bg-surface/60">
+      <div className="container-page py-12">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.4fr]">
+          <div className="space-y-4">
+            <BrandWordmark label={t('app.name')} size={38} />
+            <p className="max-w-sm text-sm leading-relaxed text-pretty text-muted-foreground">
+              {t('footer.about')}
+            </p>
+          </div>
+
+          <nav className="space-y-3" aria-label={t('footer.discover')}>
+            <h2 className="text-xs font-bold tracking-[0.14em] text-foreground uppercase">{t('footer.discover')}</h2>
+            <ul className="space-y-2.5">
+              {discover.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={linkClass}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <nav className="space-y-3" aria-label={t('footer.company')}>
+            <h2 className="text-xs font-bold tracking-[0.14em] text-foreground uppercase">{t('footer.company')}</h2>
+            <ul className="space-y-2.5">
+              {company.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={linkClass}>
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
           <div className="space-y-3">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <BrandLogo size={30} />
-              <span className="font-display text-lg font-extrabold tracking-tight">
-                <span className="text-primary">Lanka</span>{' '}
-                <span className="text-[#c9970d] dark:text-accent">Offers</span>
-              </span>
-            </Link>
-            <p className="text-sm leading-relaxed text-muted-foreground">{t('footer.about')}</p>
-          </div>
-
-          <nav aria-label={t('footer.discover')} className="flex flex-col gap-2.5 text-sm">
-            <p className="font-display text-xs font-bold tracking-wider text-foreground uppercase">
-              {t('footer.discover')}
-            </p>
-            <Link href="/explore" className="text-muted-foreground transition-colors hover:text-primary">
-              {t('nav.explore')}
-            </Link>
-            <Link href="/merchants" className="text-muted-foreground transition-colors hover:text-primary">
-              {t('nav.merchants')}
-            </Link>
-            <Link href="/nearby" className="text-muted-foreground transition-colors hover:text-primary">
-              {t('nav.nearby')}
-            </Link>
-            <Link href="/saved" className="text-muted-foreground transition-colors hover:text-primary">
-              {t('nav.saved')}
-            </Link>
-          </nav>
-
-          <nav aria-label={t('footer.company')} className="flex flex-col gap-2.5 text-sm">
-            <p className="font-display text-xs font-bold tracking-wider text-foreground uppercase">
-              {t('footer.company')}
-            </p>
-            <Link href="/about" className="text-muted-foreground transition-colors hover:text-primary">
-              {t('nav.about')}
-            </Link>
-            <Link href="/preferences" className="text-muted-foreground transition-colors hover:text-primary">
-              {t('nav.preferences')}
-            </Link>
-            <Link href="/privacy" className="text-muted-foreground transition-colors hover:text-primary">
-              {t('footer.privacy')}
-            </Link>
-          </nav>
-
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p className="font-display text-xs font-bold tracking-wider text-foreground uppercase">
+            <h2 className="text-xs font-bold tracking-[0.14em] text-foreground uppercase">
               {t('offer.terms')}
-            </p>
-            <p className="leading-relaxed">{t('footer.disclaimer')}</p>
+            </h2>
+            <p className="text-sm leading-relaxed text-pretty text-muted-foreground">{t('footer.disclaimer')}</p>
           </div>
+        </div>
+
+        <div className="mt-10 flex flex-col gap-3 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>{t('footer.copyright', { year })}</p>
+          <p className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-primary" />
+            {t('home.hero.ctaHint')}
+          </p>
         </div>
       </div>
     </footer>

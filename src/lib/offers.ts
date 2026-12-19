@@ -185,8 +185,10 @@ export function presentOfferDescription(description?: string | null): string {
     /\n?\s*(?:Period|Eligibility|Locations?|Website|Special\s+Terms|General\s+Terms|HNB\s+INSTALLMENT)\s*:/i,
   )[0]
   const summary = (cut || '').trim()
-  // Descriptions that are only Period/Eligibility metadata should not render as Details.
+  // Descriptions that are only Period/Eligibility metadata, or only punctuation ("…"),
+  // have nothing to show and should not render an empty-looking Details card.
   if (!summary || /^(?:Period|Eligibility|Locations?|Website)\b/i.test(summary)) return ''
+  if (!/[\p{L}\p{N}]/u.test(summary)) return ''
   return summary
 }
 

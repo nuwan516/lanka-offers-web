@@ -28,7 +28,7 @@ export function BankMonogram({
     <span
       aria-hidden="true"
       className={cn(
-        'inline-flex h-5 min-w-8 shrink-0 items-center justify-center rounded-md px-1 text-[10px] font-semibold tracking-wide',
+        'bank-tone inline-flex h-5 min-w-8 shrink-0 items-center justify-center rounded-full px-1.5 text-[10px] font-bold tracking-wide',
         `bank-tone-${bankTone(bankName)}`,
         className
       )}
@@ -59,7 +59,7 @@ function BankLogoMark({
     <img
       src={src}
       alt=""
-      className={cn('size-6 shrink-0 rounded-md object-contain bg-card', className)}
+      className={cn('size-6 shrink-0 rounded-md bg-card object-contain p-0.5', className)}
       onError={() => setBroken(true)}
     />
   )

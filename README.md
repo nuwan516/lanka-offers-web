@@ -16,6 +16,8 @@ Next.js is the only runtime (`next dev` / `next start`, port 5173). The earlier 
 - `src/lib/notifications/*` — local-first Deals Alerts (localStorage; no accounts).
 - `src/lib/offer-badge.ts` — merchant > bank logo badge priority on cards.
 - `src/i18n/{en,si,ta}.json` — translations. Every `t()` key must exist in `en.json`; `si`/`ta` must have the same keys.
+- `src/app/globals.css` — design tokens (light and dark) and the shared layout helpers; `src/lib/theme-init.ts` — pre-paint theme script. See **Theming & layout**.
+- `src/components/shared/{page-header,section-header,brand-wordmark}.tsx` — shared page furniture (title band, section headings, logo lock-up).
 
 ## Setup
 
@@ -34,7 +36,16 @@ npm run dev
 ## Hero banners & Deals Alerts
 
 - Homepage hero (`HeroCarousel`) loads `GET /api/banners/active?placement=homepage-hero`. Supports `PROMOTIONAL` image slides and `FEATURED_OFFERS` (resolved offer cards, max 5 slides).
-- Deals Alerts are **local-first**: saved offers / “Set deal alert” write to `localStorage` (`lanka_offers_notifications_v1`). Cap 50 rows; dismissed older than 30 days are pruned on load. Mark read / dismiss / clear all work without an account. Remote admin push campaigns merge into the same inbox when available.
+- Deals Alerts are **local-first**: saved offers / “Set deal alert” write to `localStorage` (`lanka_offers_notifications_v1`). Cap 50 rows; dismissed older than 30 days are pruned on load. Mark read / dismiss / clear all work without an account. Remote admin push campaigns merge into the same inbox when available; that fetch is best-effort and never surfaces an error.
+
+## Theming & layout
+
+- **The light palette is the brand reference** (`:root` in `src/app/globals.css`): warm off-white background, crimson `#c8102e`, gold `#f5c518`. Dark mode is the `.dark` block in the same file. Both set `color-scheme`, so scrollbars and native date pickers follow the theme.
+- Crimson has two roles so both themes stay readable: `text-primary` is for **text and icon accents**, while **solid fills** use `bg-primary-fill` with `text-primary-fill-foreground`. Do not put hard-coded white text on `bg-primary` or `bg-primary-strong`: in dark mode those are light pinks.
+- The theme is a class on `<html>`. `src/lib/theme-init.ts` runs before the first paint (`InlineScript` in `layout.tsx`) so dark-mode visitors never see a light flash, and it mirrors the resolution rule in `theme-provider.tsx`: follow the system preference until the visitor picks a theme (stored as `theme` in `localStorage`). Change the rule in both places or they will disagree.
+- Layout helpers in `globals.css`: `.container-page` (one gutter for every page), `.surface-panel` (hairline card), `.page-hero` (title band), `.glass-bar` (frosted header/dock), `.eyebrow-label`, and `.bank-tone-0…7` with `.bank-tint` (a stable decorative tint per bank — **not** an official bank colour).
+- Map styles for Leaflet sit **outside** the cascade layers, scoped to `.offer-map`, because Leaflet's own stylesheet is unlayered and would otherwise win. Dark mode darkens the OSM tiles with a CSS filter instead of adding a second tile host (which would break the "no external requests" e2e rule).
+- On phones the bottom navigation is a floating dock about 5.5rem tall. Anything fixed to the bottom of the viewport must sit above it with `bottom-[calc(5.75rem+env(safe-area-inset-bottom))]` (see the offer page's action bar and the feedback prompt).
 
 ## Commands
 
@@ -53,11 +64,13 @@ npm run dev
 
 - Every `/api` request is answered from fixtures (`tests/e2e/support.ts`). Map tiles are stubbed and any other external request is blocked and fails the test.
 - The e2e build points the API proxy at a dead local port (`scripts/e2e-server.mjs`), so nothing can reach the real API even if a test missed an interception.
-- Covered: home, navigation, search, bank and sort filters, offer cards and detail (discount wording, expired, online, island-wide, confirmed branch), nearby (area-only vs confirmed branches, radius, city, denied location, map pins), language switching (Sinhala/Tamil wording, persistence, no overflow at phone width), mobile navigation and filter sheet, error states with retry.
+- Covered: home, navigation (including a bank card on Home opening that bank's page), search, bank and sort filters, offer cards and detail (discount wording, expired, online, island-wide, confirmed branch), nearby (area-only vs confirmed branches, radius, city, denied location, map pins), language switching (Sinhala/Tamil wording, persistence, no overflow at phone width), mobile navigation and filter sheet, error states with retry.
+- Home bank cards open each bank's own landing page (`/banks/{code}`); filtering the list by bank lives in Explore.
 - `@mobile`-tagged tests run in the `mobile` project (Pixel 7 viewport). Run one project with `npx playwright test --project=desktop`.
 
 ## Known limitations
 
 - Bank/merchant logos come from the public API when present; otherwise cards fall back to name/monogram.
-- Sinhala/Tamil strings added in the redesign, including the latest UI pass (`home.eyebrow`, `search.searching`, `filters.showResults`, `filters.sheetHint`, `filters.remove`, `location.onlineShort`, `location.nationwideShort`, `nearby.mapLabel`, `nearby.showOnMap`, `nearby.mapCount`, `nearby.notOnMap`, `offer.branchOne`, `offer.branchMany`, `offer.outletNotes`, `offer.contact`, `offer.participatingOutlets`, `offer.openInMaps`, `offer.redeemOnline`, `merchants.alsoKnown`, `merchants.availableWith`, `merchants.browseAll`, `merchants.filtered`, `saved.onDevice`, `saved.localNote`, `footer.privacy`, `notFound.title`, `notFound.body`, `notFound.home`, `nav.breadcrumb`), need native-speaker review.
+- Sinhala/Tamil strings added in the redesign, including the latest UI pass (`home.eyebrow`, `search.searching`, `filters.showResults`, `filters.sheetHint`, `filters.remove`, `location.onlineShort`, `location.nationwideShort`, `nearby.mapLabel`, `nearby.showOnMap`, `nearby.mapCount`, `nearby.notOnMap`, `offer.branchOne`, `offer.branchMany`, `offer.outletNotes`, `offer.contact`, `offer.participatingOutlets`, `offer.openInMaps`, `offer.redeemOnline`, `merchants.alsoKnown`, `merchants.availableWith`, `merchants.filtered`, `saved.onDevice`, `saved.localNote`, `footer.privacy`, `notFound.title`, `notFound.body`, `notFound.home`, `nav.breadcrumb`), and the dark-mode / About / notifications pass (`about.*`, `nav.about`, `footer.about`, `footer.discover`, `footer.company`, `footer.copyright`, `home.categoriesMore`, `merchants.showMore`, `merchants.browseAll`, `notifications.unreadOnly`, `notifications.allRead`, `notifications.push.*`), need native-speaker review.
+- The theme is checked by eye and by the e2e structure tests; there is no automated contrast check for either palette.
 - Accessibility is checked structurally (landmarks, skip link, current-page state); no automated contrast or screen-reader audit has been run.

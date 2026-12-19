@@ -5,6 +5,7 @@ import { ExternalLink, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { fetchBanners } from '@/services/api/engagement'
+import { useI18n } from '@/i18n'
 import type { PublicBanner } from '@/types'
 import { cn } from '@/lib/utils'
 
@@ -15,6 +16,7 @@ const DISMISS_KEY = 'lo.top-bar-banner.dismissed'
  * Clients previously ignored this placement, so admin “top-bar” banners never appeared.
  */
 export function TopBarBanner() {
+  const { t } = useI18n()
   const [banner, setBanner] = useState<PublicBanner | null>(null)
   const [hidden, setHidden] = useState(true)
 
@@ -27,13 +29,17 @@ export function TopBarBanner() {
       /* private mode */
     }
 
-    fetchBanners('top-bar', controller.signal).then((items) => {
-      if (controller.signal.aborted) return
-      const first = items.find((b) => b.bannerType !== 'FEATURED_OFFERS') ?? items[0]
-      if (!first || first.id === dismissedId) return
-      setBanner(first)
-      setHidden(false)
-    })
+    fetchBanners('top-bar', controller.signal)
+      .then((items) => {
+        if (controller.signal.aborted) return
+        const first = items.find((b) => b.bannerType !== 'FEATURED_OFFERS') ?? items[0]
+        if (!first || first.id === dismissedId) return
+        setBanner(first)
+        setHidden(false)
+      })
+      .catch(() => {
+        /* cancelled on unmount, or the request failed: nothing to show */
+      })
 
     return () => controller.abort()
   }, [])
@@ -58,7 +64,7 @@ export function TopBarBanner() {
       <span className="min-w-0 flex-1 truncate font-semibold">
         {banner.title}
         {banner.subtitle ? (
-          <span className="ml-2 font-normal text-primary-foreground/85">{banner.subtitle}</span>
+          <span className="ml-2 font-normal text-primary-fill-foreground/85">{banner.subtitle}</span>
         ) : null}
       </span>
       {href ? (
@@ -73,7 +79,7 @@ export function TopBarBanner() {
   return (
     <div
       className={cn(
-        'relative z-30 border-b border-primary/20 bg-primary text-primary-foreground',
+        'relative z-30 border-b border-primary-fill-hover/40 bg-primary-fill text-primary-fill-foreground',
         'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2'
       )}
       role="region"
@@ -101,8 +107,8 @@ export function TopBarBanner() {
         <button
           type="button"
           onClick={dismiss}
-          className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-primary-foreground/80 hover:bg-white/10 hover:text-primary-foreground"
-          aria-label="Dismiss"
+          className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-primary-fill-foreground/80 hover:bg-white/15 hover:text-primary-fill-foreground"
+          aria-label={t('common.close')}
         >
           <X className="size-3.5" />
         </button>

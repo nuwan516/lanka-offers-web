@@ -4,19 +4,21 @@ import { Slot } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+// Pill buttons by default: the same silhouette as the search field and filter
+// chips, so every control on the site shares one shape language.
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 active:translate-y-px [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-sm hover:bg-primary-strong active:translate-y-px",
+          "bg-primary-fill text-primary-fill-foreground shadow-[0_8px_20px_-10px_var(--primary-fill)] hover:bg-primary-fill-hover",
         accent:
-          "bg-accent text-accent-foreground shadow-sm hover:bg-accent/90 active:translate-y-px",
+          "bg-accent text-accent-foreground shadow-[0_8px_20px_-10px_var(--accent)] hover:bg-accent/90",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
         outline:
-          "border border-border/90 bg-card text-foreground shadow-xs hover:border-primary/35 hover:bg-primary-soft hover:text-primary dark:border-input",
+          "border border-border bg-card text-foreground shadow-xs hover:border-primary/35 hover:bg-primary-soft hover:text-primary dark:border-input dark:bg-popover dark:hover:bg-primary-soft",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
@@ -24,12 +26,12 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-10 px-4 py-2 has-[>svg]:px-3",
-        xs: "h-6 gap-1 rounded-lg px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-9 gap-1.5 rounded-xl px-3.5 has-[>svg]:px-2.5",
-        lg: "h-12 rounded-2xl px-7 text-base has-[>svg]:px-5",
+        default: "h-10 px-4 py-2 has-[>svg]:px-3.5",
+        xs: "h-6 gap-1 px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-9 gap-1.5 px-3.5 has-[>svg]:px-2.5",
+        lg: "h-12 px-6 text-base has-[>svg]:px-5",
         icon: "size-10",
-        "icon-xs": "size-6 rounded-lg [&_svg:not([class*='size-'])]:size-3",
+        "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-9",
         "icon-lg": "size-11",
       },
