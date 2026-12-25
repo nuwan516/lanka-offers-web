@@ -295,13 +295,13 @@
     transform: scale(0.92);
   }
 
-  /* Warm scrim behind the discount ribbon on card media, so the crimson pill
-     stays legible over bright promotional images. */
+  /* Warm scrim behind the discount ribbon on card media, so the gold sticker
+     stays legible over bright promotional images without reading as a gray band. */
   .media-scrim-top {
     background: linear-gradient(
       to bottom,
-      rgb(0 0 0 / 32%),
-      rgb(0 0 0 / 12%)
+      rgb(26 18 16 / 20%),
+      rgb(26 18 16 / 5%)
     );
   }
 
@@ -322,6 +322,127 @@
   .group:hover .media-shine::after {
     transform: translateX(100%);
     transition: transform 0.9s ease;
+  }
+
+  /*
+   * Themu-style signature elements
+   * — big display type, gold marker highlights, sticker badges, marquee bands
+   *   and an outlined giant wordmark. All stay on the crimson/gold/cream brand.
+   */
+
+  /* Thin brand gradient line at the very top of the page. */
+  .brand-accent-line {
+    background: linear-gradient(90deg, var(--primary-fill), #e85d04 45%, var(--accent));
+  }
+
+  /* Gold marker sweep behind a highlighted hero word. Sweeps once on mount;
+     reduced-motion users simply get the static highlight. */
+  @keyframes highlight-sweep {
+    from {
+      background-size: 0% 52%;
+    }
+    to {
+      background-size: 100% 52%;
+    }
+  }
+  .highlight-marker {
+    padding-inline: 0.14em;
+    background-image: linear-gradient(104deg, var(--accent) 0%, #fbd45c 100%);
+    background-repeat: no-repeat;
+    background-position: 0 78%;
+    background-size: 100% 52%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .highlight-marker {
+      animation: highlight-sweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+    }
+  }
+
+  /* Outlined display text (transparent fill + stroke). Used by the marquee,
+     the numbered guide steps and the giant footer wordmark. */
+  .text-outline-cream {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(255 250 247 / 96%);
+  }
+  .text-outline-brand {
+    color: transparent;
+    -webkit-text-stroke: 2px color-mix(in srgb, var(--accent) 95%, transparent);
+  }
+  .text-outline-soft {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(246 238 234 / 15%);
+  }
+
+  /* Sticker badge: small rotated pill with a hard offset shadow, the way the
+     Themu theme marks prices and highlights. Flattens on card hover. */
+  .sticker-shadow {
+    box-shadow:
+      0.22rem 0.28rem 0 rgb(26 18 16 / 22%),
+      0 6px 16px rgb(26 18 16 / 16%);
+  }
+
+  /* Gentle vertical drift for decorative hero stickers. Rotation is carried
+     in a variable so each sticker can tilt differently. */
+  @keyframes sticker-float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--sticker-rot, 0deg));
+    }
+    50% {
+      transform: translateY(-0.45rem) rotate(var(--sticker-rot, 0deg));
+    }
+  }
+  .sticker-float {
+    animation: sticker-float 6s ease-in-out infinite;
+  }
+
+  /* Marquee band: banks scroll edge to edge; halts on hover/focus. The track
+     holds two identical halves so the -50% loop is seamless. */
+  @keyframes marquee-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll var(--marquee-duration, 46s) linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* Permanently dark footer shell. Overrides the palette variables for its
+     subtree, so child components (wordmark, links, monograms) re-theme
+     themselves without each needing dark-mode variants. */
+  .footer-shell {
+    --background: #221412;
+    --surface: #2a1a17;
+    --foreground: #f6eeea;
+    --card: #2a1a17;
+    --card-foreground: #f6eeea;
+    --muted: #2a1a17;
+    --muted-foreground: #cbb9b3;
+    --border: rgb(246 238 234 / 12%);
+    --primary: #ff8494;
+    --accent: #f6c915;
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .dark .footer-shell {
+    --background: #171011;
+    --surface: #1e1617;
+    --card: #1e1617;
+    --muted: #1e1617;
   }
 }
 

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 export function OfferCardSkeleton() {
   return (
     <div
-      className="flex h-full flex-col overflow-hidden rounded-[1.375rem] border border-border/70 bg-card shadow-card"
+      className="flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-card"
       aria-hidden="true"
     >
       <div className="relative">
