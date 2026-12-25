@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
 import { Heart, Menu, Search, X, Info } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,6 +20,39 @@ export function Header() {
   const pathname = usePathname() || ''
   const [search, setSearch] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  // Elevation only once the page is scrolled: the bar sits flat at the very
+  // top of the hero and gains a soft shadow + stronger border as it detaches.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // "/" focuses search, the way large storefronts do. Ignored while typing in
+  // another field so it never hijacks input.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      const tag = target?.tagName
+      if (
+        target?.isContentEditable ||
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT'
+      ) {
+        return
+      }
+      e.preventDefault()
+      searchInputRef.current?.focus()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   const navItems = [
     { href: '/explore', label: t('nav.explore') },
@@ -44,25 +77,45 @@ export function Header() {
 
   const searchForm = (
     <form onSubmit={handleSearch} role="search" className="w-full">
-      <div className="relative">
+      <div
+        className={cn(
+          'relative rounded-full transition-shadow duration-200',
+          'focus-within:ring-2 focus-within:ring-ring/30 focus-within:shadow-[0_0_0_5px_color-mix(in_srgb,var(--ring)_12%,transparent)]'
+        )}
+      >
         <Search
           className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <Input
+          ref={searchInputRef}
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('search.placeholder')}
-          className="h-10 border-transparent bg-surface pl-10 shadow-none dark:bg-secondary"
+          className="h-10 rounded-full border-transparent bg-surface pl-10 shadow-none dark:bg-secondary"
           aria-label={t('search.placeholder')}
+          aria-keyshortcuts="/"
         />
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-border/70 bg-muted px-1.5 py-0.5 font-mono text-[11px] leading-none text-muted-foreground md:block"
+        >
+          /
+        </kbd>
       </div>
     </form>
   )
 
   return (
-    <header className="glass-bar sticky top-0 z-40 border-b border-border/60">
+    <header
+      className={cn(
+        'glass-bar sticky top-0 z-40 border-b transition-[box-shadow,border-color] duration-200',
+        scrolled
+          ? 'border-border shadow-[0_8px_24px_-16px_rgb(0_0_0/0.35)]'
+          : 'border-border/60'
+      )}
+    >
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-primary-fill focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-fill-foreground"

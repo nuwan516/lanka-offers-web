@@ -70,6 +70,7 @@ export function OfferCard({ offer, className }: OfferCardProps) {
         <OfferImage
           imageUrl={offer.image_url}
           alt={`${merchant} promotion`}
+          label={merchant}
           className="rounded-none"
         />
       }
