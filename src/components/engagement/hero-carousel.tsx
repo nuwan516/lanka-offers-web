@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { DiscountLabel } from '@/components/shared/discount-badge'
 import { fetchBanners, fetchSiteEffects } from '@/services/api/engagement'
 import { resolveImageUrl } from '@/lib/image-url'
@@ -135,10 +136,9 @@ export function HeroCarousel({
 
   if (banners === undefined) {
     return (
-      <div
-        className={cn('min-h-[19rem] animate-pulse rounded-[1.75rem] bg-primary/15 sm:min-h-[23rem] sm:rounded-[2rem] lg:min-h-[26rem]', className)}
-        aria-hidden="true"
-      />
+      <div className={cn('min-h-[19rem] sm:min-h-[23rem] lg:min-h-[26rem]', className)} aria-hidden="true">
+        <Skeleton className="h-full min-h-[19rem] w-full rounded-[1.75rem] sm:min-h-[23rem] sm:rounded-[2rem] lg:min-h-[26rem]" />
+      </div>
     )
   }
 
@@ -170,6 +170,15 @@ export function HeroCarousel({
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false)
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault()
+          go(-1)
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault()
+          go(1)
+        }
       }}
     >
       <div
@@ -225,7 +234,7 @@ export function HeroCarousel({
               <button
                 type="button"
                 onClick={() => go(-1)}
-                className="inline-flex size-9 items-center justify-center rounded-full border border-current/20 bg-black/20 text-current backdrop-blur-md transition-all hover:scale-105 hover:bg-black/35 sm:size-10"
+                className="press inline-flex size-9 items-center justify-center rounded-full border border-current/20 bg-black/20 text-current backdrop-blur-md hover:scale-105 hover:bg-black/35 sm:size-10"
                 aria-label="Previous slide"
               >
                 <ArrowLeft className="size-4" aria-hidden="true" />
@@ -235,7 +244,7 @@ export function HeroCarousel({
               <button
                 type="button"
                 onClick={() => go(1)}
-                className="inline-flex size-9 items-center justify-center rounded-full border border-current/20 bg-black/20 text-current backdrop-blur-md transition-all hover:scale-105 hover:bg-black/35 sm:size-10"
+                className="press inline-flex size-9 items-center justify-center rounded-full border border-current/20 bg-black/20 text-current backdrop-blur-md hover:scale-105 hover:bg-black/35 sm:size-10"
                 aria-label="Next slide"
               >
                 <ArrowRight className="size-4" aria-hidden="true" />

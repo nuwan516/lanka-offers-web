@@ -23,8 +23,8 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
-import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/shared/error-state'
+import { OfferDetailSkeleton } from '@/components/shared/skeletons'
 import { BankBadge } from '@/components/shared/bank-badge'
 import { DiscountLabel } from '@/components/shared/discount-badge'
 import { LocationScopeBadge } from '@/components/shared/location-scope-badge'
@@ -98,14 +98,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
   }, [id, searchParams])
 
   if (loading) {
-    return (
-      <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6 sm:px-6 lg:py-8">
-        <Skeleton className="h-5 w-32" />
-        <Skeleton className="aspect-[16/9] w-full rounded-2xl" />
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-24 w-full rounded-2xl" />
-      </div>
-    )
+    return <OfferDetailSkeleton />
   }
 
   if (error || !offer) {
