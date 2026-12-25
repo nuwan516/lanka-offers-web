@@ -116,6 +116,8 @@ export function Header() {
           : 'border-border/60'
       )}
     >
+      {/* Thin brand gradient line across the very top of the page. */}
+      <div aria-hidden="true" className="brand-accent-line absolute inset-x-0 top-0 h-[3px]" />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-primary-fill focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-fill-foreground"

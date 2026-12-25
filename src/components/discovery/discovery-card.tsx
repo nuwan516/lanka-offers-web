@@ -57,15 +57,15 @@ export function DiscoveryCard({
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-[1.375rem] border border-border/70 bg-card shadow-card',
+        'group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-card',
         'transition-[transform,box-shadow,border-color] duration-300 ease-out',
-        'hover:-translate-y-1 hover:border-primary/30 hover:shadow-elevated focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-ring/25',
+        'hover:-translate-y-1.5 hover:border-accent/70 hover:shadow-elevated focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-ring/25',
         expired && 'opacity-70',
         className
       )}
     >
       <div className="relative overflow-hidden">
-        <div className="transition-transform duration-500 ease-out group-hover:scale-[1.04]">{media}</div>
+        <div className="transition-transform duration-500 ease-out group-hover:scale-[1.05]">{media}</div>
         <div
           aria-hidden="true"
           className="media-scrim-top pointer-events-none absolute inset-x-0 top-0 h-14"

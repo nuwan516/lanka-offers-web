@@ -64,12 +64,14 @@ export function DiscountLabel({
     )
   }
 
-  // Card pill. It spells the discount out in words, in the bank's own
-  // qualifier, so a card never reduces "Up to 35% off" to a bare "35% OFF".
+  // Card sticker. A tilted gold price-tag with a hard offset shadow — the
+  // Themu-style sticker — that flattens when the parent card is hovered. It
+  // spells the discount out in words, in the bank's own qualifier, so a card
+  // never reduces "Up to 35% off" to a bare "35% OFF".
   return (
     <span
       className={cn(
-        'pointer-events-none absolute top-3 left-3 z-10 inline-flex max-w-[calc(100%-3.25rem)] items-center rounded-full bg-primary-fill px-3 py-1 font-display text-xs font-extrabold tracking-tight text-primary-fill-foreground shadow-md',
+        'pointer-events-none absolute top-3 left-3 z-10 inline-flex max-w-[calc(100%-3.25rem)] -rotate-6 items-center rounded-full border-2 border-white/65 bg-accent px-3.5 py-1 font-display text-xs font-extrabold tracking-tight text-accent-foreground sticker-shadow transition-transform duration-300 ease-out group-hover:rotate-0',
         size === 'lg' && 'px-4 py-1.5 text-sm',
         size === 'sm' && 'px-2.5 py-0.5 text-[11px]',
         className
