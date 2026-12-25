@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { OfferCard } from '@/features/offers'
 import { OfferGridSkeleton } from '@/components/shared/skeletons'
 import { ErrorState } from '@/components/shared/error-state'
+import { EmptyState } from '@/components/shared/empty-state'
 import { HeroCarousel } from '@/components/engagement/hero-carousel'
 import { SeasonalOverlay } from '@/components/engagement/seasonal-overlay'
 import { SectionHeader } from '@/components/shared/section-header'
@@ -190,7 +191,7 @@ export function HomePage() {
           <SectionHeader
             id="guide-heading"
             title={t('home.guide.title')}
-            className="[&_h2]:sm:text-2xl lg:[&_h2]:sm:text-3xl]"
+            className="[&_h2]:sm:text-2xl lg:[&_h2]:sm:text-3xl"
           />
           <dl className="grid gap-4 sm:grid-cols-3">
             {GUIDE.map(({ key, icon: Icon, tone }) => (
@@ -274,7 +275,7 @@ function OfferSection({
       ) : error ? (
         <ErrorState onRetry={onRetry} />
       ) : offers.length === 0 ? (
-        <ErrorState title={emptyTitle} hint={emptyHint} />
+        <EmptyState title={emptyTitle} hint={emptyHint} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {offers.map((offer) => (
