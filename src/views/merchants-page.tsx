@@ -5,9 +5,9 @@ import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/shared/error-state'
 import { EmptyState } from '@/components/shared/empty-state'
+import { MerchantGridSkeleton } from '@/components/shared/skeletons'
 import { SearchInput } from '@/components/shared/search-input'
 import { PageHeader } from '@/components/shared/page-header'
 import { useI18n } from '@/i18n'
@@ -114,24 +114,7 @@ export function MerchantsPage() {
       </section>
 
       {loading ? (
-        <div
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-          aria-busy="true"
-          aria-label={t('common.loading')}
-        >
-          {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="rounded-2xl border border-border/70 p-4">
-              <div className="flex items-center gap-3">
-                <Skeleton className="size-14 rounded-2xl" />
-                <div className="flex-1 space-y-2.5">
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-3 w-1/3" />
-                </div>
-              </div>
-              <Skeleton className="mt-4 h-4 w-1/2" />
-            </div>
-          ))}
-        </div>
+        <MerchantGridSkeleton />
       ) : error ? (
         <ErrorState onRetry={() => window.location.reload()} />
       ) : filtered.length === 0 ? (
@@ -212,7 +195,7 @@ function MerchantAvatar({ merchant }: { merchant: Merchant }) {
       <span
         aria-hidden="true"
         className={cn(
-          'bank-tone flex size-14 shrink-0 items-center justify-center rounded-2xl text-xl font-extrabold',
+          'bank-tone flex size-14 shrink-0 items-center justify-center rounded-2xl text-xl font-extrabold transition-transform duration-300 ease-out group-hover:scale-105',
           `bank-tone-${bankTone(merchant.canonical_merchant || merchant.name)}`
         )}
       >
@@ -226,7 +209,7 @@ function MerchantAvatar({ merchant }: { merchant: Merchant }) {
     <img
       src={src}
       alt=""
-      className="size-14 shrink-0 rounded-2xl border border-border/60 bg-muted object-cover"
+      className="size-14 shrink-0 rounded-2xl border border-border/60 bg-muted object-cover transition-transform duration-300 ease-out group-hover:scale-105"
       onError={() => setBroken(true)}
     />
   )
@@ -269,7 +252,7 @@ function MerchantCard({
     <li className={`bank-tone-${bankTone(merchant.canonical_merchant || merchant.name)}`}>
       <Link
         href={`/merchants/${encodeURIComponent(slug)}`}
-        className="bank-tint group flex h-full flex-col gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-elevated"
+        className="bank-tint group flex h-full flex-col gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-elevated focus-visible:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring/25 focus-visible:outline-none"
       >
         <div className="flex items-start gap-3">
           <MerchantAvatar merchant={merchant} />

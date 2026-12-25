@@ -274,6 +274,37 @@
     );
   }
 
+  /* Soft gold halo behind the circular discount seal on the offer detail
+     page. Static (no animation) so it stays calm; tuned for both themes. */
+  .badge-glow {
+    box-shadow:
+      var(--shadow-elevated),
+      0 12px 36px -10px color-mix(in srgb, var(--accent) 65%, transparent);
+  }
+
+  /* Shared press feedback for small interactive tiles (save buttons, chips,
+     carousel arrows). Pair with rounded-full so the squish reads as tactile. */
+  .press {
+    transition:
+      transform 150ms ease,
+      background-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease;
+  }
+  .press:active {
+    transform: scale(0.92);
+  }
+
+  /* Warm scrim behind the discount ribbon on card media, so the crimson pill
+     stays legible over bright promotional images. */
+  .media-scrim-top {
+    background: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 32%),
+      rgb(0 0 0 / 12%)
+    );
+  }
+
   /* Sheen that sweeps across card media on hover (parent needs .group). */
   .media-shine {
     position: absolute;
