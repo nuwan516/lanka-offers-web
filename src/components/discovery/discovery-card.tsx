@@ -58,14 +58,18 @@ export function DiscoveryCard({
     <article
       className={cn(
         'group relative flex h-full flex-col overflow-hidden rounded-[1.375rem] border border-border/70 bg-card shadow-card',
-        'transition-[transform,box-shadow,border-color] duration-300',
-        'hover:-translate-y-1 hover:border-primary/30 hover:shadow-elevated focus-within:border-primary/40',
+        'transition-[transform,box-shadow,border-color] duration-300 ease-out',
+        'hover:-translate-y-1 hover:border-primary/30 hover:shadow-elevated focus-within:border-primary/40 focus-within:ring-2 focus-within:ring-ring/25',
         expired && 'opacity-70',
         className
       )}
     >
       <div className="relative overflow-hidden">
         <div className="transition-transform duration-500 ease-out group-hover:scale-[1.04]">{media}</div>
+        <div
+          aria-hidden="true"
+          className="media-scrim-top pointer-events-none absolute inset-x-0 top-0 h-14"
+        />
         <div aria-hidden="true" className="media-shine" />
         {badge}
         {mediaFooter}
@@ -75,9 +79,11 @@ export function DiscoveryCard({
             onClick={onToggleSave}
             aria-pressed={saved}
             aria-label={saved ? unsaveLabel : saveLabel}
-            className="absolute top-3 right-3 z-10 inline-flex size-9 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-background hover:text-primary"
+            className="press absolute top-3 right-3 z-10 inline-flex size-9 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-md hover:scale-105 hover:bg-background hover:text-primary"
           >
-            <Heart className={cn('size-4', saved && 'fill-primary text-primary')} />
+            <Heart
+              className={cn('size-4 transition-transform duration-200', saved && 'fill-primary text-primary scale-110')}
+            />
           </button>
         ) : null}
       </div>

@@ -1,8 +1,11 @@
 'use client'
 
 import Link from 'next/link'
+import { ChevronRight } from 'lucide-react'
 
 import { BrandWordmark } from '@/components/shared/brand-wordmark'
+import { BankMonogram } from '@/components/shared/bank-badge'
+import { BANKS } from '@/lib/banks'
 import { useI18n } from '@/i18n'
 
 export function Footer() {
@@ -22,7 +25,7 @@ export function Footer() {
   ]
 
   const linkClass =
-    'text-sm text-muted-foreground transition-colors hover:text-foreground'
+    'group/link inline-flex items-center gap-0.5 text-sm text-muted-foreground transition-colors hover:text-foreground'
 
   return (
     <footer className="mt-16 border-t border-border/70 bg-surface/60">
@@ -33,6 +36,13 @@ export function Footer() {
             <p className="max-w-sm text-sm leading-relaxed text-pretty text-muted-foreground">
               {t('footer.about')}
             </p>
+            {/* Trust strip: the ten banks whose offers are tracked, as quiet
+                monogram chips. Decorative — the directory already lists them. */}
+            <div aria-hidden="true" className="flex max-w-sm flex-wrap gap-1.5 pt-1">
+              {BANKS.map((bank) => (
+                <BankMonogram key={bank.code} bankName={bank.code} className="h-6 min-w-9 opacity-75" />
+              ))}
+            </div>
           </div>
 
           <nav className="space-y-3" aria-label={t('footer.discover')}>
@@ -42,6 +52,10 @@ export function Footer() {
                 <li key={item.href}>
                   <Link href={item.href} className={linkClass}>
                     {item.label}
+                    <ChevronRight
+                      className="size-3.5 -translate-x-1 text-primary opacity-0 transition-all duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </li>
               ))}
@@ -55,6 +69,10 @@ export function Footer() {
                 <li key={item.href}>
                   <Link href={item.href} className={linkClass}>
                     {item.label}
+                    <ChevronRight
+                      className="size-3.5 -translate-x-1 text-primary opacity-0 transition-all duration-200 group-hover/link:translate-x-0 group-hover/link:opacity-100"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </li>
               ))}

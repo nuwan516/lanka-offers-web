@@ -53,7 +53,7 @@ export function DiscountLabel({
     return (
       <span
         className={cn(
-          'inline-flex aspect-square flex-col items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#eab308] text-center font-black tracking-tight text-accent-foreground shadow-elevated ring-4 ring-white/90 dark:ring-background',
+          'inline-flex aspect-square flex-col items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#eab308] text-center font-black tracking-tight text-accent-foreground badge-glow ring-4 ring-white/90 dark:ring-background',
           size === 'lg' ? 'size-[5.5rem] text-xs leading-tight sm:size-24 sm:text-sm' : 'size-14 text-[10px] leading-tight',
           className
         )}
