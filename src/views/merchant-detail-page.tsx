@@ -168,7 +168,7 @@ function MerchantHeroImage({ src, name }: { src: string | null; name: string }) 
       <span
         aria-hidden="true"
         className={cn(
-          'bank-tone flex size-20 shrink-0 items-center justify-center rounded-lg text-3xl font-bold sm:size-24 sm:text-4xl',
+          'bank-tone flex size-24 shrink-0 items-center justify-center rounded-xl text-3xl font-bold sm:size-32 sm:text-4xl',
           `bank-tone-${bankTone(name)}`
         )}
       >
@@ -182,7 +182,7 @@ function MerchantHeroImage({ src, name }: { src: string | null; name: string }) 
     <img
       src={src}
       alt=""
-      className="size-20 shrink-0 rounded-lg border border-border bg-white object-contain p-1.5 sm:size-24"
+      className="size-24 shrink-0 rounded-xl border border-border bg-white object-contain p-2 shadow-card sm:size-32"
       onError={() => setBroken(true)}
     />
   )

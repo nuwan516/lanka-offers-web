@@ -35,9 +35,8 @@ test.describe('Saving', () => {
 })
 
 test.describe('Nearby map', () => {
-  test('map view can focus a confirmed branch and leaves area-only offers unpinned', async ({ page }) => {
+  test('the map can focus a confirmed branch and leaves area-only offers unpinned', async ({ page }) => {
     await page.goto('/nearby')
-    await page.getByRole('button', { name: /View map/ }).click()
 
     const map = page.getByRole('region', { name: 'Map of confirmed branch locations' })
     await expect(map).toBeVisible()

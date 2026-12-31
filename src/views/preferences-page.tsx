@@ -48,7 +48,7 @@ export function PreferencesPage() {
           }
         />
 
-        <section className="space-y-6">
+        <section className="space-y-6 rounded-xl border border-border bg-card p-5 shadow-card sm:p-7">
           <div className="space-y-2">
             <label className="text-sm font-semibold" htmlFor="pref-bank">
               {t('preferences.bank')}

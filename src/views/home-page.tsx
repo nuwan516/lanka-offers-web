@@ -12,6 +12,7 @@ import { OfferGridSkeleton } from '@/components/shared/skeletons'
 import { ErrorState } from '@/components/shared/error-state'
 import { HeroCarousel } from '@/components/engagement/hero-carousel'
 import { SeasonalOverlay } from '@/components/engagement/seasonal-overlay'
+import { MerchantShelf } from '@/components/discovery/merchant-tile'
 import { SectionHeader } from '@/components/shared/section-header'
 import { BankMonogram } from '@/components/shared/bank-badge'
 import { useI18n } from '@/i18n'
@@ -35,7 +36,11 @@ export function HomePage() {
 
   const { offers, loading, error, refetch } = usePagedOffers({}, { pageSize: 12 })
   const allCategories = useCategories()
-  const { banks } = useReferenceData()
+  const { banks, merchants } = useReferenceData()
+  const popular = useMemo(
+    () => [...merchants].sort((a, b) => (b.offer_count ?? 0) - (a.offer_count ?? 0)).slice(0, 8),
+    [merchants]
+  )
 
   const live = useMemo(() => offers.filter((o) => !isExpired(o.valid_to)), [offers])
   const latest = useMemo(() => live.slice(0, 8), [live])
@@ -179,6 +184,18 @@ export function HomePage() {
         />
       </section>
 
+      {popular.length > 0 ? (
+        <section aria-labelledby="merchants-heading" className="container-page mt-12 space-y-5 sm:mt-16">
+          <SectionHeader
+            id="merchants-heading"
+            title={t('nav.merchants')}
+            actionLabel={t('common.viewAll')}
+            actionHref="/merchants"
+          />
+          <MerchantShelf merchants={popular} />
+        </section>
+      ) : null}
+
       <section aria-labelledby="guide-heading" className="container-page mt-12 sm:mt-16">
         <div className="space-y-5">
           <SectionHeader
@@ -199,7 +216,7 @@ export function HomePage() {
       </section>
 
       <section className="container-page mt-12 sm:mt-16">
-        <div className="rounded-lg bg-primary-fill p-6 text-white sm:p-10">
+        <div className="rounded-2xl bg-primary-fill p-6 text-white sm:p-10">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl space-y-2">
               <h2 className="font-display text-2xl font-bold tracking-tight text-balance sm:text-3xl">

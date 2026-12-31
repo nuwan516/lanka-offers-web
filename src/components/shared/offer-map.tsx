@@ -1,165 +1,199 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
-import type { Offer } from '@/types'
+import { env } from '@/config/env'
+import { useI18n } from '@/i18n'
 import {
   getConfirmedBranches,
-  getMerchantName,
   getDiscountPresentation,
+  getMerchantName,
+  getZeroInterestMonths,
   haversineDistance,
-  formatDistance,
-  cleanLocationText,
 } from '@/lib/offers'
-import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
-import { env } from '@/config/env'
+import type { Offer } from '@/types'
 
 interface OfferMapProps {
   offers: Offer[]
-  userLocation?: { lat: number; lng: number } | null
+  userLocation: { lat: number; lng: number }
+  /** Branches further away than this belong to a nearby offer but are not nearby themselves. */
+  radiusKm: number
   className?: string
   selectedOfferId?: string | null
-  onSelectOffer?: (id: string) => void
+  /** Offer whose nearest branch the map moves to (chosen in the list, not on the map). */
+  focusOfferId?: string | null
+  /** Marked without moving the map, e.g. while the pointer is on its list row. */
+  hoveredOfferId?: string | null
+  /** Every offer at the pin that was pressed. */
+  onSelect: (offerIds: string[]) => void
 }
 
-const TILE_URL = env.mapTileUrl
+interface Point {
+  offer: Offer
+  at: L.LatLng
+}
+
 const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+/** Pins closer together than this on screen are drawn as one, with a count. */
+const MERGE_PX = 46
 
-function pinIcon(selected: boolean) {
-  return L.divIcon({
-    className: 'offer-pin-wrap',
-    html: `<span class="offer-pin${selected ? ' is-selected' : ''}"></span>`,
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
-    popupAnchor: [0, -16],
-  })
+/** Points that would overlap at this zoom, gathered into one pin each. */
+function groupPoints(map: L.Map, points: Point[]): Point[][] {
+  const groups: Array<{ px: L.Point; points: Point[] }> = []
+  for (const point of points) {
+    const px = map.project(point.at, map.getZoom())
+    const near = groups.find((g) => g.px.distanceTo(px) < MERGE_PX)
+    if (near) near.points.push(point)
+    else groups.push({ px, points: [point] })
+  }
+  return groups.map((g) => g.points)
 }
 
-export function OfferMap({ offers, userLocation, className, selectedOfferId, onSelectOffer }: OfferMapProps) {
+/** True when zooming in can never separate these offers (same building). */
+const samePlace = (points: Point[]) => points.every((p) => p.at.distanceTo(points[0].at) < 25)
+
+function pinText(offer: Offer): string {
+  const discount = getDiscountPresentation(offer)
+  if (discount) return discount.value
+  return getZeroInterestMonths(offer).length > 0 ? '0%' : ''
+}
+
+export function OfferMap({
+  offers,
+  userLocation,
+  radiusKm,
+  className,
+  selectedOfferId,
+  focusOfferId,
+  hoveredOfferId,
+  onSelect,
+}: OfferMapProps) {
   const { t } = useI18n()
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
-  const markersRef = useRef<{ id: string; marker: L.Marker }[]>([])
-  const userMarkerRef = useRef<L.Marker | null>(null)
-  const onSelectRef = useRef(onSelectOffer)
-  onSelectRef.current = onSelectOffer
+  const pinsRef = useRef<Array<{ ids: string[]; marker: L.Marker }>>([])
+  const onSelectRef = useRef(onSelect)
+  const focusRef = useRef(() => {})
+  useEffect(() => {
+    onSelectRef.current = onSelect
+  })
+  const { lat, lng } = userLocation
+
+  const points = useMemo<Point[]>(
+    () =>
+      offers.flatMap((offer) =>
+        getConfirmedBranches(offer)
+          .filter((b) => haversineDistance(lat, lng, b.lat, b.lng) <= radiusKm * 1.1)
+          .map((b) => ({ offer, at: L.latLng(b.lat, b.lng) }))
+          .sort((a, b) => a.at.distanceTo([lat, lng]) - b.at.distanceTo([lat, lng]))
+      ),
+    [offers, lat, lng, radiusKm]
+  )
 
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return
-
-    const map = L.map(containerRef.current, {
-      center: userLocation ? [userLocation.lat, userLocation.lng] : [6.9271, 79.8612],
-      zoom: 12,
-      scrollWheelZoom: true,
-    })
-
-    L.tileLayer(TILE_URL, {
-      attribution: TILE_ATTR,
-      maxZoom: 19,
-    }).addTo(map)
-
+    const map = L.map(containerRef.current!, { zoomControl: false }).setView([lat, lng], 13)
+    L.control.zoom({ position: 'topright' }).addTo(map)
+    L.tileLayer(env.mapTileUrl, { attribution: TILE_ATTR, maxZoom: 19 }).addTo(map)
     mapRef.current = map
-
     return () => {
       map.remove()
       mapRef.current = null
     }
-    // The map is created once; later location changes move the user marker.
+    // The map is created once; the effects below move it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
-    const map = mapRef.current
-    if (!map) return
+    const map = mapRef.current!
+    const marker = L.marker([lat, lng], {
+      icon: L.divIcon({ html: '<span class="user-pin"></span>', className: '', iconSize: [14, 14] }),
+      interactive: false,
+    }).addTo(map)
+    return () => {
+      marker.remove()
+    }
+  }, [lat, lng])
 
-    markersRef.current.forEach((m) => m.marker.remove())
-    markersRef.current = []
-
-    const bounds: L.LatLngExpression[] = []
-    if (userLocation) bounds.push([userLocation.lat, userLocation.lng])
-
-    for (const offer of offers) {
-      const locations = getConfirmedBranches(offer)
-      for (const loc of locations) {
-        const marker = L.marker([loc.lat, loc.lng], { icon: pinIcon(false) })
-        const merchant = getMerchantName(offer)
-        const discount = getDiscountPresentation(offer)
-        const discountText = discount
-          ? t(discount.isUpTo ? 'offer.discountUpTo' : 'offer.discountFixed', { value: discount.value })
-          : ''
-        let distanceStr = ''
-        if (userLocation) {
-          distanceStr = formatDistance(haversineDistance(userLocation.lat, userLocation.lng, loc.lat, loc.lng))
-        }
-
-        const addressStr = loc.address || loc.name || offer.merchant_location || ''
-        const popupHtml = `
-          <div class="offer-popup">
-            <p class="offer-popup-title">${escapeHtml(merchant)}</p>
-            ${discountText ? `<p class="offer-popup-discount">${escapeHtml(discountText)}</p>` : ''}
-            <p class="offer-popup-meta">${escapeHtml(offer.title)}</p>
-            ${addressStr ? `<p class="offer-popup-meta">${escapeHtml(cleanLocationText(addressStr))}</p>` : ''}
-            ${distanceStr ? `<p class="offer-popup-meta">${escapeHtml(t('nearby.distance', { distance: distanceStr }))}</p>` : ''}
-            <a class="offer-popup-link" href="/offers/${offer.id}">${escapeHtml(t('offer.viewOffer'))}</a>
-          </div>
-        `
-        marker.bindPopup(popupHtml)
-        marker.on('click', () => onSelectRef.current?.(offer.id))
-        marker.addTo(map)
-        markersRef.current.push({ id: offer.id, marker })
-        bounds.push([loc.lat, loc.lng])
+  // A new place, radius or search shows every pin; selecting one does not reset the view.
+  useEffect(() => {
+    const map = mapRef.current!
+    const fit = () => {
+      if (!map.getSize().x) return
+      const bounds = L.latLngBounds([[lat, lng]])
+      points.forEach((p) => bounds.extend(p.at))
+      map.fitBounds(bounds, { padding: [48, 48], maxZoom: 15 })
+    }
+    fit()
+    // On phones the map starts hidden behind the list, so it has no size until it is opened.
+    let wasHidden = !map.getSize().x
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize()
+      if (wasHidden) {
+        fit()
+        focusRef.current()
       }
-    }
-
-    if (bounds.length > 1) {
-      map.fitBounds(bounds as L.LatLngBoundsExpression, { padding: [40, 40] })
-    } else if (bounds.length === 1) {
-      map.setView(bounds[0] as L.LatLngExpression, 14)
-    }
-  }, [offers, userLocation, t])
+      wasHidden = !map.getSize().x
+    })
+    observer.observe(map.getContainer())
+    return () => observer.disconnect()
+  }, [points, lat, lng])
 
   useEffect(() => {
-    const map = mapRef.current
-    if (!map) return
-
-    if (userMarkerRef.current) {
-      userMarkerRef.current.remove()
-      userMarkerRef.current = null
-    }
-
-    if (userLocation) {
-      const icon = L.divIcon({
-        html: '<span class="user-pin"></span>',
-        className: 'user-pin-wrap',
-        iconSize: [14, 14],
-        iconAnchor: [7, 7],
+    const map = mapRef.current!
+    const draw = () => {
+      pinsRef.current.forEach((p) => p.marker.remove())
+      pinsRef.current = groupPoints(map, points).map((group) => {
+        const ids = [...new Set(group.map((p) => p.offer.id))]
+        const single = ids.length === 1
+        const text = single ? pinText(group[0].offer) : String(ids.length)
+        const label = single ? getMerchantName(group[0].offer) : t('nearby.cluster', { count: ids.length })
+        const kind = single ? 'offer-pin' : 'offer-cluster'
+        const active = selectedOfferId != null && ids.includes(selectedOfferId)
+        const marker = L.marker(group[0].at, {
+          // Values are numbers or percentages; the merchant name only reaches the title attribute.
+          icon: L.divIcon({
+            className: cn('offer-marker', active && 'is-active'),
+            html: `<span class="${kind}">${text}</span>`,
+            iconSize: [0, 0],
+          }),
+          title: label,
+          zIndexOffset: active ? 1000 : 0,
+        })
+        marker.on('click', () => {
+          if (single || samePlace(group)) onSelectRef.current(ids)
+          else map.fitBounds(L.latLngBounds(group.map((p) => p.at)), { padding: [64, 64], maxZoom: 18 })
+        })
+        marker.addTo(map)
+        return { ids, marker }
       })
-      const marker = L.marker([userLocation.lat, userLocation.lng], { icon, interactive: false })
-      marker.addTo(map)
-      userMarkerRef.current = marker
     }
-  }, [userLocation])
+    draw()
+    map.on('zoomend', draw)
+    return () => {
+      map.off('zoomend', draw)
+    }
+  }, [points, selectedOfferId, t])
 
   useEffect(() => {
-    const map = mapRef.current
-    if (!map || !selectedOfferId) return
-
-    for (const entry of markersRef.current) {
-      const selected = entry.id === selectedOfferId
-      entry.marker.setIcon(pinIcon(selected))
+    focusRef.current = () => {
+      const map = mapRef.current!
+      // Points of one offer are nearest first.
+      const target = points.find((p) => p.offer.id === focusOfferId)
+      if (!target || !map.getSize().x) return
+      const group = groupPoints(map, points).find((g) => g.includes(target))!
+      map.setView(target.at, Math.max(map.getZoom(), samePlace(group) ? 15 : 17))
     }
+    focusRef.current()
+  }, [focusOfferId, points])
 
-    const offer = offers.find((o) => o.id === selectedOfferId)
-    if (!offer) return
-    const locs = getConfirmedBranches(offer)
-    if (locs.length > 0) {
-      map.panTo([locs[0].lat, locs[0].lng], { animate: true })
-      markersRef.current.find((m) => m.id === selectedOfferId)?.marker.openPopup()
+  useEffect(() => {
+    for (const { ids, marker } of pinsRef.current) {
+      marker.getElement()?.classList.toggle('is-hovered', hoveredOfferId != null && ids.includes(hoveredOfferId))
     }
-  }, [selectedOfferId, offers])
+  }, [hoveredOfferId])
 
   return (
     <div
@@ -170,10 +204,4 @@ export function OfferMap({ offers, userLocation, className, selectedOfferId, onS
       aria-label={t('nearby.mapLabel')}
     />
   )
-}
-
-function escapeHtml(text: string): string {
-  const div = document.createElement('div')
-  div.textContent = text
-  return div.innerHTML
 }

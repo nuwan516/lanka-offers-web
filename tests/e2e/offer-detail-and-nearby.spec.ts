@@ -156,9 +156,8 @@ test.describe('Nearby', () => {
     await expect(page.getByRole('article').first()).toBeVisible()
   })
 
-  test('the map view only pins confirmed branches', async ({ page }) => {
+  test('the map only pins confirmed branches', async ({ page }) => {
     await page.goto('/nearby')
-    await page.getByRole('button', { name: /View map/ }).click()
 
     await expect(page.locator('.leaflet-container')).toBeVisible()
     // Two offers returned, one with only a city-centre point: one branch pin plus the user marker.
