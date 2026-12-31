@@ -14,7 +14,7 @@ import { EmptyState } from '@/components/shared/empty-state'
 import { LoadMore } from '@/components/shared/load-more'
 import { SearchInput } from '@/components/shared/search-input'
 import { PageHeader } from '@/components/shared/page-header'
-import { BankFilterChips, useBankOptions } from '@/components/shared/bank-filter-chips'
+import { BankFilterList, useBankOptions } from '@/components/shared/bank-filter-list'
 import { useI18n } from '@/i18n'
 import { useCategories } from '@/hooks/use-categories'
 import { useOffers } from '@/hooks/use-offers'
@@ -145,7 +145,7 @@ export function ExplorePage() {
       />
       <div className="space-y-1.5">
         <span className="text-sm font-semibold">{t('filters.dateRange')}</span>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
           <label className="space-y-1 text-xs text-muted-foreground">
             <span>{t('filters.dateFrom')}</span>
             <input
@@ -153,7 +153,7 @@ export function ExplorePage() {
               value={activeFrom}
               max={activeTo || undefined}
               onChange={(e) => updateParam('activeFrom', e.target.value)}
-              className="h-10 w-full rounded-xl border border-input/80 bg-card px-3 text-sm text-foreground outline-none transition-[box-shadow,border-color] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:bg-popover"
+              className="h-10 w-full rounded-md border border-input/80 bg-card px-3 text-sm text-foreground outline-none transition-[box-shadow,border-color] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:bg-popover"
               aria-label={t('filters.dateFrom')}
             />
           </label>
@@ -164,7 +164,7 @@ export function ExplorePage() {
               value={activeTo}
               min={activeFrom || undefined}
               onChange={(e) => updateParam('activeTo', e.target.value)}
-              className="h-10 w-full rounded-xl border border-input/80 bg-card px-3 text-sm text-foreground outline-none transition-[box-shadow,border-color] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:bg-popover"
+              className="h-10 w-full rounded-md border border-input/80 bg-card px-3 text-sm text-foreground outline-none transition-[box-shadow,border-color] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:bg-popover"
               aria-label={t('filters.dateTo')}
             />
           </label>
@@ -176,7 +176,6 @@ export function ExplorePage() {
   return (
     <div className="container-page space-y-6 py-6 lg:py-8">
       <PageHeader
-        eyebrow={t('home.eyebrow')}
         title={t('nav.explore')}
         subtitle={
           <span aria-live="polite">{loading ? t('common.loading') : t('search.results', { count: matchCount })}</span>
@@ -185,7 +184,7 @@ export function ExplorePage() {
           <>
             <Button
               variant="outline"
-              className="gap-2 rounded-full lg:hidden"
+              className="gap-2 rounded-md lg:hidden"
               onClick={() => setSheetOpen(true)}
               aria-expanded={sheetOpen}
               aria-haspopup="dialog"
@@ -218,15 +217,8 @@ export function ExplorePage() {
         }
       />
 
-      <div className="surface-panel space-y-4 p-3 sm:p-4">
-        <div className="max-w-2xl" role="search">
-          <SearchInput value={search} onChange={(v) => updateParam('search', v)} onPendingChange={setSearchPending} />
-        </div>
-        {/* Bank chips sit here on desktop, beside the sidebar. On smaller screens the sheet holds them. */}
-        <div className="hidden space-y-2 lg:block">
-          <p className="text-sm font-semibold text-foreground">{t('filters.bank')}</p>
-          <BankFilterChips value={bank} onChange={(v) => updateParam('bank', v)} className="mx-0 px-0" />
-        </div>
+      <div role="search">
+        <SearchInput value={search} onChange={(v) => updateParam('search', v)} onPendingChange={setSearchPending} />
       </div>
 
       {chips.length > 0 && (
@@ -237,7 +229,7 @@ export function ExplorePage() {
                 type="button"
                 onClick={() => (c.clear ? c.clear() : updateParam(c.key, ''))}
                 aria-label={t('filters.remove', { label: c.label })}
-                className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-primary/25 bg-primary-soft px-3 text-sm font-semibold text-primary transition-colors hover:border-primary/50"
+                className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-md border border-primary/25 bg-primary-soft px-3 text-sm font-semibold text-primary transition-colors hover:border-primary/50"
               >
                 <span className="truncate">{c.label}</span>
                 <X className="size-3.5 shrink-0" aria-hidden="true" />
@@ -247,10 +239,10 @@ export function ExplorePage() {
         </ul>
       )}
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside className="hidden lg:block">
-          <div className="surface-panel sticky top-24 p-5">
-            <div className="mb-5 flex items-center justify-between gap-2">
+          <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-xl border border-border bg-card p-4 shadow-card">
+            <div className="mb-4 flex items-center justify-between gap-2">
               <h2 className="font-display text-sm font-bold">{t('filters.title')}</h2>
               {chips.length > 0 ? (
                 <button
@@ -261,6 +253,10 @@ export function ExplorePage() {
                   {t('filters.clear')}
                 </button>
               ) : null}
+            </div>
+            <div className="mb-5 space-y-1.5">
+              <p className="text-sm font-semibold">{t('filters.bank')}</p>
+              <BankFilterList value={bank} onChange={(v) => updateParam('bank', v)} />
             </div>
             {filterFields(false)}
           </div>
@@ -309,7 +305,7 @@ export function ExplorePage() {
       </div>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent side="bottom" className="mx-auto max-h-[85vh] overflow-y-auto rounded-t-[1.75rem]">
+        <SheetContent side="bottom" className="mx-auto max-h-[85vh] overflow-y-auto rounded-t-xl">
           <SheetHeader className="border-b border-border/60 pr-12">
             <SheetTitle className="font-display text-xl">{t('filters.title')}</SheetTitle>
             <SheetDescription>{t('filters.sheetHint')}</SheetDescription>

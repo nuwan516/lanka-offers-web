@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
-import { Heart, Menu, Search, X, Info } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Heart, Menu, Search, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,35 +20,18 @@ export function Header() {
   const pathname = usePathname() || ''
   const [search, setSearch] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
-  const searchInputRef = useRef<HTMLInputElement>(null)
 
-  // Elevation only once the page is scrolled: the bar sits flat at the very
-  // top of the hero and gains a soft shadow + stronger border as it detaches.
-  const [scrolled, setScrolled] = useState(false)
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  // "/" focuses search, the way large storefronts do. Ignored while typing in
-  // another field so it never hijacks input.
+  // "/" jumps to the search box on screen, unless the visitor is already typing.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
-      const target = e.target as HTMLElement | null
-      const tag = target?.tagName
-      if (
-        target?.isContentEditable ||
-        tag === 'INPUT' ||
-        tag === 'TEXTAREA' ||
-        tag === 'SELECT'
-      ) {
-        return
-      }
+      if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return
+      const box = [...document.querySelectorAll<HTMLInputElement>('input[type="search"]')].find(
+        (el) => el.getClientRects().length > 0
+      )
+      if (!box) return
       e.preventDefault()
-      searchInputRef.current?.focus()
+      box.focus()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
@@ -61,8 +44,8 @@ export function Header() {
   ]
   const mobileItems = [
     ...navItems,
-    { href: '/saved', label: t('nav.saved'), icon: Heart },
-    { href: '/about', label: t('nav.about'), icon: Info },
+    { href: '/saved', label: t('nav.saved') },
+    { href: '/about', label: t('nav.about') },
   ]
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
@@ -77,59 +60,37 @@ export function Header() {
 
   const searchForm = (
     <form onSubmit={handleSearch} role="search" className="w-full">
-      <div
-        className={cn(
-          'relative rounded-full transition-shadow duration-200',
-          'focus-within:ring-2 focus-within:ring-ring/30 focus-within:shadow-[0_0_0_5px_color-mix(in_srgb,var(--ring)_12%,transparent)]'
-        )}
-      >
+      <div className="relative">
         <Search
           className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <Input
-          ref={searchInputRef}
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('search.placeholder')}
-          className="h-10 rounded-full border-transparent bg-surface pl-10 shadow-none dark:bg-secondary"
+          className="h-10 border-transparent bg-surface pl-10 shadow-none dark:bg-secondary"
           aria-label={t('search.placeholder')}
-          aria-keyshortcuts="/"
         />
-        <kbd
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border border-border/70 bg-muted px-1.5 py-0.5 font-mono text-[11px] leading-none text-muted-foreground md:block"
-        >
-          /
-        </kbd>
       </div>
     </form>
   )
 
   return (
-    <header
-      className={cn(
-        'glass-bar sticky top-0 z-40 border-b transition-[box-shadow,border-color] duration-200',
-        scrolled
-          ? 'border-border shadow-[0_8px_24px_-16px_rgb(0_0_0/0.35)]'
-          : 'border-border/60'
-      )}
-    >
-      {/* Thin brand gradient line across the very top of the page. */}
-      <div aria-hidden="true" className="brand-accent-line absolute inset-x-0 top-0 h-[3px]" />
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-primary-fill focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-fill-foreground"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary-fill focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-fill-foreground"
       >
         {t('nav.skip')}
       </a>
       <div className="container-page flex h-16 items-center gap-3 sm:gap-4">
-        <BrandWordmark label={t('app.name')} tagline={t('app.tagline')} />
+        <BrandWordmark label={t('app.name')} />
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-1 rounded-full border border-border/70 bg-card/70 p-1 lg:flex"
+          className="ml-4 hidden items-center gap-6 lg:flex"
         >
           {navItems.map((item) => (
             <Link
@@ -137,10 +98,11 @@ export function Header() {
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
               className={cn(
-                'rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors',
+                'relative flex h-16 items-center text-sm font-semibold transition-colors',
+                'after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:bg-primary-fill after:transition-transform after:duration-300 after:ease-out',
                 isActive(item.href)
-                  ? 'bg-primary-fill text-primary-fill-foreground shadow-sm'
-                  : 'text-foreground/75 hover:bg-primary-soft hover:text-primary'
+                  ? 'text-foreground after:scale-x-100'
+                  : 'text-muted-foreground after:scale-x-0 hover:text-foreground hover:after:scale-x-100'
               )}
             >
               {item.label}
@@ -148,14 +110,17 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="mx-auto hidden w-full max-w-md flex-1 md:block">{searchForm}</div>
+        {/* These pages open with their own search box. */}
+        {pathname === '/' || pathname === '/explore' ? null : (
+          <div className="mx-auto hidden w-full max-w-md flex-1 md:block">{searchForm}</div>
+        )}
 
         <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
           <Button
             variant="ghost"
             size="sm"
             asChild
-            className="hidden rounded-full text-primary hover:bg-primary-soft hover:text-primary sm:inline-flex"
+            className="hidden sm:inline-flex"
           >
             <Link href="/saved">
               <Heart className="size-4" aria-hidden="true" />
@@ -169,7 +134,7 @@ export function Header() {
           <Button
             variant="ghost"
             size="icon"
-            className="rounded-full lg:hidden"
+            className="rounded-md lg:hidden"
             onClick={() => setMenuOpen((o) => !o)}
             aria-expanded={menuOpen}
             aria-controls="site-menu"
@@ -192,20 +157,12 @@ export function Header() {
                   onClick={() => setMenuOpen(false)}
                   aria-current={isActive(item.href) ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-colors',
+                    'flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold transition-colors',
                     isActive(item.href)
                       ? 'bg-primary-fill text-primary-fill-foreground'
                       : 'text-foreground/80 hover:bg-primary-soft hover:text-primary'
                   )}
                 >
-                  {'icon' in item && item.icon ? (
-                    <item.icon className="size-4" aria-hidden="true" />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className={cn('size-1.5 rounded-full', isActive(item.href) ? 'bg-accent' : 'bg-primary/50')}
-                    />
-                  )}
                   {item.label}
                 </Link>
               ))}

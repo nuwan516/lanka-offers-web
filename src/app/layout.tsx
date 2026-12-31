@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Plus_Jakarta_Sans, Noto_Sans_Sinhala, Noto_Sans_Tamil } from 'next/font/google'
+import { Schibsted_Grotesk, Noto_Sans_Sinhala, Noto_Sans_Tamil } from 'next/font/google'
 import './globals.css'
 import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
@@ -11,9 +11,9 @@ import { ThemeProvider } from '@/components/theme-provider'
 import { InlineScript } from '@/components/inline-script'
 import { THEME_INIT_SCRIPT } from '@/lib/theme-init'
 
-const display = Plus_Jakarta_Sans({
+const display = Schibsted_Grotesk({
   subsets: ['latin'],
-  variable: '--font-plus-jakarta',
+  variable: '--font-latin',
   display: 'swap',
 })
 const sinhala = Noto_Sans_Sinhala({

@@ -28,7 +28,7 @@ export function BankMonogram({
     <span
       aria-hidden="true"
       className={cn(
-        'bank-tone inline-flex h-5 min-w-8 shrink-0 items-center justify-center rounded-full px-1.5 text-[10px] font-bold tracking-wide',
+        'bank-tone inline-flex h-5 min-w-8 shrink-0 items-center justify-center rounded-sm px-1.5 text-[10px] font-bold tracking-wide',
         `bank-tone-${bankTone(bankName)}`,
         className
       )}

@@ -91,7 +91,7 @@ export function EngagementDrawer() {
       {/* Full-width bar above the phone dock; a compact card in the corner on larger screens. */}
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 px-3 md:inset-x-auto md:right-6 md:bottom-6 md:w-[27rem] md:px-0">
         <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/15 bg-primary-fill px-3 py-3 text-primary-fill-foreground shadow-elevated sm:gap-3 sm:px-4">
-          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-sm">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground shadow-sm">
             <MessageSquareHeart className="size-5" aria-hidden="true" />
           </span>
           <button type="button" className="min-w-0 flex-1 rounded-lg text-left" onClick={() => setOpen(true)}>
@@ -102,14 +102,14 @@ export function EngagementDrawer() {
           </button>
           <Button
             size="sm"
-            className="hidden shrink-0 rounded-full bg-accent font-bold text-accent-foreground hover:bg-accent/90 sm:inline-flex"
+            className="hidden shrink-0 rounded-md bg-accent font-bold text-accent-foreground hover:bg-accent/90 sm:inline-flex"
             onClick={() => setOpen(true)}
           >
             {prompt.ctaText || t('engagement.feedback.cta')}
           </Button>
           <button
             type="button"
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-accent hover:bg-white/10 sm:hidden"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-accent hover:bg-white/10 sm:hidden"
             onClick={() => setOpen(true)}
             aria-label={prompt.ctaText || t('engagement.feedback.cta')}
           >
@@ -117,7 +117,7 @@ export function EngagementDrawer() {
           </button>
           <button
             type="button"
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-primary-fill-foreground/70 hover:bg-white/15 hover:text-primary-fill-foreground"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-primary-fill-foreground/70 hover:bg-white/15 hover:text-primary-fill-foreground"
             onClick={dismiss}
             aria-label={t('common.close')}
           >
@@ -132,7 +132,7 @@ export function EngagementDrawer() {
           className="mx-auto max-h-[88vh] max-w-lg overflow-y-auto rounded-t-2xl border-primary/10 pb-[env(safe-area-inset-bottom)]"
         >
           <SheetHeader>
-            <div className="mb-1 inline-flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
+            <div className="mb-1 inline-flex size-12 items-center justify-center rounded-md bg-accent text-accent-foreground">
               <Gift className="size-6" aria-hidden="true" />
             </div>
             <SheetTitle className="text-xl">{prompt.title || t('engagement.feedback.title')}</SheetTitle>
@@ -145,7 +145,7 @@ export function EngagementDrawer() {
             <div className="space-y-4 px-1 py-4 text-center">
               <p className="text-base font-semibold text-foreground">{t('engagement.feedback.thanks')}</p>
               <p className="text-sm text-muted-foreground">{t('engagement.feedback.thanksHint')}</p>
-              <Button className="w-full rounded-full" onClick={dismiss}>
+              <Button className="w-full rounded-md" onClick={dismiss}>
                 {t('common.close')}
               </Button>
             </div>
@@ -194,7 +194,7 @@ export function EngagementDrawer() {
               {error ? <p className="text-sm text-destructive">{error}</p> : null}
               <SheetFooter className="gap-2 sm:flex-col">
                 <Button
-                  className="w-full rounded-full bg-accent font-bold text-accent-foreground hover:bg-accent/90"
+                  className="w-full rounded-md bg-accent font-bold text-accent-foreground hover:bg-accent/90"
                   disabled={!requiredOk || submitting}
                   onClick={() => void onSubmit()}
                 >

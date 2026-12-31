@@ -152,9 +152,13 @@ export function SeasonalOverlay({ className, effect: effectProp }: SeasonalOverl
       return
     }
     const controller = new AbortController()
-    fetchSiteEffects(controller.signal).then((result) => {
-      if (!controller.signal.aborted) setEffect(result)
-    })
+    fetchSiteEffects(controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setEffect(result)
+      })
+      .catch(() => {
+        /* cancelled on unmount: nothing to show */
+      })
     return () => controller.abort()
   }, [effectProp])
 

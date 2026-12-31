@@ -83,7 +83,7 @@ const NotificationBell = memo(function NotificationBell({
         <Button
           variant="ghost"
           size="icon"
-          className="relative rounded-full text-foreground/80 hover:bg-primary-soft hover:text-primary"
+          className="relative rounded-md text-foreground/80 hover:bg-primary-soft hover:text-primary"
           aria-label={
             badge
               ? t('notifications.bellWithCount', { count: unreadCount })
@@ -149,7 +149,7 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
         <div className="space-y-1">
           <SheetTitle className="flex items-center gap-2.5 font-display text-lg font-bold">
             <span
-              className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-primary"
+              className="flex size-8 items-center justify-center rounded-md bg-primary-soft text-primary"
               aria-hidden="true"
             >
               <Bell className="size-4" />
@@ -166,7 +166,7 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
               aria-pressed={unreadOnly}
               onClick={() => setUnreadOnly((v) => !v)}
               className={cn(
-                'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors',
+                'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors',
                 unreadOnly
                   ? 'border-primary-fill bg-primary-fill text-primary-fill-foreground'
                   : 'border-border/80 bg-card text-foreground/80 hover:border-primary/40 hover:bg-primary-soft hover:text-foreground dark:bg-secondary'
@@ -176,7 +176,7 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
               {unreadCount > 0 ? (
                 <span
                   className={cn(
-                    'rounded-full px-1.5 text-[10px] font-bold tabular-nums',
+                    'rounded-sm px-1.5 text-[10px] font-bold tabular-nums',
                     unreadOnly ? 'bg-white/25 text-primary-fill-foreground' : 'bg-accent text-accent-foreground'
                   )}
                 >
@@ -188,7 +188,7 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
               type="button"
               variant="outline"
               size="sm"
-              className="rounded-full"
+              className="rounded-md"
               onClick={() => markAllRead()}
               disabled={unreadCount === 0}
             >
@@ -199,7 +199,7 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
               type="button"
               variant="ghost"
               size="sm"
-              className="rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              className="rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               onClick={() => {
                 if (window.confirm(t('notifications.clearConfirm'))) dismissAll()
               }}
@@ -215,7 +215,7 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
         {pushOptInVisible ? (
           <div className="mb-3 flex items-center gap-3 rounded-2xl border border-accent/60 bg-accent-soft/70 p-3.5 dark:bg-accent-soft">
             <span
-              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground"
+              className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground"
               aria-hidden="true"
             >
               <BellRing className="size-5" />
@@ -227,7 +227,7 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
             <Button
               type="button"
               size="sm"
-              className="shrink-0 rounded-full"
+              className="shrink-0 rounded-md"
               disabled={enablingPush}
               onClick={() => void onEnablePush()}
             >
@@ -239,7 +239,7 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
         {shownItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 px-4 py-16 text-center" role="status">
             <span
-              className="flex size-14 items-center justify-center rounded-full bg-primary-soft text-primary"
+              className="flex size-14 items-center justify-center rounded-md bg-primary-soft text-primary"
               aria-hidden="true"
             >
               {unreadOnly ? <CheckCheck className="size-6" /> : <Bell className="size-6" />}
@@ -298,7 +298,7 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
                     ) : null}
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold tracking-wide text-foreground/70 uppercase">
+                        <span className="rounded-sm bg-muted px-2 py-0.5 text-[10px] font-bold tracking-wide text-foreground/70 uppercase">
                           {typeLabel(n.type, t)}
                         </span>
                         <span className="text-[11px] text-muted-foreground">
@@ -322,7 +322,7 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
                       <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">{n.message}</p>
                       {isOfferLink ? (
                         <div className="pt-1">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-[11px] font-semibold text-primary transition-colors group-hover:bg-primary-fill group-hover:text-primary-fill-foreground">
+                          <span className="inline-flex items-center gap-1 rounded-sm bg-primary-soft px-2.5 py-1 text-[11px] font-semibold text-primary transition-colors group-hover:bg-primary-fill group-hover:text-primary-fill-foreground">
                             {t('offer.viewOffer')}
                             <ArrowRight className="size-3" aria-hidden="true" />
                           </span>
@@ -331,7 +331,7 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
                     </div>
                     <button
                       type="button"
-                      className="-mr-1 -mt-1 shrink-0 rounded-full p-1.5 text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
+                      className="-mr-1 -mt-1 shrink-0 rounded-md p-1.5 text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
                       aria-label={t('notifications.dismiss')}
                       onClick={(e) => {
                         e.preventDefault()
@@ -348,13 +348,13 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
               return (
                 <li key={n.id}>
                   {href ? (
-                    <Link href={href} onClick={() => onOpenItem(n)} className="block rounded-2xl transition-transform duration-200 hover:-translate-y-0.5">
+                    <Link href={href} onClick={() => onOpenItem(n)} className="block rounded-2xl transition-transform duration-200">
                       {body}
                     </Link>
                   ) : (
                     <button
                       type="button"
-                      className="block w-full rounded-2xl text-left transition-transform duration-200 hover:-translate-y-0.5"
+                      className="block w-full rounded-2xl text-left transition-transform duration-200"
                       onClick={() => onOpenItem(n)}
                     >
                       {body}
@@ -424,7 +424,7 @@ function ForegroundPushToast() {
               <Link
                 href={href}
                 onClick={() => setToast(null)}
-                className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary-fill px-3 py-1 text-xs font-semibold text-primary-fill-foreground hover:bg-primary-fill-hover"
+                className="mt-2 inline-flex items-center gap-1 rounded-sm bg-primary-fill px-3 py-1 text-xs font-semibold text-primary-fill-foreground hover:bg-primary-fill-hover"
               >
                 {t('offer.viewOffer')}
                 <ArrowRight className="size-3" aria-hidden="true" />
@@ -435,7 +435,7 @@ function ForegroundPushToast() {
             type="button"
             aria-label={t('common.close')}
             onClick={() => setToast(null)}
-            className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X className="size-4" aria-hidden="true" />
           </button>

@@ -12,7 +12,7 @@ import type { CardPreference } from '@/types'
 
 const NETWORKS = ['Visa', 'Mastercard', 'Amex'] as const
 const selectClass =
-  'h-11 w-full rounded-full border border-input/80 bg-card px-4 text-sm text-foreground outline-none transition-[box-shadow,border-color] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:bg-popover'
+  'h-11 w-full rounded-md border border-input/80 bg-card px-4 text-sm text-foreground outline-none transition-[box-shadow,border-color] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:bg-popover'
 
 export function PreferencesPage() {
   const { t } = useI18n()
@@ -48,7 +48,7 @@ export function PreferencesPage() {
           }
         />
 
-        <section className="surface-panel space-y-6 p-5 sm:p-7">
+        <section className="space-y-6 rounded-xl border border-border bg-card p-5 shadow-card sm:p-7">
           <div className="space-y-2">
             <label className="text-sm font-semibold" htmlFor="pref-bank">
               {t('preferences.bank')}
@@ -90,7 +90,7 @@ export function PreferencesPage() {
                       }))
                     }
                     className={cn(
-                      'h-10 rounded-full border px-4 text-sm font-semibold transition-colors',
+                      'h-10 rounded-md border px-4 text-sm font-semibold transition-colors',
                       active
                         ? 'border-primary-fill bg-primary-fill text-primary-fill-foreground'
                         : 'border-border/80 bg-card text-foreground hover:border-primary/40 hover:text-primary dark:bg-popover'

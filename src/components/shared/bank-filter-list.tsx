@@ -38,39 +38,26 @@ export function useBankOptions(): BankOption[] {
   return useMemo(() => banksFromApi(banks), [banks])
 }
 
-interface BankFilterChipsProps {
+interface BankFilterListProps {
   value: string
   onChange: (bankCode: string) => void
-  className?: string
-  /** Show an “All banks” chip (default true). */
-  showAll?: boolean
 }
 
-/** Horizontal bank filter chips. */
-export function BankFilterChips({ value, onChange, className, showAll = true }: BankFilterChipsProps) {
+/** Every bank by name and logo, one per line. */
+export function BankFilterList({ value, onChange }: BankFilterListProps) {
   const { t } = useI18n()
   const banks = useBankOptions()
 
   return (
-    <div
-      role="listbox"
-      aria-label={t('filters.bank')}
-      className={cn(
-        'no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0',
-        className
-      )}
-    >
-      {showAll && (
-        <Chip
-          selected={!value}
-          onClick={() => onChange('')}
-          label={t('filters.allBanks')}
-          icon={<Landmark className="size-4" aria-hidden="true" />}
-        />
-      )}
-      {/* Full names: the chips wrap on desktop and stay clear to screen readers and new visitors. */}
+    <div role="listbox" aria-label={t('filters.bank')} className="-mx-1.5 flex flex-col">
+      <Row
+        selected={!value}
+        onClick={() => onChange('')}
+        label={t('filters.allBanks')}
+        icon={<Landmark className="mx-0.5 size-4" aria-hidden="true" />}
+      />
       {banks.map((bank) => (
-        <Chip
+        <Row
           key={bank.code}
           selected={value === bank.code}
           onClick={() => onChange(bank.code)}
@@ -82,7 +69,7 @@ export function BankFilterChips({ value, onChange, className, showAll = true }: 
   )
 }
 
-function Chip({
+function Row({
   selected,
   onClick,
   label,
@@ -104,10 +91,10 @@ function Chip({
       aria-selected={selected}
       onClick={onClick}
       className={cn(
-        'inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-all duration-200 active:translate-y-px',
+        'flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-1.5 py-1 text-left text-sm transition-colors duration-150',
         selected
-          ? 'border-primary-fill bg-primary-fill text-primary-fill-foreground shadow-sm'
-          : 'border-border/80 bg-card text-foreground/85 shadow-xs hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary dark:bg-secondary'
+          ? 'bg-primary-soft font-semibold text-primary'
+          : 'text-foreground/85 hover:bg-surface hover:text-foreground'
       )}
     >
       {logoSrc && !broken ? (
@@ -115,10 +102,7 @@ function Chip({
         <img
           src={logoSrc}
           alt=""
-          className={cn(
-            'size-5 rounded-[5px] object-contain p-0.5',
-            selected ? 'bg-primary-fill-foreground/95' : 'bg-card'
-          )}
+          className="size-5 shrink-0 rounded-sm bg-white object-contain"
           onError={() => setBroken(true)}
         />
       ) : (

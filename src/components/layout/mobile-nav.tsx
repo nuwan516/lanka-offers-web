@@ -20,38 +20,30 @@ export function MobileNav() {
 
   return (
     // `nav.fixed` is also used by the e2e suite to find the bottom navigation.
-    <nav className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">
-      <div className="container-page pb-2">
-        <div className="glass-bar grid grid-cols-4 gap-1 rounded-full border border-border/70 p-1.5 shadow-elevated">
-          {items.map((item) => {
-            const currentPath = pathname || ''
-            const isActive =
-              item.href === '/'
-                ? currentPath === '/'
-                : currentPath === item.href || currentPath.startsWith(`${item.href}/`)
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'flex min-w-0 flex-col items-center gap-1 rounded-full px-1 py-1.5 text-[10px] font-semibold transition-colors',
-                  isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <span
-                  className={cn(
-                    'flex size-9 items-center justify-center rounded-full transition-all duration-200',
-                    isActive ? 'bg-primary-fill text-primary-fill-foreground shadow-sm' : 'bg-transparent'
-                  )}
-                >
-                  <item.icon className={cn('size-5', isActive && 'stroke-[2.35]')} aria-hidden="true" />
-                </span>
-                <span className="max-w-full truncate">{item.label}</span>
-              </Link>
-            )
-          })}
-        </div>
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
+      <div className="grid h-14 grid-cols-4">
+        {items.map((item) => {
+          const currentPath = pathname || ''
+          const isActive =
+            item.href === '/'
+              ? currentPath === '/'
+              : currentPath === item.href || currentPath.startsWith(`${item.href}/`)
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive ? 'page' : undefined}
+              className={cn(
+                'relative flex min-w-0 flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-semibold transition-colors',
+                'after:absolute after:inset-x-6 after:-top-px after:h-[3px] after:bg-primary-fill after:transition-transform after:duration-300 after:ease-out',
+                isActive ? 'text-primary after:scale-x-100' : 'text-muted-foreground after:scale-x-0'
+              )}
+            >
+              <item.icon className="size-5" aria-hidden="true" />
+              <span className="max-w-full truncate">{item.label}</span>
+            </Link>
+          )
+        })}
       </div>
     </nav>
   )

@@ -17,12 +17,14 @@
 */
 
 @theme inline {
-  --font-sans: var(--font-plus-jakarta), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
-  --font-display: var(--font-plus-jakarta), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
-  --radius-sm: calc(var(--radius) - 4px);
+  --font-sans: var(--font-latin), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --font-display: var(--font-latin), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  /* One corner scale: controls 8px, cards 12px, banners 16px. Circles are only for dots and counts. */
+  --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 4px);
-  --radius-xl: calc(var(--radius) + 8px);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -59,7 +61,7 @@
 
 :root {
   color-scheme: light;
-  --radius: 1rem;
+  --radius: 0.5rem;
   --background: #fffaf7;
   --surface: #fff3ec;
   --foreground: #1a1210;
@@ -90,15 +92,14 @@
   --border: #eddcd2;
   --input: #e2cfc4;
   --ring: #c8102e;
-  --shadow-card: 0 1px 2px rgb(155 28 40 / 5%), 0 10px 28px rgb(40 20 16 / 7%);
-  --shadow-elevated: 0 8px 30px rgb(155 28 40 / 14%);
+  --shadow-card: 0 1px 2px rgb(40 20 16 / 5%), 0 2px 8px rgb(40 20 16 / 5%);
+  --shadow-elevated: 0 6px 20px rgb(40 20 16 / 12%);
 }
 
 .dark {
   /* Warm layered night palette: each surface one step lighter than the one behind it,
      so cards, popovers and inputs separate without harsh outlines. */
   color-scheme: dark;
-  --radius: 1rem;
   --background: #0f0c0d;
   --surface: #171213;
   --foreground: #f6eeea;
@@ -129,8 +130,8 @@
   --border: rgb(246 238 234 / 10%);
   --input: rgb(246 238 234 / 15%);
   --ring: #ff6b7e;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 50%), 0 12px 32px rgb(0 0 0 / 38%);
-  --shadow-elevated: 0 18px 44px rgb(0 0 0 / 58%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 50%);
+  --shadow-elevated: 0 8px 24px rgb(0 0 0 / 50%);
 }
 
 @layer base {
@@ -140,14 +141,6 @@
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-sans);
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgb(200 16 46 / 10%), transparent 55%),
-      radial-gradient(ellipse 50% 40% at 100% 0%, rgb(245 197 24 / 12%), transparent 45%);
-  }
-  .dark body {
-    background-image:
-      radial-gradient(ellipse 70% 42% at 50% -12%, rgb(216 24 58 / 18%), transparent 62%),
-      radial-gradient(ellipse 42% 30% at 100% 0%, rgb(247 201 21 / 7%), transparent 52%);
   }
   ::selection {
     background: var(--primary-soft);
@@ -194,51 +187,16 @@
     display: none;
   }
 
-  /* Small uppercase label above a heading. */
-  .eyebrow-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--primary);
-  }
-
-  .text-gradient-brand {
-    background-image: linear-gradient(100deg, var(--primary-fill), #e85d04 55%, var(--accent));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  /* Frosted bars (header, mobile dock) that sit over scrolling content. */
-  .glass-bar {
-    background: color-mix(in srgb, var(--background) 78%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.5);
-    backdrop-filter: blur(18px) saturate(1.5);
-  }
-
   /* Hairline card used for panels and filter groups. */
   .surface-panel {
-    border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
-    border-radius: 1.375rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
     background: var(--card);
-    box-shadow: var(--shadow-card);
   }
 
-  /* Soft brand banner behind page headers. */
-  .page-hero {
-    position: relative;
-    overflow: hidden;
-    border-radius: 1.5rem;
-    border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-    background:
-      radial-gradient(ellipse 60% 90% at 88% -10%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 60%),
-      radial-gradient(ellipse 70% 100% at 0% 120%, color-mix(in srgb, var(--primary-fill) 16%, transparent), transparent 62%),
-      var(--card);
-    box-shadow: var(--shadow-card);
+  /* New pages and cards settle in with a short fade. */
+  .fade-in {
+    animation: fade-in 260ms ease-out;
   }
 
   /*
@@ -265,185 +223,56 @@
     background: var(--tone-bg);
     color: var(--tone-fg);
   }
-  /* Card with the tone colour washing in from the bottom corner. */
-  .bank-tint {
-    background-image: linear-gradient(
-      155deg,
-      transparent 55%,
-      color-mix(in srgb, var(--tone-bg) 75%, transparent)
-    );
-  }
-
-  /* Soft gold halo behind the circular discount seal on the offer detail
-     page. Static (no animation) so it stays calm; tuned for both themes. */
-  .badge-glow {
-    box-shadow:
-      var(--shadow-elevated),
-      0 12px 36px -10px color-mix(in srgb, var(--accent) 65%, transparent);
-  }
-
-  /* Shared press feedback for small interactive tiles (save buttons, chips,
-     carousel arrows). Pair with rounded-full so the squish reads as tactile. */
-  .press {
-    transition:
-      transform 150ms ease,
-      background-color 150ms ease,
-      color 150ms ease,
-      box-shadow 150ms ease;
-  }
-  .press:active {
-    transform: scale(0.92);
-  }
-
-  /* Warm scrim behind the discount ribbon on card media, so the gold sticker
-     stays legible over bright promotional images without reading as a gray band. */
-  .media-scrim-top {
-    background: linear-gradient(
-      to bottom,
-      rgb(26 18 16 / 20%),
-      rgb(26 18 16 / 5%)
-    );
-  }
-
-  /* Sheen that sweeps across card media on hover (parent needs .group). */
-  .media-shine {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-  .media-shine::after {
-    content: '';
-    position: absolute;
-    inset: -20% -60%;
-    background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.28) 50%, transparent 58%);
-    transform: translateX(-100%);
-  }
-  .group:hover .media-shine::after {
-    transform: translateX(100%);
-    transition: transform 0.9s ease;
-  }
 
   /*
-   * Themu-style signature elements
-   * — big display type, gold marker highlights, sticker badges, marquee bands
-   *   and an outlined giant wordmark. All stay on the crimson/gold/cream brand.
+   * Homepage banner. All slides share one grid cell, so the banner keeps the tallest
+   * slide's height. The active slide slides in, its image drifts, its copy follows in steps.
    */
+  .hero-slide {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(var(--hero-shift, 0));
+    transition:
+      opacity 600ms ease,
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s 700ms;
+  }
+  .hero-slide[data-active='true'] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .hero-slide[data-active='true'] .hero-media {
+    animation: hero-drift 9s ease-out both;
+  }
+  .hero-slide[data-active='true'] .hero-copy > * {
+    animation: hero-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0ms) both;
+  }
+  .hero-copy > :nth-child(1) { --hero-delay: 120ms; }
+  .hero-copy > :nth-child(2) { --hero-delay: 200ms; }
+  .hero-copy > :nth-child(3) { --hero-delay: 280ms; }
+  .hero-copy > :nth-child(n + 4) { --hero-delay: 360ms; }
+  /* Fills over one slide's screen time; the carousel advances when it ends. */
+  .hero-progress {
+    transform-origin: left;
+    animation: hero-progress var(--hero-duration) linear both;
+  }
+}
 
-  /* Thin brand gradient line at the very top of the page. */
-  .brand-accent-line {
-    background: linear-gradient(90deg, var(--primary-fill), #e85d04 45%, var(--accent));
-  }
-
-  /* Gold marker sweep behind a highlighted hero word. Sweeps once on mount;
-     reduced-motion users simply get the static highlight. */
-  @keyframes highlight-sweep {
-    from {
-      background-size: 0% 52%;
-    }
-    to {
-      background-size: 100% 52%;
-    }
-  }
-  .highlight-marker {
-    padding-inline: 0.14em;
-    background-image: linear-gradient(104deg, var(--accent) 0%, #fbd45c 100%);
-    background-repeat: no-repeat;
-    background-position: 0 78%;
-    background-size: 100% 52%;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .highlight-marker {
-      animation: highlight-sweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
-    }
-  }
-
-  /* Outlined display text (transparent fill + stroke). Used by the marquee,
-     the numbered guide steps and the giant footer wordmark. */
-  .text-outline-cream {
-    color: transparent;
-    -webkit-text-stroke: 1.5px rgb(255 250 247 / 96%);
-  }
-  .text-outline-brand {
-    color: transparent;
-    -webkit-text-stroke: 2px color-mix(in srgb, var(--accent) 95%, transparent);
-  }
-  .text-outline-soft {
-    color: transparent;
-    -webkit-text-stroke: 1.5px rgb(246 238 234 / 15%);
-  }
-
-  /* Sticker badge: small rotated pill with a hard offset shadow, the way the
-     Themu theme marks prices and highlights. Flattens on card hover. */
-  .sticker-shadow {
-    box-shadow:
-      0.22rem 0.28rem 0 rgb(26 18 16 / 22%),
-      0 6px 16px rgb(26 18 16 / 16%);
-  }
-
-  /* Gentle vertical drift for decorative hero stickers. Rotation is carried
-     in a variable so each sticker can tilt differently. */
-  @keyframes sticker-float {
-    0%,
-    100% {
-      transform: translateY(0) rotate(var(--sticker-rot, 0deg));
-    }
-    50% {
-      transform: translateY(-0.45rem) rotate(var(--sticker-rot, 0deg));
-    }
-  }
-  .sticker-float {
-    animation: sticker-float 6s ease-in-out infinite;
-  }
-
-  /* Marquee band: banks scroll edge to edge; halts on hover/focus. The track
-     holds two identical halves so the -50% loop is seamless. */
-  @keyframes marquee-scroll {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-  .marquee {
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  }
-  .marquee-track {
-    display: flex;
-    width: max-content;
-    animation: marquee-scroll var(--marquee-duration, 46s) linear infinite;
-  }
-  .marquee:hover .marquee-track,
-  .marquee:focus-within .marquee-track {
-    animation-play-state: paused;
-  }
-
-  /* Permanently dark footer shell. Overrides the palette variables for its
-     subtree, so child components (wordmark, links, monograms) re-theme
-     themselves without each needing dark-mode variants. */
-  .footer-shell {
-    --background: #221412;
-    --surface: #2a1a17;
-    --foreground: #f6eeea;
-    --card: #2a1a17;
-    --card-foreground: #f6eeea;
-    --muted: #2a1a17;
-    --muted-foreground: #cbb9b3;
-    --border: rgb(246 238 234 / 12%);
-    --primary: #ff8494;
-    --accent: #f6c915;
-    background: var(--background);
-    color: var(--foreground);
-  }
-  .dark .footer-shell {
-    --background: #171011;
-    --surface: #1e1617;
-    --card: #1e1617;
-    --muted: #1e1617;
-  }
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+@keyframes hero-drift {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes hero-progress {
+  from { transform: scaleX(0); }
 }
 
 @layer utilities {
@@ -477,7 +306,7 @@
 .offer-map .leaflet-bar {
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
 .offer-map .leaflet-bar a,
@@ -502,89 +331,86 @@
 .offer-map .leaflet-control-attribution a:focus {
   color: var(--primary);
 }
-.offer-map .leaflet-popup-content-wrapper,
-.offer-map .leaflet-popup-tip {
-  background: var(--popover);
-  color: var(--popover-foreground);
+.offer-map .offer-marker {
+  width: 0;
+  height: 0;
 }
-.offer-map .leaflet-popup-content-wrapper {
-  border-radius: 0.875rem;
-  box-shadow: var(--shadow-elevated);
-}
-.offer-map .leaflet-popup-content {
-  margin: 12px 14px;
-}
-.offer-map .leaflet-popup-content a {
-  color: inherit;
-}
-.offer-map.leaflet-container a.leaflet-popup-close-button,
-.offer-map.leaflet-container a.leaflet-popup-close-button:hover,
-.offer-map.leaflet-container a.leaflet-popup-close-button:focus {
-  color: var(--muted-foreground);
-}
-.offer-map .offer-pin-wrap,
-.offer-map .user-pin-wrap {
-  background: transparent;
-  border: none;
-}
-.offer-map .offer-pin,
 .offer-map .user-pin {
   display: block;
-  border-radius: 999px;
-}
-.offer-map .offer-pin {
-  width: 16px;
-  height: 16px;
-  margin: 6px;
-  background: var(--primary-fill);
-  border: 3px solid var(--card);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
-  transition: transform 160ms ease;
-}
-.offer-map .offer-pin.is-selected {
-  transform: scale(1.35);
-  background: var(--accent);
-  border-color: var(--foreground);
-}
-.offer-map .user-pin {
   width: 14px;
   height: 14px;
   background: #2563eb;
   border: 3px solid var(--card);
+  border-radius: 999px;
   box-shadow: 0 0 0 6px rgb(37 99 235 / 0.28);
 }
-.offer-map .offer-popup {
-  min-width: 11rem;
-  max-width: 15rem;
-}
-.offer-map .offer-popup-title {
-  margin: 0 0 4px;
-  font-size: 13px;
-  font-weight: 700;
-}
-.offer-map .offer-popup-discount {
-  margin: 0 0 4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--primary);
-}
-.offer-map .offer-popup-meta {
-  margin: 0 0 6px;
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--muted-foreground);
-}
-.offer-map .offer-popup-link {
-  display: block;
-  margin-top: 8px;
-  padding: 7px 10px;
-  border-radius: 999px;
+/* One offer: its discount on a tag whose tip marks the branch. */
+.offer-map .offer-pin,
+.offer-map .offer-cluster {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--primary-fill);
   color: var(--primary-fill-foreground);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: center;
-  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.offer-map .offer-pin {
+  bottom: 7px;
+  left: 0;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  transform: translateX(-50%);
+}
+.offer-map .offer-pin::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: inherit;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+/* An offer without a percentage still gets a visible mark. */
+.offer-map .offer-pin:empty::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: currentColor;
+}
+/* Several offers close together: how many. */
+.offer-map .offer-cluster {
+  top: -19px;
+  left: -19px;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: #fff;
+  color: #9f0c24;
+  border-color: var(--primary-fill);
+}
+.offer-map .is-hovered .offer-pin,
+.offer-map .is-hovered .offer-cluster,
+.offer-map .is-active .offer-pin,
+.offer-map .is-active .offer-cluster {
+  background: var(--accent);
+  color: #1a1103;
+}
+.offer-map .is-hovered {
+  z-index: 2000 !important;
 }
 /* Calmer loading state than solid brand-yellow blocks. Lives in the components
    layer so utility classes on a skeleton (e.g. rounded-none) still win. */
@@ -597,7 +423,7 @@
   [data-slot="skeleton"] {
     position: relative;
     overflow: hidden;
-    border-radius: 0.75rem;
+    border-radius: var(--radius);
     background: color-mix(in srgb, var(--foreground) 7%, transparent);
   }
   [data-slot="skeleton"]::after {
@@ -618,5 +444,12 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* No auto-advance: a shortened animation would end at once and race through the slides. */
+  .hero-progress {
+    animation: none !important;
+  }
+  .hero-copy > * {
+    --hero-delay: 0ms !important;
   }
 }

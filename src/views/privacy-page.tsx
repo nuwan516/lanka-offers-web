@@ -1,77 +1,106 @@
 'use client'
 
 import Link from 'next/link'
-import { FileText } from 'lucide-react'
+import { Ban, BarChart3, BellRing, Smartphone, UserX, Wallet } from 'lucide-react'
 
-import { BrandLogo } from '@/components/shared/brand-logo'
+import { PageHeader } from '@/components/shared/page-header'
 import { useI18n } from '@/i18n'
 
-const SECTIONS = [
-  { key: 'summary', items: ['summaryBody'] },
-  { key: 'collect', items: ['collectLocal', 'collectDevice', 'collectAggregate'] },
-  { key: 'notCollect', items: ['notAccounts', 'notProfiling', 'notSell'] },
-  { key: 'location', items: ['locationBody'] },
-  { key: 'contact', items: ['contactBody'] },
+const NOT_DONE = [
+  { key: 'notAccounts', icon: UserX },
+  { key: 'notProfiling', icon: Ban },
+  { key: 'notSell', icon: Wallet },
 ] as const
+
+const PROCESSED = [
+  { key: 'collectLocal', icon: Smartphone },
+  { key: 'collectDevice', icon: BellRing },
+  { key: 'collectAggregate', icon: BarChart3 },
+] as const
+
+const SECTIONS = ['summary', 'notCollect', 'collect', 'location', 'contact'] as const
 
 export function PrivacyPage() {
   const { t } = useI18n()
 
+  const heading = (key: (typeof SECTIONS)[number]) => (
+    <h2 id={`${key}-title`} className="font-display text-xl font-bold tracking-tight sm:text-2xl">
+      {t(`privacy.${key}Title`)}
+    </h2>
+  )
+  const section = 'scroll-mt-24 space-y-4'
+  const body = 'max-w-prose text-base leading-relaxed text-pretty text-foreground/85'
+
   return (
-    <div className="container-page space-y-6 py-6 lg:py-8">
-      <div className="mx-auto max-w-3xl space-y-6">
-        <header className="page-hero p-6 sm:p-8">
-          <div className="flex items-start gap-4">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
-              <FileText className="size-6" aria-hidden="true" />
-            </span>
-            <div className="space-y-1.5">
-              <nav aria-label={t('nav.breadcrumb')} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Link href="/" className="hover:text-foreground">
-                  {t('nav.home')}
-                </Link>
-                <span aria-hidden="true">/</span>
-                <span className="font-medium text-foreground">{t('privacy.title')}</span>
-              </nav>
-              <h1 className="font-display text-3xl font-extrabold tracking-tight">{t('privacy.title')}</h1>
-              <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-                <BrandLogo size={14} className="rounded-sm" />
-                {t('privacy.updated')}
-              </p>
-            </div>
+    <div className="container-page space-y-8 py-6 lg:py-8">
+      <PageHeader title={t('privacy.title')} subtitle={t('privacy.updated')} />
+
+      <div className="grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12">
+        <nav aria-label={t('privacy.contents')} className="hidden lg:block">
+          <div className="sticky top-24">
+            <p className="px-3 pb-2 text-sm font-bold">{t('privacy.contents')}</p>
+            <ul className="border-l border-border">
+              {SECTIONS.map((key) => (
+                <li key={key}>
+                  <a
+                    href={`#${key}`}
+                    className="-ml-px block border-l-2 border-transparent px-3 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+                  >
+                    {t(`privacy.${key}Title`)}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-        </header>
+        </nav>
 
-        {SECTIONS.map((section, i) => (
-          <section
-            key={section.key}
-            className="surface-panel space-y-3 p-5 sm:p-7"
-            aria-labelledby={`privacy-${section.key}`}
-          >
-            <h2 id={`privacy-${section.key}`} className="font-display text-lg font-bold tracking-tight">
-              <span className="mr-2 text-primary">{String(i + 1).padStart(2, '0')}</span>
-              {t(`privacy.${section.key}Title`)}
-            </h2>
-            {section.items.length === 1 ? (
-              <p className="text-sm leading-relaxed text-pretty text-foreground/85">{t(`privacy.${section.items[0]}`)}</p>
-            ) : (
-              <ul className="space-y-2.5">
-                {section.items.map((item) => (
-                  <li key={item} className="flex gap-3 text-sm leading-relaxed text-pretty text-foreground/85">
-                    <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
-                    {t(`privacy.${item}`)}
-                  </li>
-                ))}
-              </ul>
-            )}
+        <div className="max-w-4xl min-w-0 space-y-10">
+          <section id="summary" aria-labelledby="summary-title" className="scroll-mt-24 space-y-2 rounded-2xl bg-primary-soft p-5 sm:p-7">
+            {heading('summary')}
+            <p className="text-base leading-relaxed text-pretty sm:text-lg">{t('privacy.summaryBody')}</p>
           </section>
-        ))}
 
-        <p className="text-center">
-          <Link href="/about" className="text-sm font-semibold text-primary hover:underline">
-            {t('nav.about')}
-          </Link>
-        </p>
+          <section id="notCollect" aria-labelledby="notCollect-title" className={section}>
+            {heading('notCollect')}
+            <ul className="grid gap-4 sm:grid-cols-3">
+              {NOT_DONE.map(({ key, icon: Icon }) => (
+                <li key={key} className="rounded-xl border border-border bg-card p-5 shadow-card">
+                  <Icon className="size-6 text-primary" aria-hidden="true" />
+                  <h3 className="mt-3 font-bold">{t(`privacy.${key}Label`)}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-pretty text-muted-foreground">{t(`privacy.${key}`)}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="collect" aria-labelledby="collect-title" className={section}>
+            {heading('collect')}
+            <ul className="divide-y divide-border rounded-xl border border-border bg-card shadow-card">
+              {PROCESSED.map(({ key, icon: Icon }) => (
+                <li key={key} className="flex gap-4 p-5">
+                  <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
+                  <div className="grid min-w-0 flex-1 gap-1 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-6">
+                    <h3 className="font-bold">{t(`privacy.${key}Label`)}</h3>
+                    <p className="text-sm leading-relaxed text-pretty text-muted-foreground">{t(`privacy.${key}`)}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="location" aria-labelledby="location-title" className={section}>
+            {heading('location')}
+            <p className={body}>{t('privacy.locationBody')}</p>
+          </section>
+
+          <section id="contact" aria-labelledby="contact-title" className={section}>
+            {heading('contact')}
+            <p className={body}>{t('privacy.contactBody')}</p>
+            <Link href="/about" className="inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline">
+              {t('nav.about')}
+            </Link>
+          </section>
+        </div>
       </div>
     </div>
   )

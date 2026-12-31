@@ -44,7 +44,7 @@ export function OfferEntityBadge({ offer, className, showLabel = false }: OfferE
     ) : (
       <span
         aria-hidden="true"
-        className="inline-flex size-6 items-center justify-center rounded-full bg-primary-soft text-primary"
+        className="inline-flex size-6 items-center justify-center rounded-md bg-primary-soft text-primary"
       >
         <Percent className="size-3.5" />
       </span>
@@ -53,7 +53,7 @@ export function OfferEntityBadge({ offer, className, showLabel = false }: OfferE
   return (
     <span
       className={cn(
-        'inline-flex min-w-0 max-w-full shrink-0 items-center gap-1.5 rounded-full bg-muted',
+        'inline-flex min-w-0 max-w-full shrink-0 items-center gap-1.5 rounded-md bg-muted',
         // Cards show a compact mark-only tile; the detail page adds a text label.
         showLabel ? 'py-1 pr-2.5 pl-1 text-xs text-muted-foreground' : 'p-1',
         className

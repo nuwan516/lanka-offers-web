@@ -6,7 +6,6 @@ import { ArrowLeft } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { OfferCard } from '@/features/offers'
 import { OfferGridSkeleton } from '@/components/shared/skeletons'
 import { ErrorState } from '@/components/shared/error-state'
@@ -77,13 +76,13 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
   const aliases = merchantInfo?.aliases ?? []
 
   return (
-    <div className="container-page space-y-6 py-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 lg:py-8">
+    <div className="container-page space-y-6 py-6 lg:py-8">
       <div>
         <Button
           variant="ghost"
           size="sm"
           asChild
-          className="-ml-3 rounded-full text-muted-foreground hover:text-foreground"
+          className="-ml-3 rounded-md text-muted-foreground hover:text-foreground"
         >
           <Link href="/merchants">
             <ArrowLeft className="size-4" aria-hidden="true" />
@@ -92,23 +91,16 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
         </Button>
       </div>
 
-      <header className="page-hero p-5 sm:p-7">
+      <header className="border-b border-border pb-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
           <MerchantHeroImage src={avatarSrc} name={displayName} />
           <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              {merchantInfo?.category ? (
-                <Badge variant="secondary" className="px-2.5 py-1 text-xs font-semibold">
-                  {merchantInfo.category}
-                </Badge>
-              ) : null}
-              <Badge variant="outline" className="bg-card/80 px-2.5 py-1 text-xs font-semibold">
-                {t('merchants.activeOffers', { count: offerTotal })}
-              </Badge>
-            </div>
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl">
               {displayName}
             </h1>
+            <p className="text-muted-foreground">
+              {[merchantInfo?.category, t('merchants.activeOffers', { count: offerTotal })].filter(Boolean).join(' · ')}
+            </p>
             {aliases.length > 0 ? (
               <p className="text-sm text-pretty text-muted-foreground">
                 {t('merchants.alsoKnown', { names: aliases.slice(0, 3).join(', ') })}
@@ -118,17 +110,12 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
         </div>
 
         {merchantInfo?.banks && merchantInfo.banks.length > 0 ? (
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
-            <span className="mr-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <span className="text-sm text-muted-foreground">
               {t('merchants.availableWith')}
             </span>
             {merchantInfo.banks.map((b) => (
-              <span
-                key={b}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-2.5 py-1"
-              >
-                <BankBadge bankName={b} logoUrl={bankLogoByCode.get(b.toLowerCase())} />
-              </span>
+              <BankBadge bankName={b} key={b} logoUrl={bankLogoByCode.get(b.toLowerCase())} />
             ))}
           </div>
         ) : null}
@@ -137,7 +124,6 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
       <section aria-labelledby="merchant-offers-heading" className="space-y-5">
         <SectionHeader
           id="merchant-offers-heading"
-          eyebrow={t('home.eyebrow')}
           title={t('merchants.offersFor', { merchant: displayName })}
         />
 
@@ -182,7 +168,7 @@ function MerchantHeroImage({ src, name }: { src: string | null; name: string }) 
       <span
         aria-hidden="true"
         className={cn(
-          'bank-tone flex size-20 shrink-0 items-center justify-center rounded-[1.75rem] text-3xl font-extrabold shadow-card sm:size-24 sm:text-4xl',
+          'bank-tone flex size-24 shrink-0 items-center justify-center rounded-xl text-3xl font-bold sm:size-32 sm:text-4xl',
           `bank-tone-${bankTone(name)}`
         )}
       >
@@ -196,7 +182,7 @@ function MerchantHeroImage({ src, name }: { src: string | null; name: string }) 
     <img
       src={src}
       alt=""
-      className="size-20 shrink-0 rounded-[1.75rem] border border-border/60 bg-muted object-cover shadow-card sm:size-24"
+      className="size-24 shrink-0 rounded-xl border border-border bg-white object-contain p-2 shadow-card sm:size-32"
       onError={() => setBroken(true)}
     />
   )

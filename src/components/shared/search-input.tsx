@@ -76,7 +76,7 @@ export function SearchInput({ value, onChange, placeholder, ariaLabel, onPending
             setLocal('')
             onChangeRef.current('')
           }}
-          className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground dark:hover:bg-muted"
+          className="absolute top-1/2 right-2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground dark:hover:bg-muted"
           aria-label={t('search.clear')}
         >
           <X className="size-4" />

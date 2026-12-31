@@ -68,7 +68,7 @@ export function TopBarBanner() {
         ) : null}
       </span>
       {href ? (
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-sm bg-accent px-2.5 py-0.5 text-[11px] font-bold text-accent-foreground">
           {label}
           {isExternal ? <ExternalLink className="size-3" aria-hidden="true" /> : null}
         </span>
@@ -107,7 +107,7 @@ export function TopBarBanner() {
         <button
           type="button"
           onClick={dismiss}
-          className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-primary-fill-foreground/80 hover:bg-white/15 hover:text-primary-fill-foreground"
+          className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-primary-fill-foreground/80 hover:bg-white/15 hover:text-primary-fill-foreground"
           aria-label={t('common.close')}
         >
           <X className="size-3.5" />
