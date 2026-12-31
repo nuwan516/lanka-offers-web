@@ -17,8 +17,8 @@
 */
 
 @theme inline {
-  --font-sans: var(--font-plus-jakarta), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
-  --font-display: var(--font-plus-jakarta), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --font-sans: var(--font-latin), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
+  --font-display: var(--font-latin), var(--font-sinhala), var(--font-tamil), system-ui, sans-serif;
   /* One small-corner scale for every control and card. Circles are only for dots and avatars. */
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
@@ -187,37 +187,16 @@
     display: none;
   }
 
-  /* Small label above a heading. */
-  .eyebrow-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--primary);
-  }
-
-  /* Frosted bars (header, mobile dock) that sit over scrolling content. */
-  .glass-bar {
-    background: color-mix(in srgb, var(--background) 78%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.5);
-    backdrop-filter: blur(18px) saturate(1.5);
-  }
-
   /* Hairline card used for panels and filter groups. */
   .surface-panel {
-    border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+    border: 1px solid var(--border);
     border-radius: var(--radius-2xl);
     background: var(--card);
-    box-shadow: var(--shadow-card);
   }
 
-  /* Page header band with the brand crimson along its top edge. */
-  .page-hero {
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--primary-fill);
-    border-radius: var(--radius-2xl);
-    background: var(--card);
+  /* New pages and cards settle in with a short fade. */
+  .fade-in {
+    animation: fade-in 260ms ease-out;
   }
 
   /*
@@ -282,6 +261,9 @@
   }
 }
 
+@keyframes fade-in {
+  from { opacity: 0; }
+}
 @keyframes hero-drift {
   from { transform: scale(1.08); }
   to { transform: scale(1); }

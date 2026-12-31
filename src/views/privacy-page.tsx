@@ -20,7 +20,7 @@ export function PrivacyPage() {
   return (
     <div className="container-page space-y-6 py-6 lg:py-8">
       <div className="mx-auto max-w-3xl space-y-6">
-        <header className="page-hero p-6 sm:p-8">
+        <header className="border-b border-border pb-6">
           <div className="flex items-start gap-4">
             <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">
               <FileText className="size-6" aria-hidden="true" />
@@ -33,7 +33,7 @@ export function PrivacyPage() {
                 <span aria-hidden="true">/</span>
                 <span className="font-medium text-foreground">{t('privacy.title')}</span>
               </nav>
-              <h1 className="font-display text-3xl font-extrabold tracking-tight">{t('privacy.title')}</h1>
+              <h1 className="font-display text-3xl font-bold tracking-tight">{t('privacy.title')}</h1>
               <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
                 <BrandLogo size={14} className="rounded-sm" />
                 {t('privacy.updated')}
@@ -45,7 +45,7 @@ export function PrivacyPage() {
         {SECTIONS.map((section, i) => (
           <section
             key={section.key}
-            className="surface-panel space-y-3 p-5 sm:p-7"
+            className="space-y-3"
             aria-labelledby={`privacy-${section.key}`}
           >
             <h2 id={`privacy-${section.key}`} className="font-display text-lg font-bold tracking-tight">

@@ -48,7 +48,7 @@ export function PreferencesPage() {
           }
         />
 
-        <section className="surface-panel space-y-6 p-5 sm:p-7">
+        <section className="space-y-6">
           <div className="space-y-2">
             <label className="text-sm font-semibold" htmlFor="pref-bank">
               {t('preferences.bank')}

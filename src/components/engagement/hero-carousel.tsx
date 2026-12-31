@@ -294,7 +294,7 @@ function HeroEyebrow({ children }: { children: React.ReactNode }) {
   return <p className="border-l-[3px] border-accent pl-3 text-sm font-semibold">{children}</p>
 }
 
-const TITLE_CLASS = 'font-display text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl'
+const TITLE_CLASS = 'font-display text-3xl leading-tight font-bold tracking-tight text-balance sm:text-5xl'
 
 function PromotionalSlide({ banner, festive }: { banner?: PublicBanner; festive: boolean }) {
   const { t } = useI18n()
@@ -322,7 +322,7 @@ function PromotionalSlide({ banner, festive }: { banner?: PublicBanner; festive:
             <Link href={href}>{label}</Link>
           )}
         </Button>
-        {banner?.badgeText ? <p className="font-display text-xl font-extrabold text-accent">{banner.badgeText}</p> : null}
+        {banner?.badgeText ? <p className="font-display text-xl font-bold text-accent">{banner.badgeText}</p> : null}
       </div>
     </div>
   )
@@ -349,7 +349,7 @@ function FeaturedOfferSlide({ slide, festive }: { slide: FeaturedSlide; festive:
       <div className="hero-copy min-w-0 space-y-4">
         <HeroEyebrow>{banner.title || (festive ? t('home.hero.eyebrow') : t('home.eyebrow'))}</HeroEyebrow>
         <h2 className={TITLE_CLASS}>{merchant}</h2>
-        <DiscountLabel offer={offer} variant="text" className="text-2xl text-accent sm:text-3xl" />
+        <DiscountLabel offer={offer} className="text-2xl text-accent sm:text-3xl" />
         <div className="space-y-2 text-base leading-relaxed">
           {title !== merchant ? <p className="line-clamp-2 max-w-lg">{title}</p> : null}
           <p className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm">
@@ -377,7 +377,7 @@ function FeaturedOfferSlide({ slide, festive }: { slide: FeaturedSlide; festive:
       </div>
       {image ? (
         <div className="order-first overflow-hidden rounded-lg sm:order-none">
-          <OfferImage imageUrl={image} alt={`${merchant} promotion`} className="aspect-[3/1] sm:aspect-[4/3]" />
+          <OfferImage imageUrl={image} alt={`${merchant} promotion`} name={merchant} className="aspect-[3/1] sm:aspect-[4/3]" />
         </div>
       ) : null}
     </div>

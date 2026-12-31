@@ -1,6 +1,6 @@
 'use client'
 
-import { MapPin, List, Map as MapIcon, Crosshair, Navigation } from 'lucide-react'
+import { MapPin, List, Map as MapIcon, Crosshair } from 'lucide-react'
 import { useState, useEffect, Suspense } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -109,9 +109,8 @@ export function NearbyPage() {
   )
 
   return (
-    <div className="container-page space-y-6 py-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 lg:py-8">
+    <div className="container-page space-y-6 py-6 lg:py-8">
       <PageHeader
-        eyebrow={t('home.eyebrow')}
         title={t('nearby.title')}
         subtitle={t('nearby.subtitle', { place })}
         actions={
@@ -141,7 +140,7 @@ export function NearbyPage() {
         }
       />
 
-      <section aria-label={t('nearby.title')} className="surface-panel space-y-4 p-4 sm:p-5">
+      <section aria-label={t('nearby.title')} className="space-y-4">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -178,7 +177,7 @@ export function NearbyPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('nearby.radius')}</span>
+            <span className="text-sm text-muted-foreground">{t('nearby.radius')}</span>
             <div
               className="flex gap-1 rounded-md border border-border/80 bg-surface p-1 dark:bg-secondary"
               role="group"
@@ -205,12 +204,12 @@ export function NearbyPage() {
         </div>
 
         {useGps && permission === 'denied' && (
-          <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <p role="alert" className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {t('nearby.denied')}
           </p>
         )}
         {useGps && permission === 'unavailable' && (
-          <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <p role="alert" className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {t('nearby.unavailable')}
           </p>
         )}
@@ -237,7 +236,7 @@ export function NearbyPage() {
                 <span className="font-semibold text-foreground">{t('nearby.mapCount', { count: pinned })}</span>
               </p>
             </div>
-            <ul className="space-y-3">
+            <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
               {offers.map((offer) => (
                 <li key={offer.id}>
                   <NearbyOfferRow
@@ -254,7 +253,7 @@ export function NearbyPage() {
             </ul>
             <p className="pt-1 text-xs text-pretty text-muted-foreground">{t('nearby.approxNote')}</p>
           </div>
-          <div className="order-1 h-80 min-w-0 overflow-hidden rounded-2xl border border-border/70 shadow-card lg:order-2 lg:h-[40rem]">
+          <div className="order-1 h-80 min-w-0 overflow-hidden rounded-lg border border-border lg:order-2 lg:h-[40rem]">
             <Suspense
               fallback={
                 <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
@@ -275,7 +274,7 @@ export function NearbyPage() {
       ) : (
         <div className="space-y-4">
           {count}
-          <ul className="space-y-3">
+          <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
             {offers.map((offer) => (
               <li key={offer.id}>
                 <NearbyOfferRow offer={offer} />
@@ -312,17 +311,14 @@ function NearbyOfferRow({
     <article
       data-selected={selected ? 'true' : undefined}
       className={cn(
-        'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-300',
-        selected
-          ? 'border-primary ring-2 ring-primary/20'
-          : 'hover:border-primary/35 hover:shadow-elevated'
+        'grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 p-4 transition-colors duration-200',
+        selected ? 'bg-primary-soft' : 'hover:bg-surface'
       )}
     >
-      <div className="min-w-0 space-y-1.5">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h3 className="min-w-0 font-display text-base font-bold">{merchant}</h3>
-          <OfferEntityBadge offer={offer} />
-        </div>
+      <OfferEntityBadge offer={offer} />
+      <div className="min-w-0 space-y-1">
+        <h3 className="font-display text-base leading-snug font-bold">{merchant}</h3>
+        <DiscountLabel offer={offer} className="text-base" />
         <p className="line-clamp-2 text-sm text-muted-foreground">{getDisplayTitle(offer)}</p>
         {areaOnly ? (
           <p className="flex items-start gap-1 text-xs text-muted-foreground">
@@ -335,19 +331,17 @@ function NearbyOfferRow({
           </p>
         ) : (branch || address) && (
           <p className="flex items-start gap-1 text-xs text-muted-foreground">
-            <MapPin className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden="true" />
+            <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
             <span className="min-w-0 break-words">
               {[branch, address && cleanLocationText(address)].filter(Boolean).join(' · ')}
             </span>
           </p>
         )}
-        <DiscountLabel offer={offer} variant="text" className="pt-1 text-lg" />
       </div>
 
       <div className="flex flex-col items-end gap-2">
         {hasDistance && (
-          <span className="inline-flex items-center gap-1 rounded-sm bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">
-            <Navigation className="size-3" aria-hidden="true" />
+          <span className="px-2.5 text-sm font-bold text-foreground">
             {formatDistance(offer.distance_km as number)}
           </span>
         )}

@@ -1,5 +1,3 @@
-import { SearchX } from 'lucide-react'
-
 import { Button } from '@/components/ui/button'
 
 interface EmptyStateProps {
@@ -13,11 +11,8 @@ export function EmptyState({ title, hint, actionLabel, onAction }: EmptyStatePro
   return (
     <div
       role="status"
-      className="surface-panel flex flex-col items-center justify-center gap-4 border-dashed px-6 py-14 text-center"
+      className="surface-panel flex flex-col items-center justify-center gap-4 px-6 py-14 text-center"
     >
-      <span className="flex size-14 items-center justify-center rounded-md bg-primary-soft text-primary">
-        <SearchX className="size-6" aria-hidden="true" />
-      </span>
       <div className="max-w-sm space-y-1.5">
         <p className="font-display text-lg font-bold text-foreground">{title}</p>
         {hint && <p className="text-sm leading-relaxed text-muted-foreground">{hint}</p>}

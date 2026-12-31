@@ -9,8 +9,6 @@ interface DiscountLabelProps {
   offer: Offer
   size?: 'md' | 'lg'
   className?: string
-  /** Corner tag on card media, or text only. */
-  variant?: 'ribbon' | 'text'
 }
 
 /**
@@ -18,7 +16,7 @@ interface DiscountLabelProps {
  * only when the bank says "up to", otherwise "30% off". Offers without a discount
  * show their 0% instalment plan instead, if the bank states one.
  */
-export function DiscountLabel({ offer, size = 'md', className, variant = 'ribbon' }: DiscountLabelProps) {
+export function DiscountLabel({ offer, size = 'md', className }: DiscountLabelProps) {
   const { t } = useI18n()
   const discount = getDiscountPresentation(offer)
   const months = getZeroInterestMonths(offer)
@@ -34,28 +32,15 @@ export function DiscountLabel({ offer, size = 'md', className, variant = 'ribbon
     return null
   }
 
-  if (variant === 'text') {
-    return (
-      <p
-        className={cn(
-          'font-display font-extrabold tracking-tight text-balance text-primary',
-          size === 'lg' ? 'text-3xl sm:text-4xl' : 'text-xl',
-          className
-        )}
-      >
-        {text}
-      </p>
-    )
-  }
-
   return (
-    <span
+    <p
       className={cn(
-        'pointer-events-none absolute top-0 left-0 z-10 max-w-[calc(100%-3.5rem)] rounded-br-md bg-primary-fill px-3 py-1.5 font-display text-[13px] font-bold text-primary-fill-foreground',
+        'font-display font-bold tracking-tight text-balance text-primary',
+        size === 'lg' ? 'text-3xl sm:text-4xl' : 'text-lg leading-snug',
         className
       )}
     >
       {text}
-    </span>
+    </p>
   )
 }

@@ -75,9 +75,8 @@ export function MerchantsPage() {
   const isFiltered = Boolean(search.trim() || category)
 
   return (
-    <div className="container-page space-y-6 py-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 lg:py-8">
+    <div className="container-page space-y-6 py-6 lg:py-8">
       <PageHeader
-        eyebrow={t('home.eyebrow')}
         title={t('merchants.title')}
         subtitle={
           <span aria-live="polite">
@@ -90,7 +89,7 @@ export function MerchantsPage() {
         }
       />
 
-      <section aria-label={t('merchants.title')} className="surface-panel space-y-4 p-4 sm:p-5">
+      <section aria-label={t('merchants.title')} className="space-y-4">
         <div role="search">
           <SearchInput
             value={search}
@@ -100,7 +99,7 @@ export function MerchantsPage() {
           />
         </div>
         {categories.length > 1 ? (
-          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:-mx-5 sm:px-5">
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             <CategoryChip active={category === null} onClick={() => setCategory(null)}>
               {t('filters.allCategories')}
             </CategoryChip>
@@ -120,9 +119,9 @@ export function MerchantsPage() {
           aria-label={t('common.loading')}
         >
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="rounded-2xl border border-border/70 p-4">
+            <div key={i} className="rounded-lg border border-border bg-card p-4">
               <div className="flex items-center gap-3">
-                <Skeleton className="size-14 rounded-2xl" />
+                <Skeleton className="size-14" />
                 <div className="flex-1 space-y-2.5">
                   <Skeleton className="h-4 w-3/4" />
                   <Skeleton className="h-3 w-1/3" />
@@ -191,7 +190,7 @@ function CategoryChip({
       className={cn(
         'inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-4 text-sm font-semibold whitespace-nowrap transition-all duration-200',
         active
-          ? 'border-primary-fill bg-primary-fill text-primary-fill-foreground shadow-[0_8px_20px_-12px_var(--primary-fill)]'
+          ? 'border-primary-fill bg-primary-fill text-primary-fill-foreground'
           : 'border-border/80 bg-card text-foreground/80 hover:border-primary/40 hover:bg-primary-soft hover:text-foreground dark:bg-secondary'
       )}
     >
@@ -212,7 +211,7 @@ function MerchantAvatar({ merchant }: { merchant: Merchant }) {
       <span
         aria-hidden="true"
         className={cn(
-          'bank-tone flex size-14 shrink-0 items-center justify-center rounded-2xl text-xl font-extrabold',
+          'bank-tone flex size-14 shrink-0 items-center justify-center rounded-md text-xl font-bold',
           `bank-tone-${bankTone(merchant.canonical_merchant || merchant.name)}`
         )}
       >
@@ -226,7 +225,7 @@ function MerchantAvatar({ merchant }: { merchant: Merchant }) {
     <img
       src={src}
       alt=""
-      className="size-14 shrink-0 rounded-2xl border border-border/60 bg-muted object-cover"
+      className="size-14 shrink-0 rounded-md border border-border bg-white object-contain p-1"
       onError={() => setBroken(true)}
     />
   )
@@ -269,7 +268,7 @@ function MerchantCard({
     <li className={`bank-tone-${bankTone(merchant.canonical_merchant || merchant.name)}`}>
       <Link
         href={`/merchants/${encodeURIComponent(slug)}`}
-        className="group flex h-full flex-col gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-300 hover:border-primary/30 hover:shadow-elevated"
+        className="flex h-full flex-col gap-3 rounded-lg border border-border bg-card p-4 transition-colors duration-200 hover:border-foreground/30"
       >
         <div className="flex items-start gap-3">
           <MerchantAvatar merchant={merchant} />
@@ -301,7 +300,7 @@ function MerchantCard({
               aria-label={`${t('merchants.availableWith')} ${bankLabel}`}
               className="flex shrink-0 items-center"
             >
-              <span className="flex -space-x-2">
+              <span className="flex gap-1">
                 {bankCodes.slice(0, MAX_BANK_MARKS).map((code) => (
                   <BankMark key={code} code={code} logoUrl={bankLogoByCode.get(code.toLowerCase()) ?? null} />
                 ))}

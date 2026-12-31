@@ -8,20 +8,14 @@ import {
   Bell,
   Heart,
   ExternalLink,
-  CreditCard,
-  MapPin,
-  FileText,
   ChevronRight,
-  Globe,
   Phone,
   Navigation,
-  Store,
 } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/shared/error-state'
 import { BankBadge } from '@/components/shared/bank-badge'
@@ -195,7 +189,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
     ) : null
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-6 pb-28 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 sm:px-6 lg:py-8 lg:pb-8">
+    <div className="mx-auto w-full max-w-5xl px-4 py-6 pb-28 sm:px-6 lg:py-8 lg:pb-8">
       <nav aria-label={t('nav.breadcrumb')} className="mb-4 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
         <Link href="/explore" className="shrink-0 hover:text-foreground">
           {t('nav.explore')}
@@ -204,22 +198,23 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
         <span className="truncate text-foreground">{merchant}</span>
       </nav>
 
-      <div className="mb-6 grid overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="mb-8 grid gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-10">
         <OfferImage
           imageUrl={offer.image_url}
           alt={`${merchant} promotion`}
           priority
-          className="aspect-[16/10] border-b border-border md:aspect-auto md:min-h-72 md:border-r md:border-b-0"
+          name={merchant}
+          className="rounded-lg border border-border md:aspect-auto md:min-h-72"
         />
-        <div className="flex flex-col justify-center gap-3 p-5 sm:p-7">
+        <div className="flex flex-col justify-center gap-3">
           {offer.bank ? <BankBadge bankName={offer.bank} logoUrl={offer.bank_logo_url} className="text-sm" /> : null}
           <div className="space-y-1">
-            <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">{merchant}</h1>
+            <h1 className="font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl">{merchant}</h1>
             {title !== merchant ? (
               <p className="leading-relaxed text-pretty text-muted-foreground">{title}</p>
             ) : null}
           </div>
-          <DiscountLabel offer={offer} size="lg" variant="text" />
+          <DiscountLabel offer={offer} size="lg" />
           {remaining !== null ? (
             <p className={cn('text-sm font-semibold', remaining <= 7 ? 'text-warning' : 'text-success')}>
               {remaining === 0 ? t('offer.lastDay') : t('offer.daysLeft', { count: remaining })}
@@ -229,24 +224,24 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
         </div>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
-        <div className="min-w-0 space-y-4">
+      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className="min-w-0 space-y-8">
           {isExpired(offer.valid_to) && (
-            <p role="status" className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+            <p role="status" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
               {t('offer.expiredNotice')}
             </p>
           )}
 
-          <section aria-labelledby="facts-heading" className="rounded-2xl border border-border bg-card p-5">
-            <h2 id="facts-heading" className="mb-4 font-display text-base font-bold">
+          <section aria-labelledby="facts-heading" className="border-t border-border pt-5">
+            <h2 id="facts-heading" className="mb-4 font-display text-lg font-bold">
               {t('offer.keyFacts')}
             </h2>
-            <dl className="grid grid-cols-2 gap-x-6">
+            <dl className="grid grid-cols-2 gap-x-8 gap-y-5">
               {facts
                 .filter(([, value]) => value)
                 .map(([label, value]) => (
-                  <div key={label} className="border-t border-border py-3">
-                    <dt className="text-xs text-muted-foreground">{label}</dt>
+                  <div key={label}>
+                    <dt className="text-sm text-muted-foreground">{label}</dt>
                     <dd className="mt-0.5 line-clamp-3 font-semibold break-words text-foreground">{value}</dd>
                   </div>
                 ))}
@@ -254,8 +249,8 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           </section>
 
           {description && description !== title && (
-            <section className="rounded-2xl border border-border bg-card p-5">
-              <h2 className="mb-2 font-display text-base font-bold">{t('offer.description')}</h2>
+            <section className="border-t border-border pt-5">
+              <h2 className="mb-2 font-display text-lg font-bold">{t('offer.description')}</h2>
               <p className="text-sm leading-relaxed text-pretty whitespace-pre-line text-muted-foreground">
                 {description}
               </p>
@@ -263,9 +258,8 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           )}
 
           {hasCardNotes && eligibility && (
-            <section className="rounded-2xl border border-border bg-card p-5">
-              <h2 className="mb-3 flex items-center gap-2 font-display text-base font-bold">
-                <CreditCard className="size-4 text-primary" aria-hidden="true" />
+            <section className="border-t border-border pt-5">
+              <h2 className="mb-3 font-display text-lg font-bold">
                 {t('offer.eligibleCards')}
               </h2>
               <div className="flex flex-wrap gap-1.5">
@@ -312,12 +306,10 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           />
 
           {termBullets.length > 0 && (
-            <section className="rounded-2xl border border-border bg-card p-5">
-              <h2 className="mb-3 flex items-center gap-2 font-display text-base font-bold">
-                <FileText className="size-4 text-primary" aria-hidden="true" />
+            <section className="border-t border-border pt-5">
+              <h2 className="mb-3 font-display text-lg font-bold">
                 {t('offer.terms')}
               </h2>
-              <Separator className="mb-3" />
               <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
                 {termBullets.map((line, i) => (
                   <li key={i} className="whitespace-pre-line">
@@ -368,7 +360,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           )}
         </div>
 
-        <aside className="hidden h-fit space-y-2.5 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-24 lg:block">
+        <aside className="hidden h-fit space-y-2.5 lg:sticky lg:top-24 lg:block">
           {sourceLink}
           {shopPhone ? (
             <Button variant="outline" asChild className="w-full">
@@ -394,8 +386,8 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
         </aside>
       </div>
 
-      {/* Sits just above the floating mobile dock (about 5.5rem tall on phones). */}
-      <div className="glass-bar fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 border-t border-border/70 p-3 shadow-elevated md:bottom-0 lg:hidden">
+      {/* Sits on top of the bottom navigation (3.5rem tall on phones). */}
+      <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-border bg-background p-3 md:bottom-0 lg:hidden">
         <div className="mx-auto flex max-w-5xl items-center gap-2">
           <Button
             variant={saved ? 'default' : 'outline'}
@@ -479,9 +471,8 @@ function LocationSection({
 
   if (offer.location_scope === 'ONLINE') {
     return (
-      <section className="rounded-2xl border border-border bg-card p-5">
-        <h2 className="mb-2 flex items-center gap-2 font-display text-base font-bold">
-          <Globe className="size-4 text-primary" aria-hidden="true" />
+      <section className="border-t border-border pt-5">
+        <h2 className="mb-2 font-display text-lg font-bold">
           {t('location.online')}
         </h2>
         <p className="text-sm leading-relaxed text-pretty text-muted-foreground">{t('offer.onlineNote')}</p>
@@ -499,30 +490,26 @@ function LocationSection({
 
   if (geoLocations.length > 0) {
     return (
-      <section className="rounded-2xl border border-border bg-card p-5">
+      <section className="border-t border-border pt-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-display text-base font-bold">
-            <MapPin className="size-4 text-primary" aria-hidden="true" />
+          <h2 className="font-display text-lg font-bold">
             {geoLocations.length === 1
               ? t('offer.branchOne')
               : t('offer.branchMany', { count: geoLocations.length })}
           </h2>
           {offer.location_scope && <LocationScopeBadge scope={offer.location_scope} />}
         </div>
-        <div className="space-y-2">
+        <div className="divide-y divide-border">
           {geoLocations.map((loc, i) => {
             const branchTitle = loc.name ? cleanLocationText(loc.name) : loc.city || merchant
             return (
               <div
                 key={i}
-                className="flex flex-col gap-2 rounded-xl border bg-muted/30 p-3 text-sm transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5 font-medium text-foreground">
-                    <Store className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    <span className="truncate">{branchTitle}</span>
-                  </div>
-                  {loc.address && <p className="mt-0.5 pl-5 text-xs break-words text-muted-foreground">{loc.address}</p>}
+                  <p className="truncate font-medium text-foreground">{branchTitle}</p>
+                  {loc.address && <p className="mt-0.5 text-sm break-words text-muted-foreground">{loc.address}</p>}
                 </div>
                 <Button variant="outline" size="sm" asChild className="h-8 shrink-0 self-start sm:self-center">
                   <a
@@ -552,10 +539,9 @@ function LocationSection({
 
   if (areaOnly) {
     return (
-      <section className="rounded-2xl border border-border bg-card p-5">
+      <section className="border-t border-border pt-5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-display text-base font-bold">
-            <MapPin className="size-4 text-primary" aria-hidden="true" />
+          <h2 className="font-display text-lg font-bold">
             {t('location.areaOnly', { area: areaOnly })}
           </h2>
           {offer.location_scope && <LocationScopeBadge scope={offer.location_scope} />}
@@ -570,14 +556,13 @@ function LocationSection({
 
   if (offer.location_scope === 'NATIONWIDE') {
     return (
-      <section className="rounded-2xl border border-border bg-card p-5">
-        <h2 className="mb-2 flex items-center gap-2 font-display text-base font-bold">
-          <Globe className="size-4 text-primary" aria-hidden="true" />
+      <section className="border-t border-border pt-5">
+        <h2 className="mb-2 font-display text-lg font-bold">
           {t('location.nationwide')}
         </h2>
         <p className="text-sm leading-relaxed text-pretty text-muted-foreground">{t('offer.nationwideNote')}</p>
         {merchantPlace && (
-          <div className="mt-2.5 rounded-xl bg-muted/30 p-2.5 text-xs text-muted-foreground">
+          <div className="mt-2.5 text-sm text-muted-foreground">
             <p className="mb-0.5 font-medium text-foreground">{t('offer.participatingOutlets')}</p>
             <p className="whitespace-pre-line">{merchantPlace}</p>
           </div>
@@ -608,30 +593,21 @@ function LocationSection({
     const showAsChips = outletChips.length >= 2 && outletChips.every((s) => s.length <= 60)
 
     return (
-      <section className="rounded-2xl border border-border bg-card p-5">
+      <section className="border-t border-border pt-5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 font-display text-base font-bold">
-            <MapPin className="size-4 text-primary" aria-hidden="true" />
+          <h2 className="font-display text-lg font-bold">
             {t('offer.participatingOutlets')}
           </h2>
           {offer.location_scope && <LocationScopeBadge scope={offer.location_scope} />}
         </div>
         {showAsChips ? (
-          <ul className="flex flex-wrap gap-2">
+          <ul className="grid grid-cols-2 gap-x-8 gap-y-1.5 text-sm sm:grid-cols-3">
             {outletChips.map((outlet, i) => (
-              <li
-                key={`${outlet}-${i}`}
-                className="inline-flex items-center gap-1.5 rounded-sm border border-border/80 bg-muted/40 px-3 py-1.5 text-xs font-medium text-foreground sm:text-sm"
-              >
-                <MapPin className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-                {outlet}
-              </li>
+              <li key={`${outlet}-${i}`}>{outlet}</li>
             ))}
           </ul>
         ) : (
-          <div className="rounded-xl bg-muted/40 p-3 text-sm leading-relaxed text-foreground">
-            <p className="font-medium whitespace-pre-line">{merchantPlace}</p>
-          </div>
+          <p className="text-sm leading-relaxed whitespace-pre-line text-foreground">{merchantPlace}</p>
         )}
         <PhoneList phones={phones} />
         <Button variant="outline" size="sm" asChild className="mt-3">

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
-import { Heart, Menu, Search, X, Info } from 'lucide-react'
+import { Heart, Menu, Search, X } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -28,8 +28,8 @@ export function Header() {
   ]
   const mobileItems = [
     ...navItems,
-    { href: '/saved', label: t('nav.saved'), icon: Heart },
-    { href: '/about', label: t('nav.about'), icon: Info },
+    { href: '/saved', label: t('nav.saved') },
+    { href: '/about', label: t('nav.about') },
   ]
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
@@ -62,7 +62,7 @@ export function Header() {
   )
 
   return (
-    <header className="glass-bar sticky top-0 z-40 border-b border-border/60">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary-fill focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-fill-foreground"
@@ -70,11 +70,11 @@ export function Header() {
         {t('nav.skip')}
       </a>
       <div className="container-page flex h-16 items-center gap-3 sm:gap-4">
-        <BrandWordmark label={t('app.name')} tagline={t('app.tagline')} />
+        <BrandWordmark label={t('app.name')} />
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-1 rounded-md border border-border/70 bg-card/70 p-1 lg:flex"
+          className="ml-4 hidden items-center gap-6 lg:flex"
         >
           {navItems.map((item) => (
             <Link
@@ -82,10 +82,11 @@ export function Header() {
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
               className={cn(
-                'rounded-sm px-3.5 py-1.5 text-sm font-semibold transition-colors',
+                'relative flex h-16 items-center text-sm font-semibold transition-colors',
+                'after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:bg-primary-fill after:transition-transform after:duration-300 after:ease-out',
                 isActive(item.href)
-                  ? 'bg-primary-fill text-primary-fill-foreground shadow-sm'
-                  : 'text-foreground/75 hover:bg-primary-soft hover:text-primary'
+                  ? 'text-foreground after:scale-x-100'
+                  : 'text-muted-foreground after:scale-x-0 hover:text-foreground hover:after:scale-x-100'
               )}
             >
               {item.label}
@@ -93,14 +94,17 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="mx-auto hidden w-full max-w-md flex-1 md:block">{searchForm}</div>
+        {/* These pages open with their own search box. */}
+        {pathname === '/' || pathname === '/explore' ? null : (
+          <div className="mx-auto hidden w-full max-w-md flex-1 md:block">{searchForm}</div>
+        )}
 
         <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
           <Button
             variant="ghost"
             size="sm"
             asChild
-            className="hidden rounded-md text-primary hover:bg-primary-soft hover:text-primary sm:inline-flex"
+            className="hidden sm:inline-flex"
           >
             <Link href="/saved">
               <Heart className="size-4" aria-hidden="true" />
@@ -137,20 +141,12 @@ export function Header() {
                   onClick={() => setMenuOpen(false)}
                   aria-current={isActive(item.href) ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-colors',
+                    'flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-semibold transition-colors',
                     isActive(item.href)
                       ? 'bg-primary-fill text-primary-fill-foreground'
                       : 'text-foreground/80 hover:bg-primary-soft hover:text-primary'
                   )}
                 >
-                  {'icon' in item && item.icon ? (
-                    <item.icon className="size-4" aria-hidden="true" />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className={cn('size-1.5 rounded-full', isActive(item.href) ? 'bg-accent' : 'bg-primary/50')}
-                    />
-                  )}
                   {item.label}
                 </Link>
               ))}

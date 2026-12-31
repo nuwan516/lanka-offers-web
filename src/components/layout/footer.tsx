@@ -25,7 +25,7 @@ export function Footer() {
     'text-sm text-muted-foreground transition-colors hover:text-foreground'
 
   return (
-    <footer className="mt-16 border-t border-border/70 bg-surface/60">
+    <footer className="mt-16 border-t border-border/70 bg-surface">
       <div className="container-page py-12">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.4fr]">
           <div className="space-y-4">
@@ -36,7 +36,7 @@ export function Footer() {
           </div>
 
           <nav className="space-y-3" aria-label={t('footer.discover')}>
-            <h2 className="text-xs font-bold tracking-[0.14em] text-foreground uppercase">{t('footer.discover')}</h2>
+            <h2 className="text-sm font-bold text-foreground">{t('footer.discover')}</h2>
             <ul className="space-y-2.5">
               {discover.map((item) => (
                 <li key={item.href}>
@@ -49,7 +49,7 @@ export function Footer() {
           </nav>
 
           <nav className="space-y-3" aria-label={t('footer.company')}>
-            <h2 className="text-xs font-bold tracking-[0.14em] text-foreground uppercase">{t('footer.company')}</h2>
+            <h2 className="text-sm font-bold text-foreground">{t('footer.company')}</h2>
             <ul className="space-y-2.5">
               {company.map((item) => (
                 <li key={item.href}>
@@ -62,7 +62,7 @@ export function Footer() {
           </nav>
 
           <div className="space-y-3">
-            <h2 className="text-xs font-bold tracking-[0.14em] text-foreground uppercase">
+            <h2 className="text-sm font-bold text-foreground">
               {t('offer.terms')}
             </h2>
             <p className="text-sm leading-relaxed text-pretty text-muted-foreground">{t('footer.disclaimer')}</p>
@@ -71,8 +71,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col gap-3 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>{t('footer.copyright', { year })}</p>
-          <p className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-primary" />
+          <p>
             {t('home.hero.ctaHint')}
           </p>
         </div>

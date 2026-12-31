@@ -1,11 +1,7 @@
 'use client'
 
-import { Calendar, CreditCard, Globe, MapPin, Percent, Wallet, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
-
 import { DiscoveryCard } from '@/components/discovery/discovery-card'
 import { BankBadge } from '@/components/shared/bank-badge'
-import { CategoryPillBadge } from '@/components/shared/category-badge'
 import { DiscountLabel } from '@/components/shared/discount-badge'
 import { useI18n } from '@/i18n'
 import { useSavedOffers } from '@/hooks/use-saved-offers'
@@ -64,8 +60,19 @@ export function OfferCard({ offer, className }: OfferCardProps) {
 
   const cards = getCardLabels(offer)
   const minSpend = formatLkr(offer.min_spend)
-  // Without a discount the instalment plan is already the headline on the image.
+  // Without a discount the instalment plan is already the headline.
   const instalmentMonths = getDiscountPresentation(offer) ? getZeroInterestMonths(offer) : []
+  const facts = [
+    offer.category,
+    cards.join(', '),
+    minSpend && `${t('offer.minSpend')} ${minSpend.replace(' ', '\u00a0')}`,
+    instalmentMonths.length > 0 && t('offer.zeroMonths', { months: instalmentMonths.join(', ') }),
+  ].filter(Boolean)
+  const place = hasDistance
+    ? formatDistance(offer.distance_km as number)
+    : areaOnly
+      ? t('location.areaOnly', { area: areaOnly })
+      : locationLabel?.text
 
   return (
     <DiscoveryCard
@@ -78,56 +85,34 @@ export function OfferCard({ offer, className }: OfferCardProps) {
       onToggleSave={onToggleSave}
       saveLabel={t('offer.save')}
       unsaveLabel={t('offer.remove')}
-      media={<OfferImage imageUrl={offer.image_url} alt={`${merchant} promotion`} />}
-      badge={<DiscountLabel offer={offer} />}
-      mediaFooter={
-        offer.category ? (
-          <CategoryPillBadge category={offer.category} className="absolute bottom-2 left-2 z-10 max-w-[75%]" />
-        ) : null
+      media={
+        <OfferImage
+          imageUrl={offer.image_url}
+          alt={`${merchant} promotion`}
+          name={merchant}
+          className="aspect-auto h-full sm:aspect-[16/10] sm:h-auto"
+        />
       }
+      headline={<DiscountLabel offer={offer} />}
       eyebrow={offer.bank ? <BankBadge bankName={offer.bank} logoUrl={offer.bank_logo_url} /> : null}
       meta={
-        <ul className="space-y-1.5 text-[13px] leading-5 text-muted-foreground">
-          {instalmentMonths.length > 0 ? (
-            <Fact icon={Percent}>{t('offer.zeroMonths', { months: instalmentMonths.join(', ') })}</Fact>
-          ) : null}
-          {minSpend ? (
-            <Fact icon={Wallet}>
-              {t('offer.minSpend')} {minSpend}
-            </Fact>
-          ) : null}
-          {cards.length > 0 ? <Fact icon={CreditCard}>{cards.join(', ')}</Fact> : null}
-          {hasDistance ? (
-            <Fact icon={MapPin} className="font-semibold text-primary">
-              {formatDistance(offer.distance_km as number)}
-            </Fact>
-          ) : locationLabel ? (
-            <Fact icon={locationLabel.isOnline ? Globe : MapPin}>
-              {areaOnly ? t('location.areaOnly', { area: areaOnly }) : locationLabel.text}
-            </Fact>
-          ) : null}
-          {validity ? (
-            <Fact
-              icon={Calendar}
-              className={cn(
-                expired && 'font-semibold text-destructive',
-                !expired && remaining !== null && remaining <= 7 && 'font-semibold text-warning'
-              )}
-            >
-              {validity}
-            </Fact>
-          ) : null}
-        </ul>
+        <div className="mt-auto pt-2.5 text-[13px] leading-5 text-muted-foreground">
+          {facts.length > 0 ? <p>{facts.join(' · ')}</p> : null}
+          <div className="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-0.5 border-t border-border pt-2.5">
+            {place ? <p className={cn('line-clamp-2 min-w-0', hasDistance && 'font-semibold text-foreground')}>{place}</p> : null}
+            {validity ? (
+              <p
+                className={cn(
+                  expired && 'font-semibold text-destructive',
+                  !expired && remaining !== null && remaining <= 7 && 'font-semibold text-warning'
+                )}
+              >
+                {validity}
+              </p>
+            ) : null}
+          </div>
+        </div>
       }
     />
-  )
-}
-
-function Fact({ icon: Icon, className, children }: { icon: LucideIcon; className?: string; children: ReactNode }) {
-  return (
-    <li className={cn('flex items-start gap-2', className)}>
-      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-      <span className="line-clamp-2 min-w-0">{children}</span>
-    </li>
   )
 }

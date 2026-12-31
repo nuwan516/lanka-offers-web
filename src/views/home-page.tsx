@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowUpRight, Calendar, CreditCard, MapPin, Percent, Search } from 'lucide-react'
+import { ArrowRight, MapPin, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -23,14 +23,10 @@ import { isExpired } from '@/lib/offers'
 import { slugify } from '@/lib/slugs'
 import { cn } from '@/lib/utils'
 
-const GUIDE = [
-  { key: 'upTo', icon: Percent, tone: 'bank-tone-1' },
-  { key: 'cards', icon: CreditCard, tone: 'bank-tone-3' },
-  { key: 'dates', icon: Calendar, tone: 'bank-tone-2' },
-] as const
+const GUIDE = ['upTo', 'cards', 'dates'] as const
 
 const chipClass =
-  'inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-sm font-medium text-foreground/85 transition-colors duration-200 hover:border-primary/40 hover:bg-primary-soft hover:text-primary dark:bg-secondary'
+  'inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-sm font-medium text-foreground/85 transition-colors duration-200 hover:border-foreground/30 hover:text-foreground dark:bg-secondary'
 
 export function HomePage() {
   const { t } = useI18n()
@@ -78,9 +74,9 @@ export function HomePage() {
         <form
           onSubmit={handleSearch}
           role="search"
-          className="flex flex-col gap-2 sm:flex-row"
+          className="flex gap-2"
         >
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <Search
               className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
               aria-hidden="true"
@@ -94,15 +90,16 @@ export function HomePage() {
               aria-label={t('search.placeholder')}
             />
           </div>
-          <Button type="submit" variant="accent" size="lg" className="px-8 font-bold">
-            {t('search.button')}
+          <Button type="submit" variant="accent" size="lg" className="px-4 font-bold sm:px-8">
+            <Search className="size-5 sm:hidden" aria-hidden="true" />
+            <span className="sr-only sm:not-sr-only">{t('search.button')}</span>
           </Button>
         </form>
 
         <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
           <Link
             href="/nearby"
-            className={cn(chipClass, 'border-primary/25 bg-primary-soft font-semibold text-primary hover:border-primary/40 hover:bg-primary-soft dark:bg-primary-soft/60 dark:text-primary dark:hover:bg-primary-soft')}
+            className={cn(chipClass, 'font-semibold text-primary hover:text-primary')}
           >
             <MapPin className="size-4" aria-hidden="true" />
             {t('home.nearbyCta')}
@@ -119,17 +116,16 @@ export function HomePage() {
       <section aria-labelledby="banks-heading" className="container-page mt-12 space-y-4 sm:mt-16 sm:space-y-5">
         <SectionHeader
           id="banks-heading"
-          eyebrow={t('home.eyebrow')}
           title={t('bank.title')}
           actionLabel={t('common.viewAll')}
           actionHref="/explore"
         />
-        <ul className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 md:grid-cols-3 lg:grid-cols-5">
+        <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-5">
           {bankRows.map((b) => {
             const hasOffers = b.count === undefined || b.count > 0
             const body = (
               <>
-                <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-white">
+                <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white">
                   {b.logoSrc ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={b.logoSrc} alt="" className="h-7 w-9 object-contain" />
@@ -150,16 +146,16 @@ export function HomePage() {
               </>
             )
             return (
-              <li key={b.code} className={cn('w-[14.5rem] shrink-0 sm:w-auto', `bank-tone-${bankTone(b.code)}`)}>
+              <li key={b.code} className={cn('bg-card', `bank-tone-${bankTone(b.code)}`)}>
                 {hasOffers ? (
                   <Link
                     href={`/banks/${b.code}`}
-                    className="flex h-full items-center gap-3 rounded-lg border border-border bg-card p-3 transition-colors duration-200 hover:border-primary/50 hover:bg-primary-soft/40"
+                    className="flex h-full items-center gap-3 p-3 transition-colors duration-200 hover:bg-surface sm:p-4"
                   >
                     {body}
                   </Link>
                 ) : (
-                  <div className="flex h-full items-center gap-3 rounded-lg border border-dashed border-border bg-surface/50 p-3 opacity-80">
+                  <div className="flex h-full items-center gap-3 p-3 opacity-60 sm:p-4">
                     {body}
                   </div>
                 )}
@@ -189,20 +185,10 @@ export function HomePage() {
             id="guide-heading"
             title={t('home.guide.title')}
           />
-          <dl className="grid gap-4 sm:grid-cols-3">
-            {GUIDE.map(({ key, icon: Icon, tone }) => (
-              <div
-                key={key}
-                className="surface-panel flex h-full flex-col gap-3 p-5"
-              >
-                <dt className="flex items-center gap-3">
-                  <span className={cn('bank-tone inline-flex size-11 shrink-0 items-center justify-center rounded-2xl', tone)}>
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <span className="font-display text-base font-bold tracking-tight text-foreground">
-                    {t(`home.guide.${key}.title`)}
-                  </span>
-                </dt>
+          <dl className="grid gap-x-10 gap-y-5 border-t border-border pt-5 sm:grid-cols-3">
+            {GUIDE.map((key) => (
+              <div key={key} className="space-y-1.5">
+                <dt className="font-display text-base font-bold text-foreground">{t(`home.guide.${key}.title`)}</dt>
                 <dd className="text-sm leading-relaxed text-pretty text-muted-foreground">
                   {t(`home.guide.${key}.body`)}
                 </dd>
@@ -213,14 +199,10 @@ export function HomePage() {
       </section>
 
       <section className="container-page mt-12 sm:mt-16">
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-fill via-[#d81b3a] to-[#e85d04] p-6 text-white sm:p-10">
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="rounded-lg bg-primary-fill p-6 text-white sm:p-10">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl space-y-2">
-              <p className="eyebrow-label text-white/80">
-                <MapPin className="size-3.5 text-accent" aria-hidden="true" />
-                {t('nav.nearby')}
-              </p>
-              <h2 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-balance sm:text-3xl">
                 {t('nearby.permissionTitle')}
               </h2>
               <p className="text-sm leading-relaxed text-white/90 sm:text-base">{t('nearby.permissionHint')}</p>
@@ -228,7 +210,7 @@ export function HomePage() {
             <Button asChild size="lg" variant="accent" className="shrink-0 font-bold">
               <Link href="/nearby">
                 {t('home.nearbyCta')}
-                <ArrowUpRight className="size-4" aria-hidden="true" />
+                <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </Button>
           </div>

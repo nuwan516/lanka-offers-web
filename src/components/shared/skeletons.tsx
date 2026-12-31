@@ -6,20 +6,14 @@ import { cn } from '@/lib/utils'
 
 export function OfferCardSkeleton() {
   return (
-    <div
-      className="flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-card"
-      aria-hidden="true"
-    >
-      <Skeleton className="aspect-[16/10] w-full rounded-none" />
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <Skeleton className="h-7 w-16 rounded-md" />
-        <Skeleton className="h-5 w-32" />
+    <div className="flex h-full overflow-hidden rounded-lg border border-border bg-card sm:flex-col" aria-hidden="true">
+      <Skeleton className="w-28 shrink-0 rounded-none sm:aspect-[16/10] sm:w-full" />
+      <div className="flex flex-1 flex-col gap-2.5 p-3.5 sm:p-4">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="h-6 w-24" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-2/3" />
-        <div className="mt-auto space-y-2.5 border-t border-border/60 pt-3">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-4 w-28" />
-        </div>
+        <Skeleton className="mt-2 h-4 w-1/2" />
       </div>
     </div>
   )
@@ -48,7 +42,7 @@ export function OfferListSkeleton({ count = 4 }: { count?: number }) {
       <span className="sr-only">{t('common.loading')}</span>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="surface-panel flex gap-4 p-4" aria-hidden="true">
-          <Skeleton className="size-12 rounded-2xl" />
+          <Skeleton className="size-12" />
           <div className="flex-1 space-y-2.5">
             <Skeleton className="h-5 w-40" />
             <Skeleton className="h-4 w-full" />
