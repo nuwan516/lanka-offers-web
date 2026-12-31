@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/header'
 import { Footer } from '@/components/layout/footer'
 import { MobileNav } from '@/components/layout/mobile-nav'
 import { EngagementDrawer } from '@/components/engagement/engagement-drawer'
+import { SeasonalOverlay } from '@/components/engagement/seasonal-overlay'
 import { TopBarBanner } from '@/components/engagement/top-bar-banner'
 import { I18nProvider } from '@/i18n'
 import { ThemeProvider } from '@/components/theme-provider'
@@ -70,6 +71,7 @@ export default function RootLayout({
               <Footer />
               <MobileNav />
               <EngagementDrawer />
+              <SeasonalOverlay />
             </div>
           </I18nProvider>
         </ThemeProvider>

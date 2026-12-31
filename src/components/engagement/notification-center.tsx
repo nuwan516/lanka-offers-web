@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowRight, Bell, BellRing, CheckCheck, Info, MapPin, Tag, Trash2, X } from 'lucide-react'
+import { Bell, BellRing, CheckCheck, Info, MapPin, Tag, Trash2, X } from 'lucide-react'
 import { memo, useEffect, useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -9,13 +9,12 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
-  SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
 import { useNotifications, useUnreadNotificationCount } from '@/hooks/use-notifications'
 import { useI18n } from '@/i18n'
-import type { LocalNotification } from '@/lib/notifications'
+import { groupByAge, type LocalNotification } from '@/lib/notifications'
 import {
   canPromptWebPush,
   enableWebPush,
@@ -25,11 +24,13 @@ import {
 } from '@/lib/push-notifications'
 import { cn } from '@/lib/utils'
 
-const TYPE_ICON = {
-  deal_alert: Tag,
-  nearby: MapPin,
-  system: Info,
+const TYPE = {
+  deal_alert: { icon: Tag, label: 'notifications.type.dealAlert', tone: 'bg-accent text-accent-foreground' },
+  nearby: { icon: MapPin, label: 'notifications.type.nearby', tone: 'bg-success-soft text-success' },
+  system: { icon: Info, label: 'notifications.type.system', tone: 'bg-primary-soft text-primary' },
 } as const
+
+const UNDO_MS = 6000
 
 function formatRelativeTime(iso: string, locale: string): string {
   const then = new Date(iso).getTime()
@@ -47,15 +48,6 @@ function formatRelativeTime(iso: string, locale: string): string {
   return new Date(iso).toLocaleDateString(locale)
 }
 
-function typeLabel(
-  type: LocalNotification['type'],
-  t: (key: string, vars?: Record<string, string | number>) => string
-): string {
-  if (type === 'deal_alert') return t('notifications.type.dealAlert')
-  if (type === 'nearby') return t('notifications.type.nearby')
-  return t('notifications.type.system')
-}
-
 /** Only trust same-app paths on remote notifications; bare hosts go home. */
 function normalizeHref(raw: string | null): string | null {
   if (!raw) return null
@@ -64,6 +56,25 @@ function normalizeHref(raw: string | null): string | null {
   const m = trimmed.match(/^\/offers?\/([^/?#]+)/i)
   if (m) return `/offers/${m[1]}`
   return trimmed.startsWith('/') ? trimmed : '/'
+}
+
+/** The alert's picture, or an icon for its type when there is none (or it fails to load). */
+function AlertPicture({ type, imageUrl }: { type: LocalNotification['type']; imageUrl?: string | null }) {
+  const [failed, setFailed] = useState(false)
+  const { icon: Icon, tone } = TYPE[type] ?? TYPE.system
+  return (
+    <span
+      className={cn('flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md', tone)}
+      aria-hidden="true"
+    >
+      {imageUrl && !failed ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={imageUrl} alt="" onError={() => setFailed(true)} className="h-full w-full bg-white object-contain" />
+      ) : (
+        <Icon className="size-5" />
+      )}
+    </span>
+  )
 }
 
 const NotificationBell = memo(function NotificationBell({
@@ -90,40 +101,43 @@ const NotificationBell = memo(function NotificationBell({
               : t('notifications.bell')
           }
         >
-          <Bell className="size-[1.125rem]" aria-hidden="true" />
+          {/* A new key replays the swing each time the count changes. */}
+          <Bell key={unreadCount} className={cn('size-[1.125rem]', badge && 'bell-ring')} aria-hidden="true" />
           {badge ? (
             <span
               aria-hidden="true"
-              className="absolute top-0.5 right-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-accent-foreground ring-2 ring-background"
+              className="absolute top-0.5 right-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-primary-fill px-1 text-[10px] font-bold text-primary-fill-foreground ring-2 ring-background"
             >
               {badge}
             </span>
           ) : null}
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md">
-        {open ? <NotificationDrawerBody onClose={() => onOpenChange(false)} /> : null}
+      <SheetContent side="right" closeLabel={t('common.close')} className="w-full gap-0 p-0 sm:max-w-md">
+        {open ? <NotificationPanel onClose={() => onOpenChange(false)} /> : null}
       </SheetContent>
     </Sheet>
   )
 })
 
-function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
-  const { t, lang } = useI18n()
-  const { items, unreadCount, markRead, markAllRead, dismiss, dismissAll, refreshRemote } =
+function NotificationPanel({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n()
+  const { items, unreadCount, markRead, markAllRead, dismiss, dismissAll, restore } =
     useNotifications()
   const [pushOptInVisible, setPushOptInVisible] = useState(() => canPromptWebPush())
   const [enablingPush, setEnablingPush] = useState(false)
   const [unreadOnly, setUnreadOnly] = useState(false)
+  /** What the last removal took away, while it can still be undone. */
+  const [removed, setRemoved] = useState<LocalNotification[]>([])
 
   useEffect(() => {
-    const controller = new AbortController()
-    void refreshRemote(controller.signal)
-    return () => controller.abort()
-  }, [refreshRemote])
+    if (removed.length === 0) return
+    const timer = window.setTimeout(() => setRemoved([]), UNDO_MS)
+    return () => window.clearTimeout(timer)
+  }, [removed])
 
-  const shownItems = useMemo(
-    () => (unreadOnly ? items.filter((n) => !n.read) : items),
+  const groups = useMemo(
+    () => groupByAge(unreadOnly ? items.filter((n) => !n.read) : items),
     [items, unreadOnly]
   )
 
@@ -137,258 +151,237 @@ function NotificationDrawerBody({ onClose }: { onClose: () => void }) {
     }
   }
 
-  const onOpenItem = (n: LocalNotification) => {
-    if (!n.read) markRead(n.id)
-    onClose()
-  }
-
   return (
     <>
       {/* Right padding keeps the title clear of the sheet's close button. */}
-      <SheetHeader className="gap-3 border-b border-border/70 px-5 py-4 pr-14 text-left">
-        <div className="space-y-1">
-          <SheetTitle className="flex items-center gap-2.5 font-display text-lg font-bold">
-            <span
-              className="flex size-8 items-center justify-center rounded-md bg-primary-soft text-primary"
-              aria-hidden="true"
-            >
-              <Bell className="size-4" />
+      <header className="space-y-1 px-5 pt-5 pr-14">
+        <div className="flex items-baseline gap-2.5">
+          <SheetTitle className="font-display text-xl font-bold">{t('notifications.title')}</SheetTitle>
+          {unreadCount > 0 ? (
+            <span className="text-sm font-semibold text-primary">
+              {t('notifications.newCount', { count: unreadCount })}
             </span>
-            {t('notifications.title')}
-          </SheetTitle>
-          <SheetDescription>{t('notifications.subtitle')}</SheetDescription>
+          ) : null}
         </div>
+        <SheetDescription>{t('notifications.subtitle')}</SheetDescription>
+      </header>
 
+      <div className="mt-3 flex items-center border-b border-border pr-3 pl-5">
         {items.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              aria-pressed={unreadOnly}
-              onClick={() => setUnreadOnly((v) => !v)}
-              className={cn(
-                'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors',
-                unreadOnly
-                  ? 'border-primary-fill bg-primary-fill text-primary-fill-foreground'
-                  : 'border-border/80 bg-card text-foreground/80 hover:border-primary/40 hover:bg-primary-soft hover:text-foreground dark:bg-secondary'
-              )}
-            >
-              {t('notifications.unreadOnly')}
-              {unreadCount > 0 ? (
-                <span
-                  className={cn(
-                    'rounded-sm px-1.5 text-[10px] font-bold tabular-nums',
-                    unreadOnly ? 'bg-white/25 text-primary-fill-foreground' : 'bg-accent text-accent-foreground'
-                  )}
-                >
-                  {unreadCount}
-                </span>
-              ) : null}
-            </button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="rounded-md"
-              onClick={() => markAllRead()}
-              disabled={unreadCount === 0}
-            >
-              <CheckCheck className="size-3.5" aria-hidden="true" />
-              {t('notifications.markAllRead')}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-              onClick={() => {
-                if (window.confirm(t('notifications.clearConfirm'))) dismissAll()
-              }}
-            >
-              <Trash2 className="size-3.5" aria-hidden="true" />
-              {t('notifications.clearAll')}
-            </Button>
-          </div>
-        ) : null}
-      </SheetHeader>
-
-      <div className="flex-1 space-y-2 overflow-y-auto p-4">
-        {pushOptInVisible ? (
-          <div className="mb-3 flex items-center gap-3 rounded-2xl border border-accent/60 bg-accent-soft/70 p-3.5 dark:bg-accent-soft">
-            <span
-              className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground"
-              aria-hidden="true"
-            >
-              <BellRing className="size-5" />
+          <>
+            {[false, true].map((unread) => (
+              <button
+                key={String(unread)}
+                type="button"
+                aria-pressed={unreadOnly === unread}
+                onClick={() => setUnreadOnly(unread)}
+                className={cn(
+                  'relative mr-6 h-11 cursor-pointer text-sm font-semibold transition-colors',
+                  'after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:origin-left after:bg-primary-fill after:transition-transform after:duration-300',
+                  unreadOnly === unread
+                    ? 'text-foreground after:scale-x-100'
+                    : 'text-muted-foreground after:scale-x-0 hover:text-foreground'
+                )}
+              >
+                {t(unread ? 'notifications.unread' : 'common.all')}
+              </button>
+            ))}
+            <span className="ml-auto flex">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                title={t('notifications.markAllRead')}
+                aria-label={t('notifications.markAllRead')}
+                disabled={unreadCount === 0}
+                onClick={() => markAllRead()}
+              >
+                <CheckCheck className="size-4" aria-hidden="true" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                title={t('notifications.clearAll')}
+                aria-label={t('notifications.clearAll')}
+                onClick={() => {
+                  setRemoved(items)
+                  dismissAll()
+                }}
+              >
+                <Trash2 className="size-4" aria-hidden="true" />
+              </Button>
             </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-foreground">{t('notifications.push.title')}</p>
-              <p className="text-xs leading-relaxed text-muted-foreground">{t('notifications.push.body')}</p>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              className="shrink-0 rounded-md"
-              disabled={enablingPush}
-              onClick={() => void onEnablePush()}
-            >
-              {enablingPush ? t('notifications.push.enabling') : t('notifications.push.enable')}
-            </Button>
-          </div>
+          </>
         ) : null}
+      </div>
 
-        {shownItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-3 px-4 py-16 text-center" role="status">
-            <span
-              className="flex size-14 items-center justify-center rounded-md bg-primary-soft text-primary"
-              aria-hidden="true"
-            >
-              {unreadOnly ? <CheckCheck className="size-6" /> : <Bell className="size-6" />}
-            </span>
-            <div className="space-y-1">
-              <p className="font-display text-lg font-bold text-foreground">
-                {unreadOnly ? t('notifications.allRead') : t('notifications.empty')}
-              </p>
-              {unreadOnly ? null : (
-                <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-                  {t('notifications.emptyHint')}
-                </p>
-              )}
-            </div>
-          </div>
+      <div className="flex-1 overflow-y-auto">
+        {groups.length === 0 ? (
+          <NotificationsEmpty allRead={unreadOnly && items.length > 0} onClose={onClose} />
         ) : (
-          <ul className="space-y-2">
-            {shownItems.map((n) => {
-              const Icon = TYPE_ICON[n.type] ?? Info
-              const href = normalizeHref(n.href)
-              const isOfferLink = Boolean(href?.startsWith('/offers/'))
-              const body = (
-                <div
-                  className={cn(
-                    'group flex flex-col overflow-hidden rounded-2xl border transition-all duration-200',
-                    n.read
-                      ? 'border-border/70 bg-card'
-                      : 'border-primary/35 bg-card shadow-[inset_3px_0_0_0_var(--primary-fill)]'
-                  )}
-                >
-                  {n.imageUrl ? (
-                    <div className="relative h-32 w-full shrink-0 overflow-hidden bg-muted">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={n.imageUrl}
-                        alt=""
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/45 to-transparent" />
-                    </div>
-                  ) : null}
-
-                  <div className="flex items-start gap-3 p-3.5">
-                    {!n.imageUrl ? (
-                      <span
-                        className={cn(
-                          'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl',
-                          isOfferLink || n.type === 'deal_alert'
-                            ? 'bg-accent-soft text-accent-foreground dark:text-accent'
-                            : 'bg-primary-soft text-primary'
-                        )}
-                        aria-hidden="true"
-                      >
-                        <Icon className="size-4" />
-                      </span>
-                    ) : null}
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="rounded-sm bg-muted px-2 py-0.5 text-[10px] font-bold tracking-wide text-foreground/70 uppercase">
-                          {typeLabel(n.type, t)}
-                        </span>
-                        <span className="text-[11px] text-muted-foreground">
-                          {formatRelativeTime(n.createdAt, lang)}
-                        </span>
-                        {!n.read ? (
-                          <>
-                            <span className="size-2 shrink-0 rounded-full bg-primary-fill" aria-hidden="true" />
-                            <span className="sr-only">{t('notifications.unread')}</span>
-                          </>
-                        ) : null}
-                      </div>
-                      <p
-                        className={cn(
-                          'text-sm leading-snug',
-                          n.read ? 'font-medium text-foreground/90' : 'font-semibold text-foreground'
-                        )}
-                      >
-                        {n.title}
-                      </p>
-                      <p className="line-clamp-2 text-sm leading-snug text-muted-foreground">{n.message}</p>
-                      {isOfferLink ? (
-                        <div className="pt-1">
-                          <span className="inline-flex items-center gap-1 rounded-sm bg-primary-soft px-2.5 py-1 text-[11px] font-semibold text-primary transition-colors group-hover:bg-primary-fill group-hover:text-primary-fill-foreground">
-                            {t('offer.viewOffer')}
-                            <ArrowRight className="size-3" aria-hidden="true" />
-                          </span>
-                        </div>
-                      ) : null}
-                    </div>
-                    <button
-                      type="button"
-                      className="-mr-1 -mt-1 shrink-0 rounded-md p-1.5 text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
-                      aria-label={t('notifications.dismiss')}
-                      onClick={(e) => {
-                        e.preventDefault()
-                        e.stopPropagation()
-                        dismiss(n.id)
-                      }}
-                    >
-                      <X className="size-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              )
-
-              return (
-                <li key={n.id}>
-                  {href ? (
-                    <Link href={href} onClick={() => onOpenItem(n)} className="block rounded-2xl transition-transform duration-200">
-                      {body}
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      className="block w-full rounded-2xl text-left transition-transform duration-200"
-                      onClick={() => onOpenItem(n)}
-                    >
-                      {body}
-                    </button>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+          groups.map((group) => (
+            <section key={group.age} aria-labelledby={`alerts-${group.age}`}>
+              <h3
+                id={`alerts-${group.age}`}
+                className="sticky top-0 z-10 bg-surface px-5 py-2 text-xs font-bold text-muted-foreground"
+              >
+                {t(`notifications.${group.age}`)}
+              </h3>
+              <ul className="divide-y divide-border">
+                {group.items.map((n) => (
+                  <NotificationRow
+                    key={n.id}
+                    item={n}
+                    onOpen={() => {
+                      if (!n.read) markRead(n.id)
+                      if (n.href) onClose()
+                    }}
+                    onDismiss={() => {
+                      setRemoved([n])
+                      dismiss(n.id)
+                    }}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))
         )}
       </div>
+
+      <div role="status">
+        {removed.length > 0 ? (
+          <div className="fade-in mx-4 mb-4 flex items-center justify-between gap-3 rounded-md bg-foreground py-1.5 pr-1.5 pl-4 text-sm text-background">
+            {t(removed.length > 1 ? 'notifications.cleared' : 'notifications.removed')}
+            <button
+              type="button"
+              onClick={() => {
+                restore(removed)
+                setRemoved([])
+              }}
+              className="h-9 cursor-pointer rounded-md px-3 font-bold underline-offset-4 hover:underline"
+            >
+              {t('notifications.undo')}
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      {pushOptInVisible ? (
+        <div className="flex items-center gap-3 border-t border-border bg-accent-soft px-5 py-4">
+          <BellRing className="size-5 shrink-0" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold">{t('notifications.push.title')}</p>
+            <p className="text-xs leading-relaxed text-foreground/75">{t('notifications.push.body')}</p>
+          </div>
+          <Button type="button" size="sm" className="shrink-0" disabled={enablingPush} onClick={() => void onEnablePush()}>
+            {enablingPush ? t('notifications.push.enabling') : t('notifications.push.enable')}
+          </Button>
+        </div>
+      ) : null}
     </>
   )
 }
 
-/** In-app toast for a push that arrives while the site is open. */
+function NotificationRow({
+  item: n,
+  onOpen,
+  onDismiss,
+}: {
+  item: LocalNotification
+  onOpen: () => void
+  onDismiss: () => void
+}) {
+  const { t, lang } = useI18n()
+  const href = normalizeHref(n.href)
+  // Covers the row, so the whole row opens the alert while Remove stays a separate control.
+  const openClass = 'text-left outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring'
+
+  return (
+    <li className="relative flex gap-3.5 py-4 pr-3 pl-5 transition-colors hover:bg-muted">
+      {n.read ? null : <span className="absolute inset-y-0 left-0 w-1 bg-primary-fill" aria-hidden="true" />}
+      <AlertPicture type={n.type} imageUrl={n.imageUrl} />
+      <div className="min-w-0 flex-1">
+        <p className={cn('line-clamp-2 text-sm leading-snug break-words', n.read ? 'font-medium' : 'font-bold')}>
+          {href ? (
+            <Link href={href} onClick={onOpen} className={openClass}>
+              {n.title}
+            </Link>
+          ) : (
+            <button type="button" onClick={onOpen} className={cn(openClass, 'cursor-pointer')}>
+              {n.title}
+            </button>
+          )}
+          {n.read ? null : <span className="sr-only"> ({t('notifications.unread')})</span>}
+        </p>
+        <p className="mt-0.5 line-clamp-2 text-sm leading-snug break-words text-muted-foreground">{n.message}</p>
+        <p className="mt-1.5 text-xs text-muted-foreground">
+          {t((TYPE[n.type] ?? TYPE.system).label)} · {formatRelativeTime(n.createdAt, lang)}
+        </p>
+      </div>
+      <button
+        type="button"
+        className="relative z-[1] -mt-1.5 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+        aria-label={t('notifications.dismiss')}
+        onClick={onDismiss}
+      >
+        <X className="size-4" aria-hidden="true" />
+      </button>
+    </li>
+  )
+}
+
+function NotificationsEmpty({ allRead, onClose }: { allRead: boolean; onClose: () => void }) {
+  const { t } = useI18n()
+  return (
+    <div className="flex flex-col items-center px-8 py-14 text-center" role="status">
+      {/* A faint stack of alerts waiting to be filled. */}
+      <div className="relative mb-7 h-28 w-56" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <div
+            key={i}
+            className="absolute inset-x-0 flex h-16 items-center gap-3 rounded-lg border border-border bg-card px-3 shadow-card"
+            style={{ top: `${i * 1.25}rem`, transform: `scale(${0.84 + i * 0.08})`, opacity: 0.45 + i * 0.275 }}
+          >
+            <span className="flex size-10 items-center justify-center rounded-md bg-accent text-accent-foreground">
+              {i === 2 ? allRead ? <CheckCheck className="size-5" /> : <Bell className="size-5" /> : null}
+            </span>
+            <span className="flex-1 space-y-2">
+              <span className="block h-2 w-4/5 rounded-sm bg-foreground/15" />
+              <span className="block h-2 w-1/2 rounded-sm bg-foreground/10" />
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="font-display text-lg font-bold">
+        {t(allRead ? 'notifications.allRead' : 'notifications.empty')}
+      </p>
+      {allRead ? null : (
+        <>
+          <p className="mt-1 max-w-xs text-sm leading-relaxed text-muted-foreground">{t('notifications.emptyHint')}</p>
+          <Button asChild variant="outline" className="mt-5">
+            <Link href="/explore" onClick={onClose}>
+              {t('notifications.browse')}
+            </Link>
+          </Button>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** Alert for a push that arrives while the site is open. Hover or focus holds it on screen. */
 function ForegroundPushToast() {
   const { t } = useI18n()
   const [toast, setToast] = useState<ForegroundPushDetail | null>(null)
 
   useEffect(() => {
-    let timer: number | undefined
     const onPush = (event: Event) => {
       const detail = (event as CustomEvent<ForegroundPushDetail>).detail
-      if (!detail) return
-      setToast(detail)
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => setToast(null), 8500)
+      if (detail) setToast(detail)
     }
     window.addEventListener(FOREGROUND_PUSH_EVENT, onPush)
-    return () => {
-      window.removeEventListener(FOREGROUND_PUSH_EVENT, onPush)
-      window.clearTimeout(timer)
-    }
+    return () => window.removeEventListener(FOREGROUND_PUSH_EVENT, onPush)
   }, [])
 
   if (!toast) return null
@@ -396,57 +389,43 @@ function ForegroundPushToast() {
 
   return (
     <div
+      key={toast.id}
       role="status"
-      aria-live="polite"
-      className="fixed right-4 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border/70 bg-card shadow-elevated md:bottom-4"
+      className="toast-in fixed inset-x-3 top-3 z-50 overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-elevated sm:left-auto sm:w-96 md:top-20 md:right-6"
     >
-      {toast.imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={toast.imageUrl} alt="" className="h-28 w-full object-cover" />
-      ) : null}
-      <div className="p-3.5">
-        <div className="flex items-start gap-2.5">
-          <span
-            className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary-fill text-primary-fill-foreground"
-            aria-hidden="true"
-          >
-            <Tag className="size-4" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold tracking-wide text-primary uppercase">
-              {t('notifications.type.dealAlert')}
-            </p>
-            <p className="mt-0.5 text-sm leading-snug font-bold text-foreground">{toast.title}</p>
-            {toast.body ? (
-              <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{toast.body}</p>
-            ) : null}
-            {href ? (
-              <Link
-                href={href}
-                onClick={() => setToast(null)}
-                className="mt-2 inline-flex items-center gap-1 rounded-sm bg-primary-fill px-3 py-1 text-xs font-semibold text-primary-fill-foreground hover:bg-primary-fill-hover"
-              >
-                {t('offer.viewOffer')}
-                <ArrowRight className="size-3" aria-hidden="true" />
-              </Link>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            aria-label={t('common.close')}
-            onClick={() => setToast(null)}
-            className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            <X className="size-4" aria-hidden="true" />
-          </button>
+      <div className="flex gap-3.5 p-3.5">
+        <AlertPicture type={href?.startsWith('/offers/') ? 'deal_alert' : 'system'} imageUrl={toast.imageUrl} />
+        <div className="min-w-0 flex-1">
+          <p className="line-clamp-2 text-sm leading-snug font-bold">{toast.title}</p>
+          {toast.body ? <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{toast.body}</p> : null}
+          {href ? (
+            <Link
+              href={href}
+              onClick={() => setToast(null)}
+              className="mt-2 inline-block text-sm font-bold text-primary underline-offset-4 hover:underline"
+            >
+              {t(href.startsWith('/offers/') ? 'offer.viewOffer' : 'notifications.open')}
+            </Link>
+          ) : null}
         </div>
+        <button
+          type="button"
+          aria-label={t('common.close')}
+          onClick={() => setToast(null)}
+          className="-mt-1.5 -mr-1.5 inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
       </div>
+      <span className="toast-time block h-[3px] bg-accent" aria-hidden="true" onAnimationEnd={() => setToast(null)} />
     </div>
   )
 }
 
 export function NotificationCenter() {
   const [open, setOpen] = useState(false)
+  // Loads new alerts with the page, so the bell shows its count before it is opened.
+  useNotifications()
 
   useEffect(() => {
     void syncExistingWebPush().catch(() => null)

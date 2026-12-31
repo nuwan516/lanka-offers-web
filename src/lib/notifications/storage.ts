@@ -203,6 +203,14 @@ export function dismissAllNotifications(): void {
   if (changed) writeStore(store)
 }
 
+/** Undo a removal: puts the given alerts back exactly as they were. */
+export function restoreNotifications(previous: LocalNotification[]): void {
+  const store = readStore()
+  const ids = new Set(previous.map((n) => n.id))
+  // Added back rather than edited in place: a removed alert past its retention is already gone.
+  writeStore({ version: 1, items: [...previous, ...store.items.filter((n) => !ids.has(n.id))] })
+}
+
 function normalizeWebDeepLink(raw: string | null): { href: string | null; offerId: string | null } {
   if (!raw) return { href: null, offerId: null }
   const trimmed = raw.trim()
@@ -242,6 +250,8 @@ export function mergeRemoteNotifications(
       }
       continue
     }
+    // Removed alerts this old are no longer remembered, so an old campaign would keep coming back.
+    if (r.sentAt && Date.now() - new Date(r.sentAt).getTime() > DISMISSED_RETENTION_MS) continue
     const { href, offerId } = normalizeWebDeepLink(r.deepLink)
     const item: LocalNotification = {
       id: r.id,

@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 interface PageHeaderProps {
   id?: string
-  title: string
+  title: ReactNode
   subtitle?: ReactNode
   /** Right-hand controls (view toggle, sort, primary action). */
   actions?: ReactNode

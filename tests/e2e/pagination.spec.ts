@@ -105,10 +105,12 @@ test.describe('Other pages stay light', () => {
   test('Home fetches one small page of offers, not the catalogue', async ({ page, api }) => {
     api.offers = manyOffers(60)
     await page.goto('/')
-    await expect(page.getByRole('article')).toHaveCount(8)
+    const latest = page.getByRole('region', { name: 'Latest offers' }).getByRole('article')
+    await expect(latest).toHaveCount(8)
 
     expect(offersRequests(api).map((u) => u.searchParams.get('limit'))).toEqual(['12'])
-    await expect(page.getByRole('article')).toHaveCount(8)
+    expect(api.requests.filter((u) => u.pathname === '/api/offers/nearby').map((u) => u.searchParams.get('limit'))).toEqual(['30'])
+    await expect(latest).toHaveCount(8)
   })
 
   test('Saved fetches only the saved offers, by id', async ({ page, api }) => {

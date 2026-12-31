@@ -44,7 +44,7 @@ test.describe('Navigation', () => {
 
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Nearby' }).click()
     await expect(page).toHaveURL(/\/nearby$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nearby offers')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Offers near Colombo')
   })
 
   test('a bank card on Home opens that bank\'s own page', async ({ page }) => {

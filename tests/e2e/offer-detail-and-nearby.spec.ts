@@ -120,12 +120,14 @@ test.describe('Nearby', () => {
   test('changing the radius or city asks the API for that place', async ({ page, api }) => {
     await page.goto('/nearby')
 
-    await page.getByRole('button', { name: 'Kandy' }).click()
+    await page.getByRole('button', { name: 'Colombo' }).click()
+    await page.getByRole('menuitem', { name: 'Kandy' }).click()
+    await expect(page).toHaveURL(/\/nearby\/kandy$/)
     await expect.poll(() =>
       api.requests.some((u) => u.pathname === '/api/offers/nearby' && Math.abs(Number(u.searchParams.get('lat')) - 7.2906) < 0.01)
     ).toBe(true)
 
-    await page.getByRole('button', { name: '50 km' }).click()
+    await page.getByRole('button', { name: '50 km', exact: true }).click()
     await expect.poll(() =>
       api.requests.some((u) => u.pathname === '/api/offers/nearby' && u.searchParams.get('radius') === '50')
     ).toBe(true)
@@ -152,8 +154,66 @@ test.describe('Nearby', () => {
 
     await expect(page.getByRole('alert').filter({ hasText: 'Location access denied' })).toBeVisible()
     // The manual path still works.
-    await page.getByRole('button', { name: 'Galle' }).click()
+    await page.getByRole('button', { name: 'Colombo' }).click()
+    await page.getByRole('menuitem', { name: 'Galle', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Offers near Galle')
+    await expect(page.getByRole('alert').filter({ hasText: 'Location access denied' })).toHaveCount(0)
     await expect(page.getByRole('article').first()).toBeVisible()
+  })
+
+  test('Home shows the nearest confirmed branches and remembers the chosen town', async ({ page }) => {
+    await page.goto('/')
+    const near = page.getByRole('region', { name: 'Offers near Colombo' })
+    await expect(near.getByRole('article')).toHaveCount(1) // the area-only offer has no distance to rank by
+    await expect(near.getByRole('article')).toContainText('1.2 km')
+    await expect(near.getByRole('link', { name: 'Get directions' })).toHaveAttribute('href', /destination=6\.934,79\.845$/)
+
+    await near.getByRole('button', { name: 'Colombo' }).click()
+    await page.getByRole('menuitem', { name: 'Kandy' }).click()
+    await expect(page.getByRole('region', { name: 'Offers near Kandy' })).toBeVisible()
+
+    await page.reload()
+    await page.getByRole('region', { name: 'Offers near Kandy' }).getByRole('link', { name: 'Food & dining' }).click()
+    await expect(page).toHaveURL(/\/nearby\/kandy\?for=food$/)
+    await expect(page.getByRole('button', { name: /Food & dining/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('filters by bank, keeps the filter after opening an offer, and can be cleared', async ({ page }) => {
+    await page.goto('/nearby/colombo')
+    await expect(page.getByRole('article')).toHaveCount(2)
+
+    await page.getByRole('combobox', { name: 'Bank' }).click()
+    await page.getByRole('option', { name: 'Hatton National Bank (1)' }).click()
+    await expect(page.getByRole('article')).toHaveCount(1)
+    await expect(page).toHaveURL(/\?bank=hnb$/)
+
+    await page.getByRole('article').getByRole('link', { name: 'Keells Fort' }).click()
+    await expect(page).toHaveURL(/\/offers\/o-branch$/)
+    await page.goBack()
+    await expect(page.getByRole('combobox', { name: 'Bank' })).toContainText('Hatton National Bank')
+    await expect(page.getByRole('article')).toHaveCount(1)
+
+    await page.getByRole('searchbox', { name: 'Filter by merchant or keyword' }).fill('no such shop')
+    await page.getByRole('button', { name: 'Clear filters' }).click()
+    await expect(page.getByRole('article')).toHaveCount(2)
+  })
+
+  test('an already allowed device location is used without asking, and is not stored', async ({ page, context, api }) => {
+    await context.grantPermissions(['geolocation'])
+    await context.setGeolocation({ latitude: 9.66151, longitude: 80.02551 })
+    await page.goto('/nearby')
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Offers near your location')
+    const lats = api.requests.filter((u) => u.pathname === '/api/offers/nearby').map((u) => u.searchParams.get('lat'))
+    expect(new Set(lats)).toEqual(new Set(['9.662']))
+    expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('9.66')
+  })
+
+  test('a town has its own page and title; an unknown town is not found', async ({ page }) => {
+    await page.goto('/nearby/galle')
+    await expect(page).toHaveTitle(/Bank card offers near Galle/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Offers near Galle')
+    expect((await page.request.get('/nearby/atlantis')).status()).toBe(404)
   })
 
   test('the map only pins confirmed branches', async ({ page }) => {

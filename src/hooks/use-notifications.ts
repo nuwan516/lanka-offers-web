@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
 import {
   createDealAlert,
@@ -13,6 +13,7 @@ import {
   markNotificationRead,
   mergeRemoteNotifications,
   NOTIFICATIONS_STORAGE_KEY,
+  restoreNotifications,
   subscribeNotifications,
   type LocalNotification,
 } from '@/lib/notifications'
@@ -75,7 +76,6 @@ export function useNotifications() {
     readUnreadSnapshot,
     getServerUnreadSnapshot
   )
-  const remoteStarted = useRef(false)
 
   // Remote alerts are a bonus on top of the local inbox. A cancelled fetch (the panel
   // closed), being offline, or an API without this endpoint leaves the local list as is
@@ -100,8 +100,6 @@ export function useNotifications() {
   }, [])
 
   useEffect(() => {
-    if (remoteStarted.current) return
-    remoteStarted.current = true
     const controller = new AbortController()
     void refreshRemote(controller.signal)
     return () => controller.abort()
@@ -114,8 +112,8 @@ export function useNotifications() {
     markAllRead: markAllNotificationsRead,
     dismiss: dismissNotification,
     dismissAll: dismissAllNotifications,
+    restore: restoreNotifications,
     addDealAlert: createDealAlert,
-    refreshRemote,
     getUnreadCount,
   }
 }

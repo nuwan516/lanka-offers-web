@@ -24,5 +24,7 @@ export {
   markNotificationRead,
   mergeRemoteNotifications,
   pruneNotifications,
+  restoreNotifications,
   subscribeNotifications,
 } from './storage'
+export { groupByAge } from './group'
