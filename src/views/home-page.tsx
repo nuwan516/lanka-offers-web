@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, MapPin, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ import { OfferGridSkeleton } from '@/components/shared/skeletons'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorState } from '@/components/shared/error-state'
 import { HeroCarousel } from '@/components/engagement/hero-carousel'
+import { NearYou } from '@/components/discovery/near-you'
 import { MerchantShelf } from '@/components/discovery/merchant-tile'
 import { SectionHeader } from '@/components/shared/section-header'
 import { BankMonogram } from '@/components/shared/bank-badge'
@@ -101,13 +102,6 @@ export function HomePage() {
         </form>
 
         <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-          <Link
-            href="/nearby"
-            className={cn(chipClass, 'font-semibold text-primary hover:text-primary')}
-          >
-            <MapPin className="size-4" aria-hidden="true" />
-            {t('home.nearbyCta')}
-          </Link>
           <span className="sr-only">{t('home.categories')}</span>
           {categories.map((c) => (
             <Link key={c} href={`/categories/${slugify(c)}`} className={chipClass}>
@@ -116,6 +110,8 @@ export function HomePage() {
           ))}
         </div>
       </section>
+
+      <NearYou />
 
       <section aria-labelledby="banks-heading" className="container-page mt-12 space-y-4 sm:mt-16 sm:space-y-5">
         <SectionHeader
@@ -211,25 +207,6 @@ export function HomePage() {
               </div>
             ))}
           </dl>
-        </div>
-      </section>
-
-      <section className="container-page mt-12 sm:mt-16">
-        <div className="rounded-2xl bg-primary-fill p-6 text-white sm:p-10">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-xl space-y-2">
-              <h2 className="font-display text-2xl font-bold tracking-tight text-balance sm:text-3xl">
-                {t('nearby.permissionTitle')}
-              </h2>
-              <p className="text-sm leading-relaxed text-white/90 sm:text-base">{t('nearby.permissionHint')}</p>
-            </div>
-            <Button asChild size="lg" variant="accent" className="shrink-0 font-bold">
-              <Link href="/nearby">
-                {t('home.nearbyCta')}
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
         </div>
       </section>
     </div>

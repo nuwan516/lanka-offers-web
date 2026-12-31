@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { BANKS } from '@/lib/banks'
+import { PLACES } from '@/lib/places'
 import { slugify } from '@/lib/slugs'
 import { absoluteUrl, getPublicApiBase } from '@/lib/site'
 
@@ -47,6 +48,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const bankEntries: MetadataRoute.Sitemap = BANKS.map((bank) => ({
     url: absoluteUrl(`/banks/${bank.code}`),
+    changeFrequency: 'daily',
+    priority: 0.75,
+  }))
+
+  // A town with no offers around it is an empty page, so search engines are not sent there.
+  const townTotals = await Promise.all(
+    PLACES.map((p) => fetchJson<{ total?: number }>(`/api/offers/nearby?lat=${p.lat}&lng=${p.lng}&radius=25&limit=1`))
+  )
+  const townEntries: MetadataRoute.Sitemap = PLACES.filter((_, i) => townTotals[i]?.total).map((p) => ({
+    url: absoluteUrl(`/nearby/${p.slug}`),
     changeFrequency: 'daily',
     priority: 0.75,
   }))
@@ -111,5 +122,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }))
 
-  return [...staticRoutes, ...bankEntries, ...categoryEntries, ...offerEntries, ...merchantEntries]
+  return [...staticRoutes, ...bankEntries, ...townEntries, ...categoryEntries, ...offerEntries, ...merchantEntries]
 }

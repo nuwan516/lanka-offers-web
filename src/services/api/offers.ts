@@ -83,12 +83,20 @@ export async function fetchOffers(query: OffersQuery = {}, signal?: AbortSignal)
   return fetchAllOffers(query, signal)
 }
 
+const nearbyCache = new Map<string, { at: number; items: Offer[] }>()
+
 export async function fetchNearbyOffers(query: NearbyOffersQuery, signal?: AbortSignal): Promise<Offer[]> {
+  const key = JSON.stringify(query)
+  const hit = nearbyCache.get(key)
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.items
+
   const result = await apiFetch<PaginatedApiResponse<Offer> | Offer[]>('/api/offers/nearby', {
     params: { ...query },
     signal,
   })
-  return unwrap(result).items
+  const { items } = unwrap(result)
+  nearbyCache.set(key, { at: Date.now(), items })
+  return items
 }
 
 export async function fetchOffer(id: string, signal?: AbortSignal): Promise<OfferDetail> {

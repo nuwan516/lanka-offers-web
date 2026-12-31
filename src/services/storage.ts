@@ -3,6 +3,7 @@ import type { CardPreference } from '@/types'
 const SAVED_OFFERS_KEY = 'lanka_offers_saved'
 const LANGUAGE_KEY = 'lanka_offers_lang'
 const CARD_PREFS_KEY = 'lanka_offers_card_prefs'
+const PLACE_KEY = 'lanka_offers_place'
 const SUBMIT_PROMPT_DISMISS_KEY = 'lanka_offers_submit_prompt_dismissed_at'
 
 const isBrowser = typeof window !== 'undefined'
@@ -66,6 +67,23 @@ export function setCardPreferences(prefs: CardPreference): void {
   if (!isBrowser) return
   try {
     localStorage.setItem(CARD_PREFS_KEY, JSON.stringify(prefs))
+  } catch {}
+}
+
+/** A town slug or 'gps' — never coordinates. */
+export function getSavedPlace(): string | null {
+  if (!isBrowser) return null
+  try {
+    return localStorage.getItem(PLACE_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function setSavedPlace(place: string): void {
+  if (!isBrowser) return
+  try {
+    localStorage.setItem(PLACE_KEY, place)
   } catch {}
 }
 
