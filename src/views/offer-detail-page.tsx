@@ -8,7 +8,6 @@ import {
   Bell,
   Heart,
   ExternalLink,
-  Calendar,
   CreditCard,
   MapPin,
   FileText,
@@ -18,7 +17,7 @@ import {
   Navigation,
   Store,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -32,7 +31,12 @@ import { useI18n } from '@/i18n'
 import { useSavedOffers } from '@/hooks/use-saved-offers'
 import { fetchOffer, fetchOffers } from '@/services/api/offers'
 import {
+  daysLeft,
+  formatLkr,
+  getCardLabels,
   getDiscountPresentation,
+  getInstallmentPlans,
+  getZeroInterestMonths,
   isExpired,
   formatDate,
   getMerchantName,
@@ -46,9 +50,9 @@ import {
   splitTermsText,
   presentOfferDescription,
   formatInstallmentPlan,
-  deriveInstallmentPlansFromText,
   isPollutedLocationText,
 } from '@/lib/offers'
+import { cn } from '@/lib/utils'
 import type { Offer, OfferDetail } from '@/types'
 import { OfferImage } from '@/features/offers'
 
@@ -133,22 +137,48 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
     offer.terms?.trim() ||
     (isPollutedLocationText(offer.merchant_location) ? offer.merchant_location : undefined)
   const termBullets = splitTermsText(effectiveTerms)
-  const phones = extractPhoneNumbers(
-    [offer.merchant_location, offer.booking_phone, offer.terms].filter(Boolean).join(' ')
-  )
-  const installmentPlans =
-    offer.installment_plans && offer.installment_plans.length > 0
-      ? offer.installment_plans
-      : deriveInstallmentPlansFromText(offer.title, offer.description)
-  const hasSpendFacts =
-    offer.min_spend != null || offer.max_bill_value != null || offer.max_discount != null
-  const hasEligibility =
+  // The terms are left out: the numbers there are usually the bank's own call centre.
+  const phones = extractPhoneNumbers([offer.booking_phone, offer.merchant_location].filter(Boolean).join(' '))
+  const shopPhone = phones.at(0)
+  const description = presentOfferDescription(offer.description)
+  const remaining = daysLeft(offer.valid_to)
+  const plans = getInstallmentPlans(offer)
+  const zeroMonths = getZeroInterestMonths(offer)
+  const cards = getCardLabels(offer)
+  const hasCardNotes =
     !!eligibility &&
-    ((eligibility.cardTypes?.length ?? 0) > 0 ||
-      (eligibility.networks?.length ?? 0) > 0 ||
-      (eligibility.includedCards?.length ?? 0) > 0 ||
+    ((eligibility.includedCards?.length ?? 0) > 0 ||
       (eligibility.excludedCards?.length ?? 0) > 0 ||
       (eligibility.restrictions?.length ?? 0) > 0)
+
+  let location: string | null = merchantPlace
+  if (offer.location_scope === 'ONLINE') location = t('location.online')
+  else if (offer.location_scope === 'NATIONWIDE') location = t('location.nationwide')
+  else if (areaOnly) location = t('location.areaOnly', { area: areaOnly })
+  else if (geoLocations.length > 1) location = t('offer.branchMany', { count: geoLocations.length })
+
+  // Only what the bank states: a fact without a value is left out.
+  const facts: Array<[label: string, value: ReactNode]> = [
+    [t('offer.minSpend'), formatLkr(offer.min_spend)],
+    [t('offer.maxBill'), formatLkr(offer.max_bill_value)],
+    [t('offer.maxDiscount'), formatLkr(offer.max_discount)],
+    [
+      t('offer.instalments'),
+      zeroMonths.length > 0 && zeroMonths.length === new Set(plans.map((p) => p.months)).size
+        ? t('offer.zeroMonths', { months: zeroMonths.join(', ') })
+        : plans.map(formatInstallmentPlan).join(', '),
+    ],
+    [t('offer.eligibleCards'), cards.join(', ') || t('offer.eligibilityIncomplete')],
+    [t('offer.location'), location],
+    [t('offer.validFrom'), formatDate(offer.valid_from, lang)],
+    [t('offer.validUntil'), formatDate(offer.valid_to, lang)],
+    [
+      t('offer.validDays'),
+      offer.recurrence?.days?.length
+        ? offer.recurrence.days.map((day) => day[0].toUpperCase() + day.slice(1).toLowerCase()).join(', ')
+        : offer.recurrence?.description,
+    ],
+  ]
 
   const currentIndex = siblingOffers.findIndex((o) => o.id === offer.id)
   const prevOffer = currentIndex > 0 ? siblingOffers[currentIndex - 1] : null
@@ -156,7 +186,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
 
   const sourceLink =
     offer.source_url && isValidUrl(offer.source_url) ? (
-      <Button variant="outline" asChild className="w-full">
+      <Button variant="accent" asChild className="w-full font-bold">
         <a href={offer.source_url} target="_blank" rel="noopener noreferrer">
           <ExternalLink className="size-4" aria-hidden="true" />
           {t('offer.viewSource')}
@@ -174,64 +204,28 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
         <span className="truncate text-foreground">{merchant}</span>
       </nav>
 
-      <div className="mb-6 overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-card">
-        <div className="relative">
-          <OfferImage
-            imageUrl={offer.image_url}
-            alt={`${merchant} promotion`}
-            priority
-            className="rounded-none aspect-[16/9] sm:aspect-[21/9]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/25 to-transparent"
-          />
-          <div className="absolute top-4 right-4">
-            <DiscountLabel offer={offer} size="lg" variant="badge" />
-          </div>
-        </div>
-        <div className="space-y-3 p-5 sm:p-6">
-          {offer.bank ? (
-            <BankBadge bankName={offer.bank} logoUrl={offer.bank_logo_url} />
-          ) : null}
+      <div className="mb-6 grid overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <OfferImage
+          imageUrl={offer.image_url}
+          alt={`${merchant} promotion`}
+          priority
+          className="aspect-[16/10] border-b border-border md:aspect-auto md:min-h-72 md:border-r md:border-b-0"
+        />
+        <div className="flex flex-col justify-center gap-3 p-5 sm:p-7">
+          {offer.bank ? <BankBadge bankName={offer.bank} logoUrl={offer.bank_logo_url} className="text-sm" /> : null}
           <div className="space-y-1">
-            <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
-              {merchant}
-            </h1>
-            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">{title}</p>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">{merchant}</h1>
+            {title !== merchant ? (
+              <p className="leading-relaxed text-pretty text-muted-foreground">{title}</p>
+            ) : null}
           </div>
-          {discount ? (
-            <DiscountLabel offer={offer} size="lg" variant="text" className="text-gradient-brand" />
+          <DiscountLabel offer={offer} size="lg" variant="text" />
+          {remaining !== null ? (
+            <p className={cn('text-sm font-semibold', remaining <= 7 ? 'text-warning' : 'text-success')}>
+              {remaining === 0 ? t('offer.lastDay') : t('offer.daysLeft', { count: remaining })}
+            </p>
           ) : null}
-          {(offer.valid_from || offer.valid_to || offer.recurrence?.days?.length || offer.recurrence?.description) && (
-            <div className="space-y-1 text-sm text-muted-foreground">
-              {offer.valid_from ? (
-                <p className="inline-flex items-center gap-1.5">
-                  <Calendar className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span>
-                    {t('offer.validFrom')}{' '}
-                    <span className="font-medium text-foreground">{formatDate(offer.valid_from, lang)}</span>
-                  </span>
-                </p>
-              ) : null}
-              {offer.valid_to ? (
-                <p className="inline-flex items-center gap-1.5">
-                  <Calendar className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span>
-                    {t('offer.validUntil')}{' '}
-                    <span className="font-medium text-foreground">{formatDate(offer.valid_to, lang)}</span>
-                  </span>
-                </p>
-              ) : null}
-              {offer.recurrence?.days && offer.recurrence.days.length > 0 ? (
-                <p className="pl-6 capitalize">
-                  {offer.recurrence.days.map((d) => d.toLowerCase()).join(', ')}
-                </p>
-              ) : offer.recurrence?.description ? (
-                <p className="pl-6">{offer.recurrence.description}</p>
-              ) : null}
-            </div>
-          )}
+          {discount ? <p className="text-xs leading-relaxed text-muted-foreground">{t('offer.discountNote')}</p> : null}
         </div>
       </div>
 
@@ -243,56 +237,41 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
             </p>
           )}
 
-          {presentOfferDescription(offer.description) && (
-            <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+          <section aria-labelledby="facts-heading" className="rounded-2xl border border-border bg-card p-5">
+            <h2 id="facts-heading" className="mb-4 font-display text-base font-bold">
+              {t('offer.keyFacts')}
+            </h2>
+            <dl className="grid grid-cols-2 gap-x-6">
+              {facts
+                .filter(([, value]) => value)
+                .map(([label, value]) => (
+                  <div key={label} className="border-t border-border py-3">
+                    <dt className="text-xs text-muted-foreground">{label}</dt>
+                    <dd className="mt-0.5 line-clamp-3 font-semibold break-words text-foreground">{value}</dd>
+                  </div>
+                ))}
+            </dl>
+          </section>
+
+          {description && description !== title && (
+            <section className="rounded-2xl border border-border bg-card p-5">
               <h2 className="mb-2 font-display text-base font-bold">{t('offer.description')}</h2>
               <p className="text-sm leading-relaxed text-pretty whitespace-pre-line text-muted-foreground">
-                {presentOfferDescription(offer.description)}
+                {description}
               </p>
             </section>
           )}
 
-          {(hasSpendFacts || installmentPlans.length > 0) && (
-            <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
-              <h2 className="mb-3 font-display text-base font-bold">{t('offer.conditions')}</h2>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                {offer.min_spend != null && (
-                  <li>
-                    {t('offer.minSpend')}: LKR {Number(offer.min_spend).toLocaleString('en-LK')}
-                  </li>
-                )}
-                {offer.max_bill_value != null && (
-                  <li>
-                    {t('offer.maxBill')}: LKR {Number(offer.max_bill_value).toLocaleString('en-LK')}
-                  </li>
-                )}
-                {offer.max_discount != null && (
-                  <li>
-                    {t('offer.maxDiscount')}: LKR {Number(offer.max_discount).toLocaleString('en-LK')}
-                  </li>
-                )}
-                {installmentPlans.map((plan, i) => (
-                  <li key={`${plan.months}-${i}`}>{formatInstallmentPlan(plan)}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {hasEligibility && eligibility && (
-            <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+          {hasCardNotes && eligibility && (
+            <section className="rounded-2xl border border-border bg-card p-5">
               <h2 className="mb-3 flex items-center gap-2 font-display text-base font-bold">
                 <CreditCard className="size-4 text-primary" aria-hidden="true" />
                 {t('offer.eligibleCards')}
               </h2>
               <div className="flex flex-wrap gap-1.5">
-                {eligibility.cardTypes?.map((ct) => (
-                  <Badge key={ct} variant="outline" className="text-xs capitalize">
-                    {ct}
-                  </Badge>
-                ))}
-                {eligibility.networks?.map((n) => (
-                  <Badge key={n} variant="outline" className="text-xs uppercase">
-                    {n}
+                {cards.map((card) => (
+                  <Badge key={card} variant="outline" className="text-xs">
+                    {card}
                   </Badge>
                 ))}
                 {eligibility.includedCards?.map((card) => (
@@ -333,7 +312,7 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           />
 
           {termBullets.length > 0 && (
-            <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+            <section className="rounded-2xl border border-border bg-card p-5">
               <h2 className="mb-3 flex items-center gap-2 font-display text-base font-bold">
                 <FileText className="size-4 text-primary" aria-hidden="true" />
                 {t('offer.terms')}
@@ -389,60 +368,29 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           )}
         </div>
 
-        <aside className="hidden h-fit space-y-4 rounded-2xl border border-border/80 bg-card p-5 shadow-card lg:sticky lg:top-24 lg:block">
-          {discount ? (
-            <div className="flex flex-col items-start gap-2">
-              <DiscountLabel offer={offer} size="lg" variant="badge" />
-              <p className="text-xs text-muted-foreground">{t('offer.discountNote')}</p>
-            </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">{title}</p>
-          )}
-          <Button
-            variant={saved ? 'default' : 'outline'}
-            onClick={() => toggleSave(offer.id, dealMeta)}
-            className="w-full rounded-full"
-            aria-pressed={saved}
-          >
-            <Heart className={saved ? 'fill-current' : ''} aria-hidden="true" />
-            {saved ? t('offer.saved') : t('offer.save')}
-          </Button>
+        <aside className="hidden h-fit space-y-2.5 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-24 lg:block">
+          {sourceLink}
+          {shopPhone ? (
+            <Button variant="outline" asChild className="w-full">
+              <a href={`tel:${shopPhone.replace(/\s/g, '')}`}>
+                <Phone className="size-4" aria-hidden="true" />
+                {t('offer.call', { phone: shopPhone })}
+              </a>
+            </Button>
+          ) : null}
           <Button
             variant="outline"
-            onClick={() => setDealAlert(offer.id, dealMeta)}
-            className="w-full rounded-full"
+            onClick={() => toggleSave(offer.id, dealMeta)}
+            className="w-full"
+            aria-pressed={saved}
           >
+            <Heart className={saved ? 'fill-primary text-primary' : ''} aria-hidden="true" />
+            {saved ? t('offer.saved') : t('offer.save')}
+          </Button>
+          <Button variant="outline" onClick={() => setDealAlert(offer.id, dealMeta)} className="w-full">
             <Bell className="size-4" aria-hidden="true" />
             {t('offer.setDealAlert')}
           </Button>
-          {(offer.valid_from || offer.valid_to || offer.recurrence?.days?.length || offer.recurrence?.description) && (
-            <div className="space-y-1.5 text-xs text-muted-foreground">
-              {offer.valid_from ? (
-                <p className="flex items-center gap-1.5">
-                  <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span>
-                    {t('offer.validFrom')}{' '}
-                    <span className="font-medium text-foreground">{formatDate(offer.valid_from, lang)}</span>
-                  </span>
-                </p>
-              ) : null}
-              {offer.valid_to ? (
-                <p className="flex items-center gap-1.5">
-                  <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span>
-                    {t('offer.validUntil')}{' '}
-                    <span className="font-medium text-foreground">{formatDate(offer.valid_to, lang)}</span>
-                  </span>
-                </p>
-              ) : null}
-              {offer.recurrence?.days && offer.recurrence.days.length > 0 ? (
-                <p className="capitalize">{offer.recurrence.days.map((d) => d.toLowerCase()).join(', ')}</p>
-              ) : offer.recurrence?.description ? (
-                <p>{offer.recurrence.description}</p>
-              ) : null}
-            </div>
-          )}
-          {sourceLink}
         </aside>
       </div>
 
@@ -452,7 +400,6 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           <Button
             variant={saved ? 'default' : 'outline'}
             onClick={() => toggleSave(offer.id, dealMeta)}
-            className="rounded-full"
             aria-pressed={saved}
             aria-label={saved ? t('offer.saved') : t('offer.save')}
           >
@@ -461,21 +408,27 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
           <Button
             variant="outline"
             size="icon"
-            className="rounded-full"
             onClick={() => setDealAlert(offer.id, dealMeta)}
             aria-label={t('offer.setDealAlert')}
           >
             <Bell className="size-4" aria-hidden="true" />
           </Button>
+          {shopPhone ? (
+            <Button variant="outline" size="icon" asChild>
+              <a href={`tel:${shopPhone.replace(/\s/g, '')}`} aria-label={t('offer.call', { phone: shopPhone })}>
+                <Phone className="size-4" aria-hidden="true" />
+              </a>
+            </Button>
+          ) : null}
           {offer.source_url && isValidUrl(offer.source_url) ? (
-            <Button asChild variant="accent" className="min-w-0 flex-1 rounded-full font-bold">
+            <Button asChild variant="accent" className="min-w-0 flex-1 font-bold">
               <a href={offer.source_url} target="_blank" rel="noopener noreferrer">
                 {t('offer.viewSource')}
                 <ExternalLink className="size-4" aria-hidden="true" />
               </a>
             </Button>
           ) : (
-            <Button asChild className="min-w-0 flex-1 rounded-full">
+            <Button asChild className="min-w-0 flex-1">
               <Link href="/explore">{t('nav.explore')}</Link>
             </Button>
           )}
@@ -526,7 +479,7 @@ function LocationSection({
 
   if (offer.location_scope === 'ONLINE') {
     return (
-      <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+      <section className="rounded-2xl border border-border bg-card p-5">
         <h2 className="mb-2 flex items-center gap-2 font-display text-base font-bold">
           <Globe className="size-4 text-primary" aria-hidden="true" />
           {t('location.online')}
@@ -546,7 +499,7 @@ function LocationSection({
 
   if (geoLocations.length > 0) {
     return (
-      <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+      <section className="rounded-2xl border border-border bg-card p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-display text-base font-bold">
             <MapPin className="size-4 text-primary" aria-hidden="true" />
@@ -599,7 +552,7 @@ function LocationSection({
 
   if (areaOnly) {
     return (
-      <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+      <section className="rounded-2xl border border-border bg-card p-5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-display text-base font-bold">
             <MapPin className="size-4 text-primary" aria-hidden="true" />
@@ -617,7 +570,7 @@ function LocationSection({
 
   if (offer.location_scope === 'NATIONWIDE') {
     return (
-      <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+      <section className="rounded-2xl border border-border bg-card p-5">
         <h2 className="mb-2 flex items-center gap-2 font-display text-base font-bold">
           <Globe className="size-4 text-primary" aria-hidden="true" />
           {t('location.nationwide')}
@@ -655,7 +608,7 @@ function LocationSection({
     const showAsChips = outletChips.length >= 2 && outletChips.every((s) => s.length <= 60)
 
     return (
-      <section className="rounded-2xl border border-border/80 bg-card p-5 shadow-card">
+      <section className="rounded-2xl border border-border bg-card p-5">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 font-display text-base font-bold">
             <MapPin className="size-4 text-primary" aria-hidden="true" />
@@ -668,7 +621,7 @@ function LocationSection({
             {outletChips.map((outlet, i) => (
               <li
                 key={`${outlet}-${i}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-muted/40 px-3 py-1.5 text-xs font-medium text-foreground sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-border/80 bg-muted/40 px-3 py-1.5 text-xs font-medium text-foreground sm:text-sm"
               >
                 <MapPin className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
                 {outlet}

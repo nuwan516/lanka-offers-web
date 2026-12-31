@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { resolveImageUrl } from '../../src/lib/image-url'
+import { resolveImageUrl } from '../../src/lib/image-url.ts'
 
 describe('resolveImageUrl', () => {
   it('resolves relative and absolute HTTPS URLs without throwing', () => {

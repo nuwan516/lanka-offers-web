@@ -17,10 +17,8 @@ export interface DiscoveryCardProps {
   mediaFooter?: ReactNode
   /** Below media, above title (e.g. bank badge). */
   eyebrow?: ReactNode
+  /** Facts under the title. */
   meta?: ReactNode
-  footer?: ReactNode
-  /** Optional primary CTA under the card body (e.g. View offer). */
-  action?: ReactNode
   saved?: boolean
   onToggleSave?: () => void
   saveLabel?: string
@@ -45,8 +43,6 @@ export function DiscoveryCard({
   mediaFooter,
   eyebrow,
   meta,
-  footer,
-  action,
   saved,
   onToggleSave,
   saveLabel,
@@ -57,16 +53,15 @@ export function DiscoveryCard({
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-[1.375rem] border border-border/70 bg-card shadow-card',
-        'transition-[transform,box-shadow,border-color] duration-300',
-        'hover:-translate-y-1 hover:border-primary/30 hover:shadow-elevated focus-within:border-primary/40',
+        'group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-card',
+        'transition-[box-shadow,border-color] duration-200',
+        'hover:border-primary/40 hover:shadow-elevated focus-within:border-primary/40',
         expired && 'opacity-70',
         className
       )}
     >
-      <div className="relative overflow-hidden">
-        <div className="transition-transform duration-500 ease-out group-hover:scale-[1.04]">{media}</div>
-        <div aria-hidden="true" className="media-shine" />
+      <div className="relative overflow-hidden border-b border-border/70">
+        {media}
         {badge}
         {mediaFooter}
         {onToggleSave ? (
@@ -75,7 +70,7 @@ export function DiscoveryCard({
             onClick={onToggleSave}
             aria-pressed={saved}
             aria-label={saved ? unsaveLabel : saveLabel}
-            className="absolute top-3 right-3 z-10 inline-flex size-9 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-md transition-all duration-200 hover:scale-105 hover:bg-background hover:text-primary"
+            className="absolute top-3 right-3 z-10 inline-flex size-9 items-center justify-center rounded-md border border-border bg-card text-foreground transition-colors duration-200 hover:text-primary"
           >
             <Heart className={cn('size-4', saved && 'fill-primary text-primary')} />
           </button>
@@ -83,10 +78,10 @@ export function DiscoveryCard({
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="flex items-start gap-3">
-          {eyebrow ? <div className="pt-0.5">{eyebrow}</div> : null}
-          <div className="min-w-0 flex-1 space-y-1">
-            <h3 className="truncate font-display text-base font-bold tracking-tight text-foreground">
+        <div className="space-y-2">
+          {eyebrow}
+          <div className="space-y-1">
+            <h3 className="line-clamp-2 font-display text-base leading-snug font-bold text-foreground">
               <Link
                 href={href}
                 className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
@@ -95,15 +90,11 @@ export function DiscoveryCard({
               </Link>
             </h3>
             {subtitle ? (
-              <p className="line-clamp-2 min-h-10 text-sm leading-5 text-muted-foreground">{subtitle}</p>
+              <p className="line-clamp-2 text-sm leading-5 text-muted-foreground">{subtitle}</p>
             ) : null}
           </div>
         </div>
-        <div className="mt-auto space-y-2.5 border-t border-border/60 pt-3">
-          {meta}
-          {footer}
-          {action ? <div className="relative z-10 pt-0.5">{action}</div> : null}
-        </div>
+        {meta ? <div className="border-t border-border/70 pt-3">{meta}</div> : null}
       </div>
     </article>
   )

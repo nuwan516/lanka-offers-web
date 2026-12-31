@@ -7,12 +7,12 @@ import { cn } from '@/lib/utils'
 export function OfferCardSkeleton() {
   return (
     <div
-      className="flex h-full flex-col overflow-hidden rounded-[1.375rem] border border-border/70 bg-card shadow-card"
+      className="flex h-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card shadow-card"
       aria-hidden="true"
     >
       <Skeleton className="aspect-[16/10] w-full rounded-none" />
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <Skeleton className="h-7 w-16 rounded-full" />
+        <Skeleton className="h-7 w-16 rounded-md" />
         <Skeleton className="h-5 w-32" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-2/3" />

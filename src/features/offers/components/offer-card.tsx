@@ -1,19 +1,24 @@
 'use client'
 
-import { ArrowRight, Calendar, Globe, MapPin } from 'lucide-react'
+import { Calendar, CreditCard, Globe, MapPin, Percent, Wallet, type LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 import { DiscoveryCard } from '@/components/discovery/discovery-card'
-import { OfferEntityBadge } from '@/components/shared/offer-entity-badge'
+import { BankBadge } from '@/components/shared/bank-badge'
 import { CategoryPillBadge } from '@/components/shared/category-badge'
 import { DiscountLabel } from '@/components/shared/discount-badge'
 import { useI18n } from '@/i18n'
 import { useSavedOffers } from '@/hooks/use-saved-offers'
 import {
   daysLeft,
+  formatLkr,
   getAreaOnlyLabel,
+  getCardLabels,
   getConciseLocationLabel,
+  getDiscountPresentation,
   getDisplayTitle,
   getMerchantName,
+  getZeroInterestMonths,
   hasConfirmedBranch,
   isExpired,
   formatDate,
@@ -43,94 +48,86 @@ export function OfferCard({ offer, className }: OfferCardProps) {
   const hasDistance =
     offer.distance_km !== undefined && offer.distance_km !== null && hasConfirmedBranch(offer)
 
+  const startsLater = (daysLeft(offer.valid_from) ?? 0) > 0
+  const validUntil = offer.valid_to ? `${t('offer.validUntil')} ${formatDate(offer.valid_to, lang)}` : null
   const validity = expired
     ? t('offer.expired')
     : remaining === 0
       ? t('offer.lastDay')
-      : offer.valid_from && offer.valid_to
-        ? `${formatDate(offer.valid_from, lang)} – ${formatDate(offer.valid_to, lang)}`
-        : offer.valid_to
-          ? `${t('offer.validUntil')} ${formatDate(offer.valid_to, lang)}`
-          : offer.valid_from
-            ? `${t('offer.validFrom')} ${formatDate(offer.valid_from, lang)}`
-            : null
+      : offer.valid_from && (startsLater || !offer.valid_to)
+        ? [`${t('offer.validFrom')} ${formatDate(offer.valid_from, lang)}`, formatDate(offer.valid_to, lang)]
+            .filter(Boolean)
+            .join(' – ')
+        : remaining !== null && remaining <= 14
+          ? `${validUntil} · ${t('offer.daysLeft', { count: remaining })}`
+          : validUntil
+
+  const cards = getCardLabels(offer)
+  const minSpend = formatLkr(offer.min_spend)
+  // Without a discount the instalment plan is already the headline on the image.
+  const instalmentMonths = getDiscountPresentation(offer) ? getZeroInterestMonths(offer) : []
 
   return (
     <DiscoveryCard
       href={`/offers/${offer.id}`}
       title={merchant}
-      subtitle={displayTitle}
+      subtitle={displayTitle === merchant ? null : displayTitle}
       className={className}
       expired={expired}
       saved={saved}
       onToggleSave={onToggleSave}
       saveLabel={t('offer.save')}
       unsaveLabel={t('offer.remove')}
-      media={
-        <OfferImage
-          imageUrl={offer.image_url}
-          alt={`${merchant} promotion`}
-          className="rounded-none"
-        />
-      }
-      badge={<DiscountLabel offer={offer} variant="ribbon" />}
+      media={<OfferImage imageUrl={offer.image_url} alt={`${merchant} promotion`} />}
+      badge={<DiscountLabel offer={offer} />}
       mediaFooter={
         offer.category ? (
-          <CategoryPillBadge
-            category={offer.category}
-            className="absolute bottom-3 left-3 z-10 max-w-[75%]"
-          />
+          <CategoryPillBadge category={offer.category} className="absolute bottom-2 left-2 z-10 max-w-[75%]" />
         ) : null
       }
-      eyebrow={<OfferEntityBadge offer={offer} />}
+      eyebrow={offer.bank ? <BankBadge bankName={offer.bank} logoUrl={offer.bank_logo_url} /> : null}
       meta={
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted-foreground">
-          {offer.card_type ? (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground">
-              {offer.card_type}
-            </span>
+        <ul className="space-y-1.5 text-[13px] leading-5 text-muted-foreground">
+          {instalmentMonths.length > 0 ? (
+            <Fact icon={Percent}>{t('offer.zeroMonths', { months: instalmentMonths.join(', ') })}</Fact>
           ) : null}
+          {minSpend ? (
+            <Fact icon={Wallet}>
+              {t('offer.minSpend')} {minSpend}
+            </Fact>
+          ) : null}
+          {cards.length > 0 ? <Fact icon={CreditCard}>{cards.join(', ')}</Fact> : null}
           {hasDistance ? (
-            <span className="inline-flex items-center gap-1 font-semibold text-primary">
-              <MapPin className="size-3.5" aria-hidden="true" />
+            <Fact icon={MapPin} className="font-semibold text-primary">
               {formatDistance(offer.distance_km as number)}
-            </span>
+            </Fact>
           ) : locationLabel ? (
-            <span className="inline-flex min-w-0 items-center gap-1">
-              {locationLabel.isOnline ? (
-                <Globe className="size-3.5 shrink-0" aria-hidden="true" />
-              ) : (
-                <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-              )}
-              <span className="truncate">
-                {areaOnly ? t('location.areaOnly', { area: areaOnly }) : locationLabel.text}
-              </span>
-            </span>
+            <Fact icon={locationLabel.isOnline ? Globe : MapPin}>
+              {areaOnly ? t('location.areaOnly', { area: areaOnly }) : locationLabel.text}
+            </Fact>
           ) : null}
-        </div>
-      }
-      footer={
-        validity ? (
-          <p
-            className={cn(
-              'inline-flex items-center gap-1.5 text-xs text-muted-foreground',
-              expired && 'font-semibold text-destructive',
-              !expired && remaining !== null && remaining <= 7 && 'font-semibold text-warning'
-            )}
-          >
-            <Calendar className="size-3.5 shrink-0" aria-hidden="true" />
-            {validity}
-          </p>
-        ) : null
-      }
-      action={
-        // Visual affordance only: the heading link already stretches over the card,
-        // so there is a single tab stop and one accessible name per card.
-        <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition-all duration-200 group-hover:gap-1.5">
-          {t('offer.viewOffer')}
-          <ArrowRight className="size-3.5" aria-hidden="true" />
-        </span>
+          {validity ? (
+            <Fact
+              icon={Calendar}
+              className={cn(
+                expired && 'font-semibold text-destructive',
+                !expired && remaining !== null && remaining <= 7 && 'font-semibold text-warning'
+              )}
+            >
+              {validity}
+            </Fact>
+          ) : null}
+        </ul>
       }
     />
+  )
+}
+
+function Fact({ icon: Icon, className, children }: { icon: LucideIcon; className?: string; children: ReactNode }) {
+  return (
+    <li className={cn('flex items-start gap-2', className)}>
+      <Icon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <span className="line-clamp-2 min-w-0">{children}</span>
+    </li>
   )
 }

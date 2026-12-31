@@ -30,7 +30,7 @@ const GUIDE = [
 ] as const
 
 const chipClass =
-  'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/80 bg-card px-3.5 py-1.5 text-sm font-medium text-foreground/85 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary-soft hover:text-primary dark:bg-secondary'
+  'inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-sm font-medium text-foreground/85 transition-colors duration-200 hover:border-primary/40 hover:bg-primary-soft hover:text-primary dark:bg-secondary'
 
 export function HomePage() {
   const { t } = useI18n()
@@ -78,7 +78,7 @@ export function HomePage() {
         <form
           onSubmit={handleSearch}
           role="search"
-          className="mx-auto flex max-w-3xl flex-col gap-2 sm:flex-row sm:items-center sm:rounded-full sm:border sm:border-border/80 sm:bg-card sm:p-1.5 sm:shadow-card sm:focus-within:border-primary/40 sm:focus-within:shadow-elevated"
+          className="flex flex-col gap-2 sm:flex-row"
         >
           <div className="relative flex-1">
             <Search
@@ -90,16 +90,16 @@ export function HomePage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('search.placeholder')}
-              className="h-12 rounded-full bg-surface pl-10 text-base shadow-card sm:border-transparent sm:bg-transparent sm:text-sm sm:shadow-none dark:bg-secondary sm:dark:bg-transparent"
+              className="h-12 pl-10 text-base dark:bg-secondary"
               aria-label={t('search.placeholder')}
             />
           </div>
-          <Button type="submit" variant="accent" className="h-12 rounded-full px-7 text-base font-bold sm:h-11 sm:text-sm">
+          <Button type="submit" variant="accent" size="lg" className="px-8 font-bold">
             {t('search.button')}
           </Button>
         </form>
 
-        <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
+        <div className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
           <Link
             href="/nearby"
             className={cn(chipClass, 'border-primary/25 bg-primary-soft font-semibold text-primary hover:border-primary/40 hover:bg-primary-soft dark:bg-primary-soft/60 dark:text-primary dark:hover:bg-primary-soft')}
@@ -129,7 +129,7 @@ export function HomePage() {
             const hasOffers = b.count === undefined || b.count > 0
             const body = (
               <>
-                <span className="flex size-10 items-center justify-center overflow-hidden rounded-xl bg-card shadow-xs ring-1 ring-border/70">
+                <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-white">
                   {b.logoSrc ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={b.logoSrc} alt="" className="h-7 w-9 object-contain" />
@@ -137,31 +137,29 @@ export function HomePage() {
                     <BankMonogram bankName={b.code} className="h-auto min-w-0 rounded-none bg-transparent text-foreground" />
                   )}
                 </span>
-                <span className="block text-sm leading-snug font-bold text-foreground">{b.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {b.count === undefined
-                    ? ' '
-                    : b.count > 0
-                      ? t('bank.activeOffers', { count: b.count })
-                      : t('bank.noActive')}
+                <span className="min-w-0 space-y-0.5">
+                  <span className="block text-sm leading-snug font-bold text-foreground">{b.name}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {b.count === undefined
+                      ? ' '
+                      : b.count > 0
+                        ? t('bank.activeOffers', { count: b.count })
+                        : t('bank.noActive')}
+                  </span>
                 </span>
               </>
             )
             return (
-              <li key={b.code} className={cn('w-[10.5rem] shrink-0 sm:w-auto', `bank-tone-${bankTone(b.code)}`)}>
+              <li key={b.code} className={cn('w-[14.5rem] shrink-0 sm:w-auto', `bank-tone-${bankTone(b.code)}`)}>
                 {hasOffers ? (
                   <Link
                     href={`/banks/${b.code}`}
-                    className="bank-tint group relative flex h-full flex-col gap-2.5 overflow-hidden rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-elevated"
+                    className="flex h-full items-center gap-3 rounded-lg border border-border bg-card p-3 transition-colors duration-200 hover:border-primary/50 hover:bg-primary-soft/40"
                   >
                     {body}
-                    <ArrowUpRight
-                      className="absolute top-3 right-3 size-4 text-primary opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                      aria-hidden="true"
-                    />
                   </Link>
                 ) : (
-                  <div className="flex h-full flex-col gap-2.5 rounded-2xl border border-dashed border-border bg-surface/50 p-4 opacity-80">
+                  <div className="flex h-full items-center gap-3 rounded-lg border border-dashed border-border bg-surface/50 p-3 opacity-80">
                     {body}
                   </div>
                 )}
@@ -190,13 +188,12 @@ export function HomePage() {
           <SectionHeader
             id="guide-heading"
             title={t('home.guide.title')}
-            className="[&_h2]:sm:text-2xl lg:[&_h2]:sm:text-3xl]"
           />
           <dl className="grid gap-4 sm:grid-cols-3">
             {GUIDE.map(({ key, icon: Icon, tone }) => (
               <div
                 key={key}
-                className="surface-panel flex h-full flex-col gap-3 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated"
+                className="surface-panel flex h-full flex-col gap-3 p-5"
               >
                 <dt className="flex items-center gap-3">
                   <span className={cn('bank-tone inline-flex size-11 shrink-0 items-center justify-center rounded-2xl', tone)}>
@@ -216,11 +213,7 @@ export function HomePage() {
       </section>
 
       <section className="container-page mt-12 sm:mt-16">
-        <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-primary-fill via-[#d81b3a] to-[#e85d04] p-6 text-white shadow-elevated sm:p-10 sm:rounded-[2rem]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-16 size-80 rounded-full bg-accent/30 blur-3xl"
-          />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary-fill via-[#d81b3a] to-[#e85d04] p-6 text-white sm:p-10">
           <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl space-y-2">
               <p className="eyebrow-label text-white/80">

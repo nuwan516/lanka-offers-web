@@ -1,26 +1,31 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, Check, Sparkles } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, ArrowRight, Calendar } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { BankBadge } from '@/components/shared/bank-badge'
 import { DiscountLabel } from '@/components/shared/discount-badge'
+import { OfferImage } from '@/features/offers/components/offer-image'
 import { fetchBanners, fetchSiteEffects } from '@/services/api/engagement'
 import { resolveImageUrl } from '@/lib/image-url'
-import { getMerchantName } from '@/lib/offers'
+import { formatDate, getDisplayTitle, getMerchantName } from '@/lib/offers'
 import { API_BASE_URL } from '@/services/api/client'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import type {
   BannerFeaturedOffer,
   BannerPlacement,
+  Offer,
   PublicBanner,
   PublicSiteEffect,
 } from '@/types'
 
 const MAX_SLIDES = 6
-const AUTO_MS = 5500
+const AUTO_MS = 6500
+/** Horizontal finger travel that counts as a swipe. */
+const SWIPE_PX = 48
 
 type PromoSlide = {
   kind: 'promotional'
@@ -79,7 +84,8 @@ export function buildHeroSlides(banners: PublicBanner[], max = MAX_SLIDES): Hero
 
 /**
  * Admin-driven homepage hero carousel: promotional campaigns + featured offers.
- * Caps at 6 slides; auto-plays with pause-on-hover and manual controls.
+ * Caps at 6 slides; auto-plays (unless reduced motion is on), pauses on hover and
+ * focus, and can be changed with the arrows, the progress bars or a swipe.
  */
 export function HeroCarousel({
   placement = 'homepage-hero',
@@ -91,6 +97,7 @@ export function HeroCarousel({
   const [siteEffect, setSiteEffect] = useState<PublicSiteEffect | null>(null)
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  const touchStartX = useRef<number | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -113,7 +120,6 @@ export function HeroCarousel({
   }, [placement])
 
   const slides = useMemo(() => buildHeroSlides(banners ?? []), [banners])
-  const showFestiveMotifs = siteEffect?.show === true && siteEffect.effectType === 'snow'
 
   useEffect(() => {
     setIndex(0)
@@ -127,16 +133,10 @@ export function HeroCarousel({
     [slides.length]
   )
 
-  useEffect(() => {
-    if (paused || slides.length <= 1) return
-    const id = window.setInterval(() => go(1), AUTO_MS)
-    return () => window.clearInterval(id)
-  }, [paused, slides.length, go, index])
-
   if (banners === undefined) {
     return (
       <div
-        className={cn('min-h-[19rem] animate-pulse rounded-[1.75rem] bg-primary/15 sm:min-h-[23rem] sm:rounded-[2rem] lg:min-h-[26rem]', className)}
+        className={cn('min-h-[22rem] animate-pulse rounded-2xl bg-primary/15 lg:min-h-[25rem]', className)}
         aria-hidden="true"
       />
     )
@@ -145,347 +145,240 @@ export function HeroCarousel({
   if (slides.length === 0 && !showFallback) return null
 
   const active = slides[index]
-  const title =
+  const activeTitle =
     active?.kind === 'featured_offer'
       ? active.offer.merchant_name || active.offer.title
       : active?.banner.title || t('home.hero.title')
-
-  // An admin may choose a custom background and/or text colour for a banner.
-  const heroStyle: React.CSSProperties & Record<`--${string}`, string> = {}
-  if (active?.banner.backgroundColor) heroStyle.backgroundColor = active.banner.backgroundColor
-  if (active?.banner.textColor) heroStyle['--hero-fg'] = active.banner.textColor
-  const activeImage =
-    active?.kind === 'promotional' ? resolveImageUrl(active.banner.imageUrl, API_BASE_URL) : null
+  const festive = siteEffect?.show === true && siteEffect.effectType === 'snow'
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label={t('home.hero.title')}
-      className={cn(
-        'relative overflow-hidden rounded-[1.75rem] shadow-elevated motion-safe:animate-in motion-safe:fade-in motion-safe:duration-700 sm:rounded-[2rem]',
-        className
-      )}
+      className={cn('relative grid touch-pan-y overflow-hidden rounded-2xl bg-[#4a0510] text-white', className)}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false)
       }}
+      onTouchStart={(e) => {
+        touchStartX.current = e.touches[0].clientX
+      }}
+      onTouchEnd={(e) => {
+        if (touchStartX.current === null) return
+        const travel = e.changedTouches[0].clientX - touchStartX.current
+        touchStartX.current = null
+        if (Math.abs(travel) >= SWIPE_PX) go(travel < 0 ? 1 : -1)
+      }}
     >
-      <div
-        className="relative min-h-[19rem] bg-[linear-gradient(115deg,#4a0510_0%,var(--primary-fill)_46%,#e85d04_100%)] text-[var(--hero-fg,#ffffff)] sm:min-h-[23rem] lg:min-h-[26rem]"
-        style={heroStyle}
-      >
-        <BannerAtmosphere festive={showFestiveMotifs} />
+      {slides.length === 0 ? (
+        <HeroSlideFrame active shift="0">
+          <PromotionalSlide festive={festive} />
+        </HeroSlideFrame>
+      ) : (
+        slides.map((slide, i) => (
+          <HeroSlideFrame
+            key={slide.key}
+            active={i === index}
+            shift={i < index ? '-4rem' : '4rem'}
+            banner={slide.banner}
+            // Featured offers show their own picture beside the copy.
+            imageUrl={slide.kind === 'promotional' ? slide.banner.imageUrl : null}
+          >
+            {slide.kind === 'featured_offer' ? (
+              <FeaturedOfferSlide slide={slide} festive={festive} />
+            ) : (
+              <PromotionalSlide banner={slide.banner} festive={festive} />
+            )}
+          </HeroSlideFrame>
+        ))
+      )}
 
-        {activeImage ? (
-          <>
-            {/* Full-bleed promotional image with a scrim so the copy stays readable. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              key={activeImage}
-              src={activeImage}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover motion-safe:animate-in motion-safe:fade-in motion-safe:duration-700"
-              loading="eager"
-              decoding="async"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/30"
-            />
-          </>
-        ) : null}
-
-        {/* Keyed by slide so each change fades and lifts the new content in. */}
-        <div
-          key={active?.key ?? 'fallback'}
-          className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-6 motion-safe:duration-500"
-        >
-          {active?.kind === 'featured_offer' ? (
-            <FeaturedOfferSlide slide={active} />
-          ) : (
-            <PromotionalSlide
-              banner={active?.banner}
-              hasImage={Boolean(activeImage)}
-              fallbackTitle={t('home.hero.title')}
-              fallbackSubtitle={t('home.hero.subtitle')}
-              fallbackCta={t('home.hero.cta')}
-              fallbackBadge={t('home.hero.badge')}
-              eyebrow={t('home.hero.eyebrow')}
-              ctaHint={t('home.hero.ctaHint')}
-              limited={t('home.hero.limited')}
-            />
-          )}
+      {slides.length > 1 ? (
+        <div className="absolute inset-x-6 bottom-5 z-20 flex items-center gap-4 sm:inset-x-10">
+          <div className="flex flex-1 gap-2" role="tablist" aria-label="Hero slides">
+            {slides.map((slide, i) => (
+              <button
+                key={slide.key}
+                type="button"
+                role="tab"
+                aria-selected={i === index}
+                aria-label={`Slide ${i + 1}`}
+                onClick={() => setIndex(i)}
+                className="max-w-16 flex-1 cursor-pointer py-3"
+              >
+                <span className="block h-[3px] overflow-hidden bg-white/35">
+                  {i === index ? (
+                    <span
+                      className="hero-progress block h-full bg-accent"
+                      style={
+                        {
+                          '--hero-duration': `${AUTO_MS}ms`,
+                          animationPlayState: paused ? 'paused' : 'running',
+                        } as React.CSSProperties
+                      }
+                      onAnimationEnd={() => go(1)}
+                    />
+                  ) : null}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="hidden gap-2 sm:flex">
+            <button type="button" onClick={() => go(-1)} className={ARROW_CLASS} aria-label="Previous slide">
+              <ArrowLeft className="size-4" aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => go(1)} className={ARROW_CLASS} aria-label="Next slide">
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
-
-        {slides.length > 1 ? (
-          <>
-            <div className="absolute inset-y-0 left-0 z-20 flex items-center pl-2 sm:pl-4">
-              <button
-                type="button"
-                onClick={() => go(-1)}
-                className="inline-flex size-9 items-center justify-center rounded-full border border-current/20 bg-black/20 text-current backdrop-blur-md transition-all hover:scale-105 hover:bg-black/35 sm:size-10"
-                aria-label="Previous slide"
-              >
-                <ArrowLeft className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="absolute inset-y-0 right-0 z-20 flex items-center pr-2 sm:pr-4">
-              <button
-                type="button"
-                onClick={() => go(1)}
-                className="inline-flex size-9 items-center justify-center rounded-full border border-current/20 bg-black/20 text-current backdrop-blur-md transition-all hover:scale-105 hover:bg-black/35 sm:size-10"
-                aria-label="Next slide"
-              >
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-            <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-1.5" role="tablist" aria-label="Hero slides">
-              {slides.map((slide, i) => (
-                <button
-                  key={slide.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={i === index}
-                  aria-label={`Slide ${i + 1}`}
-                  onClick={() => setIndex(i)}
-                  className={cn(
-                    'h-1.5 cursor-pointer rounded-full transition-all duration-300',
-                    i === index ? 'w-8 bg-current' : 'w-1.5 bg-current/40 hover:bg-current/70'
-                  )}
-                />
-              ))}
-            </div>
-            <p className="absolute right-4 bottom-3.5 z-20 hidden font-display text-xs font-bold tracking-wide tabular-nums opacity-70 sm:block" aria-hidden="true">
-              {index + 1} / {slides.length}
-            </p>
-          </>
-        ) : null}
-      </div>
-      <span className="sr-only" aria-live="polite">
-        {title}
+      ) : null}
+      {/* Announced only while a person is in control, not on every automatic change. */}
+      <span className="sr-only" aria-live={paused ? 'polite' : 'off'}>
+        {activeTitle}
       </span>
     </section>
   )
 }
 
+const ARROW_CLASS =
+  'inline-flex size-10 cursor-pointer items-center justify-center rounded-md border border-white/40 bg-black/30 text-white transition-colors hover:bg-black/55'
+
+/** One slide's background: the admin's picture or colour, otherwise the brand gradient. */
+function HeroSlideFrame({
+  active,
+  shift,
+  banner,
+  imageUrl,
+  children,
+}: {
+  active: boolean
+  /** Where an inactive slide waits: left of the active one, or right of it. */
+  shift: string
+  banner?: PublicBanner
+  imageUrl?: string | null
+  children: React.ReactNode
+}) {
+  const image = resolveImageUrl(imageUrl, API_BASE_URL)
+  const style: React.CSSProperties & Record<`--${string}`, string> = { '--hero-shift': shift }
+  if (banner?.backgroundColor) style.background = banner.backgroundColor
+  if (banner?.textColor) style.color = banner.textColor
+
+  return (
+    <div
+      className="hero-slide relative flex min-h-[22rem] items-end overflow-hidden bg-[linear-gradient(115deg,#4a0510_0%,var(--primary-fill)_46%,#e85d04_100%)] sm:items-center lg:min-h-[25rem]"
+      data-active={active}
+      inert={!active}
+      style={style}
+    >
+      {image ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image} alt="" className="hero-media absolute inset-0 h-full w-full object-cover" decoding="async" />
+          {/* Darkens only the side the copy sits on, so the picture stays visible. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/10 sm:bg-gradient-to-r sm:from-black/80 sm:via-black/50 sm:to-transparent"
+          />
+        </>
+      ) : null}
+      {children}
+    </div>
+  )
+}
+
 /** Small label above the slide title. */
 function HeroEyebrow({ children }: { children: React.ReactNode }) {
+  return <p className="border-l-[3px] border-accent pl-3 text-sm font-semibold">{children}</p>
+}
+
+const TITLE_CLASS = 'font-display text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl'
+
+function PromotionalSlide({ banner, festive }: { banner?: PublicBanner; festive: boolean }) {
+  const { t } = useI18n()
+  const subtitle = banner ? banner.subtitle : t('home.hero.subtitle')
+  const href = banner?.ctaUrl || '/explore'
+  const label = (
+    <>
+      {banner?.ctaText || t('home.hero.cta')}
+      <ArrowRight className="size-4" aria-hidden="true" />
+    </>
+  )
+
   return (
-    <p className="inline-flex items-center gap-2 rounded-full border border-current/20 bg-black/20 px-3 py-1 text-[11px] font-bold tracking-[0.14em] uppercase backdrop-blur-sm">
-      <Sparkles className="size-3.5 text-accent" aria-hidden="true" />
-      {children}
-    </p>
+    <div className="hero-copy relative z-10 w-full max-w-2xl space-y-4 p-6 pb-16 sm:p-10 sm:pb-20">
+      <HeroEyebrow>{festive ? t('home.hero.eyebrow') : t('home.eyebrow')}</HeroEyebrow>
+      <h2 className={TITLE_CLASS}>{banner?.title || t('home.hero.title')}</h2>
+      {subtitle ? <p className="max-w-lg text-base leading-relaxed sm:text-lg">{subtitle}</p> : null}
+      <div className="flex flex-wrap items-center gap-4 pt-1">
+        <Button asChild size="lg" variant="accent" className="font-bold">
+          {/^https?:\/\//i.test(href) ? (
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              {label}
+            </a>
+          ) : (
+            <Link href={href}>{label}</Link>
+          )}
+        </Button>
+        {banner?.badgeText ? <p className="font-display text-xl font-extrabold text-accent">{banner.badgeText}</p> : null}
+      </div>
+    </div>
   )
 }
 
-const TRUST_CHIPS = ['deals', 'trusted', 'islandwide'] as const
-
-function TrustChips() {
-  const { t } = useI18n()
-  return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium opacity-85">
-      {TRUST_CHIPS.map((chip) => (
-        <li key={chip} className="inline-flex items-center gap-1.5">
-          <Check className="size-3.5 text-accent" aria-hidden="true" strokeWidth={3} />
-          {t(`home.hero.chip.${chip}`)}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function PromotionalSlide({
-  banner,
-  hasImage,
-  fallbackTitle,
-  fallbackSubtitle,
-  fallbackCta,
-  fallbackBadge,
-  eyebrow,
-  ctaHint,
-  limited,
-}: {
-  banner?: PublicBanner
-  /** The banner image is rendered behind this slide by the carousel. */
-  hasImage: boolean
-  fallbackTitle: string
-  fallbackSubtitle: string
-  fallbackCta: string
-  fallbackBadge: string
-  eyebrow: string
-  ctaHint: string
-  limited: string
-}) {
-  const { t } = useI18n()
-  const title = banner?.title || fallbackTitle
-  const subtitle = banner?.subtitle || fallbackSubtitle
-  const ctaText = banner?.ctaText || fallbackCta
-  const ctaHref = banner?.ctaUrl || '/explore'
-  const badgeText = banner?.badgeText || fallbackBadge
-  const external = Boolean(banner?.ctaUrl && /^https?:\/\//i.test(banner.ctaUrl))
-
-  const cta = external ? (
-    <Button asChild size="lg" variant="accent" className="font-bold">
-      <a href={ctaHref} target="_blank" rel="noopener noreferrer">
-        {ctaText}
-        <ArrowRight className="size-4" aria-hidden="true" />
-      </a>
-    </Button>
-  ) : (
-    <Button asChild size="lg" variant="accent" className="font-bold">
-      <Link href={ctaHref}>
-        {ctaText}
-        <ArrowRight className="size-4" aria-hidden="true" />
-      </Link>
-    </Button>
-  )
+function FeaturedOfferSlide({ slide, festive }: { slide: FeaturedSlide; festive: boolean }) {
+  const { t, lang } = useI18n()
+  const { banner } = slide
+  const offer: Offer = {
+    id: slide.offer.id,
+    title: slide.offer.title,
+    bank: slide.offer.bank,
+    merchant_name: slide.offer.merchant_name ?? undefined,
+    discount_percentage: slide.offer.discount_percentage ?? undefined,
+    discount_qualifier: slide.offer.discount_qualifier,
+  }
+  const title = getDisplayTitle(offer)
+  const merchantName = getMerchantName(offer)
+  const merchant = merchantName === 'Unknown merchant' ? title : merchantName
+  const image = slide.offer.image_url || slide.offer.merchant_logo_url || slide.offer.bank_logo_url
 
   return (
-    <div className="relative z-10 p-6 pb-12 sm:p-10 sm:pb-14 lg:p-14">
-      {hasImage ? (
-        // Over a photo: single column of copy on the left, no coupon card.
-        <div className="max-w-xl space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <HeroEyebrow>{banner ? eyebrow : t('home.eyebrow')}</HeroEyebrow>
-            {banner?.badgeText ? (
-              <span className="inline-flex items-center rounded-full bg-accent px-3 py-1 text-[11px] font-extrabold tracking-wide text-accent-foreground uppercase shadow-sm">
-                {banner.badgeText}
+    <div className="relative z-10 grid w-full items-center gap-6 p-6 pb-16 sm:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] sm:gap-10 sm:p-10 sm:pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+      <div className="hero-copy min-w-0 space-y-4">
+        <HeroEyebrow>{banner.title || (festive ? t('home.hero.eyebrow') : t('home.eyebrow'))}</HeroEyebrow>
+        <h2 className={TITLE_CLASS}>{merchant}</h2>
+        <DiscountLabel offer={offer} variant="text" className="text-2xl text-accent sm:text-3xl" />
+        <div className="space-y-2 text-base leading-relaxed">
+          {title !== merchant ? <p className="line-clamp-2 max-w-lg">{title}</p> : null}
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm">
+            {offer.bank ? (
+              <BankBadge
+                bankName={offer.bank}
+                logoUrl={slide.offer.bank_logo_url}
+                className="text-sm text-current [&>span]:text-current"
+              />
+            ) : null}
+            {slide.offer.valid_to ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="size-4" aria-hidden="true" />
+                {t('offer.validUntil')} {formatDate(slide.offer.valid_to, lang)}
               </span>
             ) : null}
-          </div>
-          <div className="space-y-3">
-            <h2 className="font-display max-w-xl text-3xl leading-tight font-extrabold tracking-tight text-balance sm:text-5xl">
-              {title}
-            </h2>
-            {subtitle ? <p className="max-w-lg text-base leading-relaxed opacity-90 sm:text-lg">{subtitle}</p> : null}
-          </div>
-          <div className="flex flex-wrap items-center gap-4 pt-1">
-            {cta}
-            <TrustChips />
-          </div>
+          </p>
         </div>
-      ) : (
-        <div className="grid gap-8 sm:grid-cols-[1.25fr_auto] sm:items-center sm:gap-12">
-          <div className="max-w-xl space-y-5">
-            <HeroEyebrow>{banner ? eyebrow : t('home.eyebrow')}</HeroEyebrow>
-            <div className="space-y-3">
-              <h2 className="font-display text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-                {title}
-              </h2>
-              {subtitle ? <p className="max-w-lg text-base leading-relaxed opacity-90 sm:text-lg">{subtitle}</p> : null}
-            </div>
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              {cta}
-              <TrustChips />
-            </div>
-          </div>
-          <CouponCard badgeText={badgeText} limited={limited} hint={ctaHint} />
-        </div>
-      )}
-    </div>
-  )
-}
-
-/** Ticket-style card shown beside the copy when a banner has no image. */
-function CouponCard({ badgeText, limited, hint }: { badgeText: string; limited: string; hint: string }) {
-  return (
-    <div className="relative mx-auto w-full max-w-[15rem] sm:mx-0 sm:max-w-[17rem]">
-      <div className="relative -rotate-3 rounded-[1.375rem] bg-card p-5 text-card-foreground shadow-[0_24px_60px_-12px_rgb(0_0_0/55%)] ring-1 ring-white/40 transition-transform duration-500 motion-safe:hover:rotate-0 sm:p-6">
-        <p className="eyebrow-label">{limited}</p>
-        <p className="mt-2 font-display text-4xl font-black tracking-tight text-primary sm:text-5xl">{badgeText}</p>
-        <div className="relative my-4 border-t-2 border-dashed border-border">
-          <span aria-hidden="true" className="absolute -top-2.5 -left-7 size-5 rounded-full bg-primary-fill" />
-          <span aria-hidden="true" className="absolute -top-2.5 -right-7 size-5 rounded-full bg-primary-fill" />
-        </div>
-        <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>
+        <Button asChild size="lg" variant="accent" className="font-bold">
+          <Link href={`/offers/${offer.id}`}>
+            {banner.ctaText || t('offer.viewOffer')}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </Button>
       </div>
-    </div>
-  )
-}
-
-function FeaturedOfferSlide({ slide }: { slide: FeaturedSlide }) {
-  const { t } = useI18n()
-  const offer = slide.offer
-  const title = (offer.title || '').trim() || t('home.hero.title')
-  const asOffer = {
-    id: offer.id,
-    title,
-    bank: offer.bank || 'BANK',
-    merchant_name: offer.merchant_name ?? undefined,
-    discount_percentage: offer.discount_percentage ?? undefined,
-    discount_qualifier: offer.discount_qualifier,
-    image_url: offer.image_url ?? undefined,
-    valid_from: offer.valid_from ?? undefined,
-    valid_to: offer.valid_to ?? undefined,
-  }
-  const merchantRaw = getMerchantName(asOffer)
-  const merchant =
-    !merchantRaw || merchantRaw === 'Unknown merchant'
-      ? offer.bank || t('home.hero.eyebrow')
-      : merchantRaw
-  const imageSrc = resolveImageUrl(offer.image_url, API_BASE_URL)
-  const logoSrc = resolveImageUrl(offer.merchant_logo_url || offer.bank_logo_url || null, API_BASE_URL)
-  const badgeFallback =
-    slide.banner.badgeText || (offer.discount_percentage ? `${offer.discount_percentage}%` : t('home.hero.badge'))
-  const ctaText = slide.banner.ctaText || t('home.hero.cta')
-  const href = `/offers/${offer.id}`
-
-  return (
-    <div className="relative z-10 grid gap-8 p-6 pb-12 sm:grid-cols-[1.25fr_auto] sm:items-center sm:gap-12 sm:p-10 sm:pb-14 lg:p-14">
-      <div className="max-w-xl space-y-5">
-        <HeroEyebrow>{slide.banner.title || t('home.hero.eyebrow')}</HeroEyebrow>
-        <div className="space-y-3">
-          <h2 className="font-display text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-            {merchant}
-          </h2>
-          <p className="max-w-lg text-base leading-relaxed opacity-90 sm:text-lg">{title}</p>
-          {slide.banner.subtitle ? <p className="text-sm opacity-75">{slide.banner.subtitle}</p> : null}
+      {image ? (
+        <div className="order-first overflow-hidden rounded-lg sm:order-none">
+          <OfferImage imageUrl={image} alt={`${merchant} promotion`} className="aspect-[3/1] sm:aspect-[4/3]" />
         </div>
-        <div className="flex flex-wrap items-center gap-4 pt-1">
-          <DiscountLabel offer={asOffer} variant="text" className="text-3xl text-accent sm:text-4xl" />
-          <Button asChild size="lg" variant="accent" className="font-bold">
-            <Link href={href}>
-              {ctaText}
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </Link>
-          </Button>
-        </div>
-      </div>
-
-      <div className="relative mx-auto w-full max-w-[15rem] sm:mx-0 sm:max-w-[17rem]">
-        {imageSrc ? (
-          <div className="rotate-2 overflow-hidden rounded-[1.375rem] bg-black/20 shadow-[0_24px_60px_-12px_rgb(0_0_0/55%)] ring-1 ring-white/30">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imageSrc} alt="" className="aspect-square w-full object-cover" loading="lazy" decoding="async" />
-          </div>
-        ) : logoSrc ? (
-          <div className="flex aspect-square rotate-2 items-center justify-center overflow-hidden rounded-[1.375rem] bg-card shadow-[0_24px_60px_-12px_rgb(0_0_0/55%)] ring-1 ring-white/30">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={logoSrc} alt="" className="max-h-[55%] max-w-[55%] object-contain" loading="lazy" />
-          </div>
-        ) : (
-          <CouponCard badgeText={badgeFallback} limited={t('home.hero.limited')} hint={t('home.hero.ctaHint')} />
-        )}
-      </div>
-    </div>
-  )
-}
-
-function BannerAtmosphere({ festive }: { festive: boolean }) {
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <div className="absolute -top-24 -right-16 size-80 rounded-full bg-accent/25 blur-3xl" />
-      <div className="absolute -bottom-32 -left-20 size-96 rounded-full bg-black/30 blur-3xl" />
-      {/* Fine dot grid for texture; invisible on busy images because of the scrim. */}
-      <div className="absolute inset-0 opacity-[0.12] [background-image:radial-gradient(currentColor_1px,transparent_1px)] [background-size:22px_22px]" />
-      {festive ? (
-        <>
-          <div className="absolute top-8 right-[16%] size-2 rounded-full bg-accent/90" />
-          <div className="absolute top-20 right-[30%] size-1.5 rounded-full bg-white/75" />
-          <div className="absolute right-[10%] bottom-20 size-2.5 rounded-full bg-accent/70" />
-        </>
       ) : null}
     </div>
   )

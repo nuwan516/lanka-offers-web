@@ -116,7 +116,7 @@ export function NearbyPage() {
         subtitle={t('nearby.subtitle', { place })}
         actions={
           <div
-            className="flex gap-1 rounded-full border border-border/80 bg-card p-1 shadow-xs"
+            className="flex gap-1 rounded-md border border-border/80 bg-card p-1 shadow-xs"
             role="group"
             aria-label={t('nearby.title')}
           >
@@ -180,7 +180,7 @@ export function NearbyPage() {
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t('nearby.radius')}</span>
             <div
-              className="flex gap-1 rounded-full border border-border/80 bg-surface p-1 dark:bg-secondary"
+              className="flex gap-1 rounded-md border border-border/80 bg-surface p-1 dark:bg-secondary"
               role="group"
               aria-label={t('nearby.radius')}
             >
@@ -191,7 +191,7 @@ export function NearbyPage() {
                   aria-pressed={radius === r}
                   onClick={() => setRadius(r)}
                   className={cn(
-                    'h-8 cursor-pointer rounded-full px-3 text-xs font-semibold tabular-nums transition-all duration-200',
+                    'h-8 cursor-pointer rounded-md px-3 text-xs font-semibold tabular-nums transition-all duration-200',
                     radius === r
                       ? 'bg-card text-foreground shadow-sm'
                       : 'text-muted-foreground hover:text-foreground'
@@ -254,7 +254,7 @@ export function NearbyPage() {
             </ul>
             <p className="pt-1 text-xs text-pretty text-muted-foreground">{t('nearby.approxNote')}</p>
           </div>
-          <div className="order-1 h-80 min-w-0 overflow-hidden rounded-[1.375rem] border border-border/70 shadow-card lg:order-2 lg:h-[40rem]">
+          <div className="order-1 h-80 min-w-0 overflow-hidden rounded-2xl border border-border/70 shadow-card lg:order-2 lg:h-[40rem]">
             <Suspense
               fallback={
                 <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
@@ -315,7 +315,7 @@ function NearbyOfferRow({
         'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-300',
         selected
           ? 'border-primary ring-2 ring-primary/20'
-          : 'hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-elevated'
+          : 'hover:border-primary/35 hover:shadow-elevated'
       )}
     >
       <div className="min-w-0 space-y-1.5">
@@ -346,7 +346,7 @@ function NearbyOfferRow({
 
       <div className="flex flex-col items-end gap-2">
         {hasDistance && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">
+          <span className="inline-flex items-center gap-1 rounded-sm bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary">
             <Navigation className="size-3" aria-hidden="true" />
             {formatDistance(offer.distance_km as number)}
           </span>

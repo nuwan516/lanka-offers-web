@@ -22,7 +22,7 @@ export function MobileNav() {
     // `nav.fixed` is also used by the e2e suite to find the bottom navigation.
     <nav className="fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden">
       <div className="container-page pb-2">
-        <div className="glass-bar grid grid-cols-4 gap-1 rounded-full border border-border/70 p-1.5 shadow-elevated">
+        <div className="glass-bar grid grid-cols-4 gap-1 rounded-md border border-border/70 p-1.5 shadow-elevated">
           {items.map((item) => {
             const currentPath = pathname || ''
             const isActive =
@@ -35,13 +35,13 @@ export function MobileNav() {
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex min-w-0 flex-col items-center gap-1 rounded-full px-1 py-1.5 text-[10px] font-semibold transition-colors',
+                  'flex min-w-0 flex-col items-center gap-1 rounded-sm px-1 py-1.5 text-[10px] font-semibold transition-colors',
                   isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
                 )}
               >
                 <span
                   className={cn(
-                    'flex size-9 items-center justify-center rounded-full transition-all duration-200',
+                    'flex size-9 items-center justify-center rounded-md transition-all duration-200',
                     isActive ? 'bg-primary-fill text-primary-fill-foreground shadow-sm' : 'bg-transparent'
                   )}
                 >

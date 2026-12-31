@@ -12,7 +12,7 @@ import type { CardPreference } from '@/types'
 
 const NETWORKS = ['Visa', 'Mastercard', 'Amex'] as const
 const selectClass =
-  'h-11 w-full rounded-full border border-input/80 bg-card px-4 text-sm text-foreground outline-none transition-[box-shadow,border-color] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:bg-popover'
+  'h-11 w-full rounded-md border border-input/80 bg-card px-4 text-sm text-foreground outline-none transition-[box-shadow,border-color] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 dark:bg-popover'
 
 export function PreferencesPage() {
   const { t } = useI18n()
@@ -90,7 +90,7 @@ export function PreferencesPage() {
                       }))
                     }
                     className={cn(
-                      'h-10 rounded-full border px-4 text-sm font-semibold transition-colors',
+                      'h-10 rounded-md border px-4 text-sm font-semibold transition-colors',
                       active
                         ? 'border-primary-fill bg-primary-fill text-primary-fill-foreground'
                         : 'border-border/80 bg-card text-foreground hover:border-primary/40 hover:text-primary dark:bg-popover'

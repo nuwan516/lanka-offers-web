@@ -1,45 +1,44 @@
 'use client'
 
 import { useI18n } from '@/i18n'
-import { formatDiscount, getDiscountPresentation } from '@/lib/offers'
+import { getDiscountPresentation, getZeroInterestMonths } from '@/lib/offers'
 import { cn } from '@/lib/utils'
 import type { Offer } from '@/types'
 
 interface DiscountLabelProps {
   offer: Offer
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'md' | 'lg'
   className?: string
-  /** Pill on card media, circular seal on detail, or text-only. */
-  variant?: 'ribbon' | 'badge' | 'text'
+  /** Corner tag on card media, or text only. */
+  variant?: 'ribbon' | 'text'
 }
 
 /**
- * Renders the discount exactly as the source states it: "Up to 30% off" only
- * when the bank's own wording / API qualifier says "up to", otherwise "30% off".
+ * The offer's headline benefit, exactly as the source states it: "Up to 30% off"
+ * only when the bank says "up to", otherwise "30% off". Offers without a discount
+ * show their 0% instalment plan instead, if the bank states one.
  */
-export function DiscountLabel({
-  offer,
-  size = 'md',
-  className,
-  variant = 'ribbon',
-}: DiscountLabelProps) {
+export function DiscountLabel({ offer, size = 'md', className, variant = 'ribbon' }: DiscountLabelProps) {
   const { t } = useI18n()
   const discount = getDiscountPresentation(offer)
-  if (!discount) return null
+  const months = getZeroInterestMonths(offer)
 
-  const text = t(discount.isUpTo ? 'offer.discountUpTo' : 'offer.discountFixed', {
-    value: discount.value,
-  })
-  const compact = formatDiscount(offer.discount_percentage)
-  const shortLabel = discount.isUpTo
-    ? t('offer.discountBadgeUpTo', { value: compact ?? discount.value })
-    : t('offer.discountBadge', { value: compact ?? discount.value })
+  let text: string
+  if (discount) {
+    text = t(discount.isUpTo ? 'offer.discountUpTo' : 'offer.discountFixed', { value: discount.value })
+  } else if (months.length > 0) {
+    text = t(months.length > 1 ? 'offer.zeroInstalmentsUpTo' : 'offer.zeroInstalments', {
+      months: months[months.length - 1],
+    })
+  } else {
+    return null
+  }
 
   if (variant === 'text') {
     return (
       <p
         className={cn(
-          'font-display font-extrabold tracking-tight text-primary',
+          'font-display font-extrabold tracking-tight text-balance text-primary',
           size === 'lg' ? 'text-3xl sm:text-4xl' : 'text-xl',
           className
         )}
@@ -49,32 +48,12 @@ export function DiscountLabel({
     )
   }
 
-  if (variant === 'badge') {
-    return (
-      <span
-        className={cn(
-          'inline-flex aspect-square flex-col items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#eab308] text-center font-black tracking-tight text-accent-foreground shadow-elevated ring-4 ring-white/90 dark:ring-background',
-          size === 'lg' ? 'size-[5.5rem] text-xs leading-tight sm:size-24 sm:text-sm' : 'size-14 text-[10px] leading-tight',
-          className
-        )}
-        title={text}
-      >
-        <span className="max-w-[4.2rem] px-1 uppercase">{shortLabel}</span>
-      </span>
-    )
-  }
-
-  // Card pill. It spells the discount out in words, in the bank's own
-  // qualifier, so a card never reduces "Up to 35% off" to a bare "35% OFF".
   return (
     <span
       className={cn(
-        'pointer-events-none absolute top-3 left-3 z-10 inline-flex max-w-[calc(100%-3.25rem)] items-center rounded-full bg-primary-fill px-3 py-1 font-display text-xs font-extrabold tracking-tight text-primary-fill-foreground shadow-md',
-        size === 'lg' && 'px-4 py-1.5 text-sm',
-        size === 'sm' && 'px-2.5 py-0.5 text-[11px]',
+        'pointer-events-none absolute top-0 left-0 z-10 max-w-[calc(100%-3.5rem)] rounded-br-md bg-primary-fill px-3 py-1.5 font-display text-[13px] font-bold text-primary-fill-foreground',
         className
       )}
-      title={text}
     >
       {text}
     </span>

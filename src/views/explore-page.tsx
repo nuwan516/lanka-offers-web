@@ -185,7 +185,7 @@ export function ExplorePage() {
           <>
             <Button
               variant="outline"
-              className="gap-2 rounded-full lg:hidden"
+              className="gap-2 rounded-md lg:hidden"
               onClick={() => setSheetOpen(true)}
               aria-expanded={sheetOpen}
               aria-haspopup="dialog"
@@ -237,7 +237,7 @@ export function ExplorePage() {
                 type="button"
                 onClick={() => (c.clear ? c.clear() : updateParam(c.key, ''))}
                 aria-label={t('filters.remove', { label: c.label })}
-                className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-primary/25 bg-primary-soft px-3 text-sm font-semibold text-primary transition-colors hover:border-primary/50"
+                className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-md border border-primary/25 bg-primary-soft px-3 text-sm font-semibold text-primary transition-colors hover:border-primary/50"
               >
                 <span className="truncate">{c.label}</span>
                 <X className="size-3.5 shrink-0" aria-hidden="true" />

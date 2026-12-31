@@ -17,7 +17,7 @@ export function ComingSoonPage({ titleKey, bodyKey }: ComingSoonPageProps) {
   return (
     <div className="container-page py-10 lg:py-14">
       <div className="page-hero mx-auto max-w-2xl space-y-4 p-6 sm:p-10">
-        <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary-soft px-3 py-1 text-xs font-bold tracking-wide text-primary uppercase">
+        <p className="inline-flex items-center gap-2 rounded-sm border border-primary/20 bg-primary-soft px-3 py-1 text-xs font-bold tracking-wide text-primary uppercase">
           <Hourglass className="size-3.5" aria-hidden="true" />
           {t('comingSoon.badge')}
         </p>

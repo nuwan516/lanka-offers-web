@@ -104,10 +104,10 @@ function Chip({
       aria-selected={selected}
       onClick={onClick}
       className={cn(
-        'inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-all duration-200 active:translate-y-px',
+        'inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-md border px-3.5 text-sm font-semibold transition-all duration-200 active:translate-y-px',
         selected
           ? 'border-primary-fill bg-primary-fill text-primary-fill-foreground shadow-sm'
-          : 'border-border/80 bg-card text-foreground/85 shadow-xs hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary dark:bg-secondary'
+          : 'border-border/80 bg-card text-foreground/85 shadow-xs hover:border-primary/40 hover:text-primary dark:bg-secondary'
       )}
     >
       {logoSrc && !broken ? (

@@ -157,7 +157,7 @@ export function MerchantsPage() {
               <Button
                 variant="outline"
                 size="lg"
-                className="rounded-full"
+                className="rounded-md"
                 onClick={() => setPaging({ filterKey, pages: pages + 1 })}
               >
                 <Plus className="size-4" aria-hidden="true" />
@@ -189,7 +189,7 @@ function CategoryChip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition-all duration-200',
+        'inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-4 text-sm font-semibold whitespace-nowrap transition-all duration-200',
         active
           ? 'border-primary-fill bg-primary-fill text-primary-fill-foreground shadow-[0_8px_20px_-12px_var(--primary-fill)]'
           : 'border-border/80 bg-card text-foreground/80 hover:border-primary/40 hover:bg-primary-soft hover:text-foreground dark:bg-secondary'
@@ -239,7 +239,7 @@ function BankMark({ code, logoUrl }: { code: string; logoUrl: string | null }) {
   return (
     <span
       className={cn(
-        'flex size-7 items-center justify-center overflow-hidden rounded-full border border-border/70 bg-card',
+        'flex size-7 items-center justify-center overflow-hidden rounded-md border border-border/70 bg-card',
         `bank-tone-${bankTone(code)}`
       )}
     >
@@ -269,7 +269,7 @@ function MerchantCard({
     <li className={`bank-tone-${bankTone(merchant.canonical_merchant || merchant.name)}`}>
       <Link
         href={`/merchants/${encodeURIComponent(slug)}`}
-        className="bank-tint group flex h-full flex-col gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-elevated"
+        className="group flex h-full flex-col gap-3 rounded-2xl border border-border/80 bg-card p-4 shadow-card transition-all duration-300 hover:border-primary/30 hover:shadow-elevated"
       >
         <div className="flex items-start gap-3">
           <MerchantAvatar merchant={merchant} />

@@ -83,7 +83,7 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
           variant="ghost"
           size="sm"
           asChild
-          className="-ml-3 rounded-full text-muted-foreground hover:text-foreground"
+          className="-ml-3 rounded-md text-muted-foreground hover:text-foreground"
         >
           <Link href="/merchants">
             <ArrowLeft className="size-4" aria-hidden="true" />
@@ -125,7 +125,7 @@ export function MerchantDetailPage({ params }: { params?: { merchant?: string } 
             {merchantInfo.banks.map((b) => (
               <span
                 key={b}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-2.5 py-1"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-border/80 bg-card px-2.5 py-1"
               >
                 <BankBadge bankName={b} logoUrl={bankLogoByCode.get(b.toLowerCase())} />
               </span>
@@ -182,7 +182,7 @@ function MerchantHeroImage({ src, name }: { src: string | null; name: string }) 
       <span
         aria-hidden="true"
         className={cn(
-          'bank-tone flex size-20 shrink-0 items-center justify-center rounded-[1.75rem] text-3xl font-extrabold shadow-card sm:size-24 sm:text-4xl',
+          'bank-tone flex size-20 shrink-0 items-center justify-center rounded-2xl text-3xl font-extrabold shadow-card sm:size-24 sm:text-4xl',
           `bank-tone-${bankTone(name)}`
         )}
       >
@@ -196,7 +196,7 @@ function MerchantHeroImage({ src, name }: { src: string | null; name: string }) 
     <img
       src={src}
       alt=""
-      className="size-20 shrink-0 rounded-[1.75rem] border border-border/60 bg-muted object-cover shadow-card sm:size-24"
+      className="size-20 shrink-0 rounded-2xl border border-border/60 bg-muted object-cover shadow-card sm:size-24"
       onError={() => setBroken(true)}
     />
   )

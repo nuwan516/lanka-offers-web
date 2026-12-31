@@ -1,4 +1,4 @@
-import type { Offer, LocationScope, CardEligibility, CardPreference } from '@/types'
+import type { Offer, LocationScope, CardEligibility, CardPreference, InstallmentPlan } from '@/types'
 
 const COLOMBO_TZ = 'Asia/Colombo'
 
@@ -11,7 +11,8 @@ export function parseDiscount(value?: number | string | null): number | null {
 
 export function formatDiscount(value?: number | string | null): string | null {
   const num = parseDiscount(value)
-  return num === null ? null : `${Math.round(num)}%`
+  // Kept to the bank's own figure: rounding 7.5% to 8% would overstate the offer.
+  return num === null ? null : `${Number(num.toFixed(2))}%`
 }
 
 const UP_TO_PERCENT = /\bup\s*to\s+(?:rs\.?\s*)?(\d+(?:\.\d+)?)\s*%/gi
@@ -33,9 +34,9 @@ export function getDiscountPresentation(offer: Offer): DiscountPresentation | nu
   if (offer.discount_qualifier === 'EXACT') return { value, isUpTo: false }
 
   const text = `${offer.title ?? ''} ${offer.description ?? ''}`
-  const target = Math.round(parseDiscount(offer.discount_percentage) ?? -1)
+  const target = parseDiscount(offer.discount_percentage)
   const isUpTo = Array.from(text.matchAll(UP_TO_PERCENT)).some(
-    (m) => Math.round(parseFloat(m[1])) === target
+    (m) => parseFloat(m[1]) === target
   )
   return { value, isUpTo }
 }
@@ -204,13 +205,49 @@ export function formatInstallmentPlan(plan: {
     : `${plan.months} months at ${rate}%`
 }
 
+const ZERO_INTEREST = /(?<![\d.])0\s*%|\binterest[\s-]?free\b/i
+
+/** Positive rupee amount for display. The API sends money as strings, and 0 means "not stated". */
+export function formatLkr(value?: number | string | null): string | null {
+  const amount = Number(value)
+  return value != null && Number.isFinite(amount) && amount > 0
+    ? `LKR ${amount.toLocaleString('en-LK')}`
+    : null
+}
+
+export function getInstallmentPlans(offer: Offer): InstallmentPlan[] {
+  return offer.installment_plans?.length
+    ? offer.installment_plans
+    : deriveInstallmentPlansFromText(offer.title, offer.description)
+}
+
+/**
+ * Months (ascending) the bank offers at 0% interest. Plans whose own wording does
+ * not say 0% are left out, because they carry a default interestRate of 0.
+ */
+export function getZeroInterestMonths(offer: Offer): number[] {
+  const months = getInstallmentPlans(offer)
+    .filter((p) => p.interestRate === 0 && (!p.description?.trim() || ZERO_INTEREST.test(p.description)))
+    .map((p) => p.months)
+  return [...new Set(months)].sort((a, b) => a - b)
+}
+
+/** Card types and networks the bank names, without repeats. */
+export function getCardLabels(offer: Offer): string[] {
+  const types = offer.card_eligibility?.cardTypes?.length
+    ? offer.card_eligibility.cardTypes
+    : (offer.card_type ?? '').split(',')
+  const labels = [...types, ...(offer.card_eligibility?.networks ?? [])]
+  return [...new Set(labels.map((label) => label.trim()).filter(Boolean))]
+}
+
 /** Recover installment months from title/description when structured plans are empty. */
 export function deriveInstallmentPlansFromText(
   ...texts: Array<string | null | undefined>
 ): Array<{ months: number; interestRate: number; description: string }> {
   const blob = texts.filter(Boolean).join(' ')
   if (!blob.trim()) return []
-  const zeroInterest = /\b0\s*%/.test(blob) || /\binterest[\s-]?free\b/i.test(blob)
+  const zeroInterest = ZERO_INTEREST.test(blob)
   const months = new Set<number>()
   const patterns = [
     /\bup\s*to\s*0?(\d{1,2})\s*months?\b/gi,
@@ -294,11 +331,16 @@ export function getAreaOnlyLabel(offer: Offer): string | null {
   return (first.address || first.name || '').replace(/,?\s*sri\s*lanka\s*$/i, '').trim() || null
 }
 
+/** Sri Lankan numbers in free text, however the bank spaced them, as "0XX XXX XXXX". */
 export function extractPhoneNumbers(text?: string): string[] {
   if (!text) return []
-  const phoneRegex = /(?:\+94|0)(?:7[0-8]|11|2[1-8]|3[1-8]|4[1-7]|5[1-7]|6[3-7]|81|91)\s?\d{3}\s?\d{4}|\b(?:07\d{8}|011\d{7}|0[2-9]\d{7,8})\b/g
-  const matches = text.match(phoneRegex) || []
-  return Array.from(new Set(matches.map((p) => p.trim())))
+  const phoneRegex =
+    /(?<!\d)(?:\+94[\s-]?|0)(?:7[0-8]|11|2[1-8]|3[1-8]|4[1-7]|5[1-7]|6[3-7]|81|91)(?:[\s-]?\d){7}(?!\d)/g
+  const numbers = (text.match(phoneRegex) ?? []).map((match) => {
+    const digits = `0${match.replace(/\D/g, '').slice(-9)}`
+    return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`
+  })
+  return [...new Set(numbers)]
 }
 
 export function cleanLocationText(text?: string): string {
@@ -503,15 +545,19 @@ export function isJunkOfferLabel(value: string | undefined | null): boolean {
  */
 export function getDisplayTitle(offer: Offer): string {
   const title = decodeHtmlEntities(offer.title || '').trim()
-  if (title && !isJunkOfferLabel(title)) return title
+  // Some banks title an offer with only the shop's name; the description says what it is.
+  const isMerchantOnly = title.toLowerCase() === getMerchantName(offer).trim().toLowerCase()
+  if (title && !isMerchantOnly && !isJunkOfferLabel(title)) return title
 
-  const description = decodeHtmlEntities(offer.description || '').trim()
+  const description = presentOfferDescription(offer.description)
   if (description) {
     const first = description.split(/(?<=[.!?])\s+|Offer valid on /i)[0]?.trim() ?? ''
     if (first && !isJunkOfferLabel(first)) {
       return first.length <= 140 ? first : `${first.slice(0, 137).trim()}…`
     }
   }
+
+  if (isMerchantOnly) return title
 
   const merchant = getMerchantName(offer)
   return merchant !== 'Unknown merchant' ? `Offer at ${merchant}` : 'Bank card offer'

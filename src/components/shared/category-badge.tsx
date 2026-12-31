@@ -204,7 +204,7 @@ export function HeroCategoryBadge({
     >
       <span
         className={cn(
-          'flex size-12 items-center justify-center rounded-full bg-white shadow-md ring-2 ring-white/25 transition-all duration-200 group-hover:-translate-y-1 group-hover:scale-105 group-hover:shadow-lg sm:size-14',
+          'flex size-12 items-center justify-center rounded-md bg-white shadow-md ring-2 ring-white/25 transition-all duration-200 group-group-hover:scale-105 group-hover:shadow-lg sm:size-14',
           isMore ? 'text-slate-600' : meta.iconClass
         )}
       >
@@ -233,7 +233,7 @@ export function CategoryPillBadge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur-sm',
+        'inline-flex items-center gap-1.5 rounded-sm bg-card/95 px-2.5 py-1 text-[11px] font-semibold text-foreground shadow-sm backdrop-blur-sm',
         className
       )}
     >
@@ -254,7 +254,7 @@ export function CategoryGridCard({ category }: { category: string }) {
     <Link
       href={`/categories/${slugify(category)}`}
       className={cn(
-        'group flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3.5 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-elevated',
+        'group flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3.5 shadow-card transition-all hover:shadow-elevated',
         meta.hoverBorderClass
       )}
     >

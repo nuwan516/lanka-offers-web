@@ -65,7 +65,7 @@ export function Header() {
     <header className="glass-bar sticky top-0 z-40 border-b border-border/60">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-primary-fill focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-fill-foreground"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary-fill focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-fill-foreground"
       >
         {t('nav.skip')}
       </a>
@@ -74,7 +74,7 @@ export function Header() {
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-1 rounded-full border border-border/70 bg-card/70 p-1 lg:flex"
+          className="hidden items-center gap-1 rounded-md border border-border/70 bg-card/70 p-1 lg:flex"
         >
           {navItems.map((item) => (
             <Link
@@ -82,7 +82,7 @@ export function Header() {
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
               className={cn(
-                'rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors',
+                'rounded-sm px-3.5 py-1.5 text-sm font-semibold transition-colors',
                 isActive(item.href)
                   ? 'bg-primary-fill text-primary-fill-foreground shadow-sm'
                   : 'text-foreground/75 hover:bg-primary-soft hover:text-primary'
@@ -100,7 +100,7 @@ export function Header() {
             variant="ghost"
             size="sm"
             asChild
-            className="hidden rounded-full text-primary hover:bg-primary-soft hover:text-primary sm:inline-flex"
+            className="hidden rounded-md text-primary hover:bg-primary-soft hover:text-primary sm:inline-flex"
           >
             <Link href="/saved">
               <Heart className="size-4" aria-hidden="true" />
@@ -114,7 +114,7 @@ export function Header() {
           <Button
             variant="ghost"
             size="icon"
-            className="rounded-full lg:hidden"
+            className="rounded-md lg:hidden"
             onClick={() => setMenuOpen((o) => !o)}
             aria-expanded={menuOpen}
             aria-controls="site-menu"

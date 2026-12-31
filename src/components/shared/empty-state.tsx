@@ -15,7 +15,7 @@ export function EmptyState({ title, hint, actionLabel, onAction }: EmptyStatePro
       role="status"
       className="surface-panel flex flex-col items-center justify-center gap-4 border-dashed px-6 py-14 text-center"
     >
-      <span className="flex size-14 items-center justify-center rounded-full bg-primary-soft text-primary">
+      <span className="flex size-14 items-center justify-center rounded-md bg-primary-soft text-primary">
         <SearchX className="size-6" aria-hidden="true" />
       </span>
       <div className="max-w-sm space-y-1.5">
@@ -23,7 +23,7 @@ export function EmptyState({ title, hint, actionLabel, onAction }: EmptyStatePro
         {hint && <p className="text-sm leading-relaxed text-muted-foreground">{hint}</p>}
       </div>
       {actionLabel && onAction && (
-        <Button variant="outline" size="sm" onClick={onAction} className="mt-1 rounded-full">
+        <Button variant="outline" size="sm" onClick={onAction} className="mt-1 rounded-md">
           {actionLabel}
         </Button>
       )}
