@@ -64,3 +64,18 @@ test.describe('Mobile filter sheet @mobile', () => {
     await expect(dialog).toBeHidden()
   })
 })
+
+test.describe('Keyboard', () => {
+  for (const path of ['/', '/explore', '/merchants']) {
+    test(`"/" jumps to search on ${path}`, async ({ page }) => {
+      await page.goto(path)
+      await expect(page.getByRole('searchbox').first()).toBeVisible()
+      await expect(async () => {
+        await page.keyboard.press('/')
+        await expect(page.locator('input[type="search"]:focus')).toHaveCount(1, { timeout: 500 })
+      }).toPass()
+      await page.keyboard.type('a/b')
+      await expect(page.locator('input[type="search"]:focus')).toHaveValue('a/b')
+    })
+  }
+})

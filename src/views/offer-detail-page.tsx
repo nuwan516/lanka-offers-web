@@ -97,7 +97,11 @@ export function OfferDetailPage({ params }: { params?: { id?: string } }) {
 
   if (loading) {
     return (
-      <div className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6 sm:px-6 lg:py-8">
+      <div
+        role="status"
+        aria-label={t('common.loading')}
+        className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6 sm:px-6 lg:py-8"
+      >
         <Skeleton className="h-5 w-32" />
         <Skeleton className="aspect-[16/9] w-full rounded-2xl" />
         <Skeleton className="h-8 w-64" />

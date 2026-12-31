@@ -162,6 +162,11 @@ export function HeroCarousel({
       onBlurCapture={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false)
       }}
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+        e.preventDefault()
+        go(e.key === 'ArrowLeft' ? -1 : 1)
+      }}
       onTouchStart={(e) => {
         touchStartX.current = e.touches[0].clientX
       }}

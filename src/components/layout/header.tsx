@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
 import { Heart, Menu, Search, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,6 +20,22 @@ export function Header() {
   const pathname = usePathname() || ''
   const [search, setSearch] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+
+  // "/" jumps to the search box on screen, unless the visitor is already typing.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
+      if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return
+      const box = [...document.querySelectorAll<HTMLInputElement>('input[type="search"]')].find(
+        (el) => el.getClientRects().length > 0
+      )
+      if (!box) return
+      e.preventDefault()
+      box.focus()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   const navItems = [
     { href: '/explore', label: t('nav.explore') },

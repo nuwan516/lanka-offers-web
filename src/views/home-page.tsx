@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { OfferCard } from '@/features/offers'
 import { OfferGridSkeleton } from '@/components/shared/skeletons'
+import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorState } from '@/components/shared/error-state'
 import { HeroCarousel } from '@/components/engagement/hero-carousel'
 import { SeasonalOverlay } from '@/components/engagement/seasonal-overlay'
@@ -266,7 +267,7 @@ function OfferSection({
       ) : error ? (
         <ErrorState onRetry={onRetry} />
       ) : offers.length === 0 ? (
-        <ErrorState title={emptyTitle} hint={emptyHint} />
+        <EmptyState title={emptyTitle} hint={emptyHint} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {offers.map((offer) => (
