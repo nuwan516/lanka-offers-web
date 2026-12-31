@@ -12,7 +12,6 @@ import { OfferGridSkeleton } from '@/components/shared/skeletons'
 import { EmptyState } from '@/components/shared/empty-state'
 import { ErrorState } from '@/components/shared/error-state'
 import { HeroCarousel } from '@/components/engagement/hero-carousel'
-import { SeasonalOverlay } from '@/components/engagement/seasonal-overlay'
 import { MerchantShelf } from '@/components/discovery/merchant-tile'
 import { SectionHeader } from '@/components/shared/section-header'
 import { BankMonogram } from '@/components/shared/bank-badge'
@@ -69,7 +68,6 @@ export function HomePage() {
 
   return (
     <div className="pb-4 sm:pb-8">
-      <SeasonalOverlay />
       <h1 className="sr-only">{t('app.tagline')}</h1>
 
       <section className="container-page pt-5 sm:pt-8">

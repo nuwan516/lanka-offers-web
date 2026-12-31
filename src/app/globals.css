@@ -225,39 +225,103 @@
   }
 
   /*
-   * Homepage banner. All slides share one grid cell, so the banner keeps the tallest
-   * slide's height. The active slide slides in, its image drifts, its copy follows in steps.
+   * Homepage banner: a large coupon. All slides share one grid cell, so the banner keeps
+   * the tallest slide's height. The active picture is uncovered from the side the visitor
+   * is moving towards, then the copy follows in steps.
    */
   .hero-slide {
+    --hero-panel: var(--primary-fill);
     grid-area: 1 / 1;
     visibility: hidden;
     opacity: 0;
-    transform: translateX(var(--hero-shift, 0));
-    transition:
-      opacity 600ms ease,
-      transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0s 700ms;
+    transition: opacity 450ms ease, visibility 0s 450ms;
   }
   .hero-slide[data-active='true'] {
+    z-index: 1;
     visibility: visible;
     opacity: 1;
-    transform: none;
     transition-delay: 0s;
   }
+  .hero-panel {
+    background:
+      repeating-radial-gradient(circle at 0 100%, transparent 0 44px, rgb(255 255 255 / 5%) 44px 46px),
+      var(--hero-panel);
+  }
+  /* Perforated edge between the copy and the picture: across on phones, down on wider screens. */
+  .hero-panel::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: -7px 0 auto;
+    height: 8px;
+    background: radial-gradient(circle at 50% 100%, var(--hero-panel) 6.5px, transparent 7px) center / 22px 8px repeat-x;
+  }
+  @media (min-width: 40rem) {
+    .hero-panel::after {
+      inset: 0 -7px 0 auto;
+      width: 8px;
+      height: auto;
+      background: radial-gradient(circle at 0 50%, var(--hero-panel) 6.5px, transparent 7px) center / 8px 22px repeat-y;
+    }
+  }
+  /* Gold voucher with a notch punched in each side. */
+  .hero-ticket {
+    mask:
+      radial-gradient(7px at 0 50%, transparent 96%, #000) left / 51% 100% no-repeat,
+      radial-gradient(7px at 100% 50%, transparent 96%, #000) right / 51% 100% no-repeat;
+  }
   .hero-slide[data-active='true'] .hero-media {
-    animation: hero-drift 9s ease-out both;
+    animation: hero-reveal 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hero-slide[data-back='true'] {
+    --hero-clip: inset(0 100% 0 0);
+  }
+  .hero-slide[data-active='true'] .hero-photo {
+    animation: hero-drift 7s ease-out both;
   }
   .hero-slide[data-active='true'] .hero-copy > * {
-    animation: hero-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0ms) both;
+    animation: hero-rise 550ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0ms) both;
   }
-  .hero-copy > :nth-child(1) { --hero-delay: 120ms; }
-  .hero-copy > :nth-child(2) { --hero-delay: 200ms; }
-  .hero-copy > :nth-child(3) { --hero-delay: 280ms; }
-  .hero-copy > :nth-child(n + 4) { --hero-delay: 360ms; }
+  .hero-copy > :nth-child(1) { --hero-delay: 80ms; }
+  .hero-copy > :nth-child(2) { --hero-delay: 140ms; }
+  .hero-copy > :nth-child(3) { --hero-delay: 200ms; }
+  .hero-copy > :nth-child(n + 4) { --hero-delay: 260ms; }
   /* Fills over one slide's screen time; the carousel advances when it ends. */
   .hero-progress {
     transform-origin: left;
     animation: hero-progress var(--hero-duration) linear both;
+  }
+
+  /* Unread alerts: the bell swings when the count goes up. */
+  .bell-ring {
+    transform-origin: 50% 10%;
+    animation: bell-ring 900ms ease-in-out;
+  }
+  /* Alert received while the site is open: drops in, and leaves when its time bar runs out. */
+  .toast-in {
+    animation: toast-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .toast-time {
+    transform-origin: left;
+    animation: hero-progress 8.5s linear reverse both;
+  }
+  .toast-in:is(:hover, :focus-within) .toast-time {
+    animation-play-state: paused;
+  }
+  /* Vote card: each question arrives from the side the visitor is moving towards. */
+  .vote-card {
+    animation: vote-card 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .vote-step {
+    animation: vote-step 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .vote-tick circle,
+  .vote-tick path {
+    stroke-dasharray: 100;
+    animation: vote-draw 600ms ease-out both;
+  }
+  .vote-tick path {
+    animation-delay: 350ms;
   }
 }
 
@@ -267,6 +331,29 @@
 @keyframes hero-drift {
   from { transform: scale(1.08); }
   to { transform: scale(1); }
+}
+@keyframes hero-reveal {
+  from { clip-path: var(--hero-clip, inset(0 0 0 100%)); }
+  to { clip-path: inset(0); }
+}
+@keyframes bell-ring {
+  20% { transform: rotate(16deg); }
+  40% { transform: rotate(-13deg); }
+  60% { transform: rotate(8deg); }
+  80% { transform: rotate(-4deg); }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-24px); }
+}
+@keyframes vote-card {
+  from { opacity: 0; transform: translateY(24px); }
+}
+@keyframes vote-step {
+  from { opacity: 0; transform: translateX(var(--vote-from, 28px)); }
+}
+@keyframes vote-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
 }
 @keyframes hero-rise {
   from { opacity: 0; transform: translateY(14px); }
@@ -446,7 +533,8 @@
     scroll-behavior: auto !important;
   }
   /* No auto-advance: a shortened animation would end at once and race through the slides. */
-  .hero-progress {
+  .hero-progress,
+  .toast-time {
     animation: none !important;
   }
   .hero-copy > * {
